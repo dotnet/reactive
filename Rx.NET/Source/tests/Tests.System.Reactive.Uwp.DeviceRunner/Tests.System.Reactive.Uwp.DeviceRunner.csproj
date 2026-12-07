@@ -140,6 +140,14 @@
     Windows API version they select, and I don't want to upgrade those to a newer version.)
     -->
     <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform" Version="6.2.14" />
+    <!--
+    MSTest is deliberately held at 4.1.0 here, even though other test projects use newer versions.
+    From 4.5.x, MSTest.TestAdapter's UAP build targets add their own copies of
+    Microsoft.VisualStudio.TestPlatform.ObjectModel.dll, Microsoft.TestPlatform.CoreUtilities.dll and
+    Microsoft.TestPlatform.PlatformAbstractions.dll to the AppX payload. The TestPlatform.Universal
+    SDKReference (which provides the UWP test host) also deploys those files, but different versions,
+    so packaging fails with APPX1111.
+    -->
     <PackageReference Include="MSTest.TestAdapter" Version="4.1.0" />
     <PackageReference Include="MSTest.TestFramework" Version="4.1.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />

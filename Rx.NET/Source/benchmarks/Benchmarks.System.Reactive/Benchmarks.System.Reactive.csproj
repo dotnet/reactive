@@ -14,8 +14,8 @@
     -->
 
   <PropertyGroup>
-    <AnalysisLevelNaming>7.0-none</AnalysisLevelNaming>
-    <AnalysisLevelPerformance>7.0-none</AnalysisLevelPerformance>
+    <AnalysisLevelNaming>11.0-none</AnalysisLevelNaming>
+    <AnalysisLevelPerformance>11.0-none</AnalysisLevelPerformance>
     <NoWarn>$(NoWarn);IDE1006</NoWarn>
   </PropertyGroup>
 
@@ -38,10 +38,9 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-    <PackageReference Include="MSTest.TestAdapter" Version="4.1.0" />
-    <PackageReference Include="MSTest.TestFramework" Version="4.1.0" />
-    <PackageReference Include="WindowsBase" Version="4.6.1055" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(Configuration)|$(Platform)'=='Rx.net 3.1.1|AnyCPU'">
@@ -58,6 +57,7 @@
 
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="WindowsBase" />
   </ItemGroup>
 
 </Project>
