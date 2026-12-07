@@ -238,6 +238,20 @@
       -->
       <Aliases>SystemReactiveRefAssembly</Aliases>
     </ProjectReference>
+
+    <!--
+    The nuspec puts System.Reactive.Analyzers.dll into the package's analyzers folder. We don't
+    reference that assembly, but we need this to ensure it has been built before we pack.
+    SkipGetTargetFrameworkProperties and SetTargetFramework are necessary because otherwise the
+    build would complain that the netstandard2.0 analyzer project is incompatible with our
+    uap10.0.18362 target.
+    -->
+    <ProjectReference
+      Include="..\System.Reactive.Analyzers\System.Reactive.Analyzers.csproj"
+      ReferenceOutputAssembly="false"
+      SkipGetTargetFrameworkProperties="true"
+      SetTargetFramework="TargetFramework=netstandard2.0"
+      PrivateAssets="all" />
   </ItemGroup>
 
   <Target Name="DiscoverFilteredTypesReferenceAssemblyPath" BeforeTargets="GetTargetPathWithTargetPlatformMoniker">
@@ -262,24 +276,38 @@
   <references> section, and without that we get NU5131 warnings. (I think this is only strictly
   necessary for package.config scenarios, which we don't officially support, but Rx has a lot of
   users, so we'll probably break someone if we don't get this right.)
+  (As of the .NET 11.0.100 SDK this is still the case: NuGet's PackTask has no input that
+  generates <references>.)
+
   We use tokenization so that we can pass package metadata (which includes the version number). But
-  it turns out that the various NuGet package metadata build properties we want to pass in (like
-  $(PackageVersion)) don't get defined until quite late in the build, so we need to set
-  <NuspecProperties> in a custom target that runs as late as possible but before they are used.
-  NuspecProperties is consumed in two places:
+  some of the build properties we want to pass in are not defined until targets run:
+    $(PackageVersion) is set by Nerdbank.GitVersioning's GetBuildVersion target
+    $(RepositoryUrl) and $(RepositoryCommit) are derived from source control information that
+      the InitializeSourceControlInformation target (supplied by SourceLink) discovers
+  so we need to set <NuspecProperties> in a custom target that runs after those, but before
+  NuspecProperties is consumed. That happens in two places:
     GetPackOutputItemsTask in the _GetOutputItemsFromPack target
     PackTask in the GenerateNuspec target
-  We used to run this with BeforeTargets="GenerateNuspec" but since .NET SDK 11, that no longer
-  works, because that GetPackOutputItemsTask ends up running before us. So now we ask to run
-  directly after Nbgv's GetBuildVersion task runs - that's where the properties we need actually
-  get set.
+  The GenerateNuspec target depends on $(GenerateNuspecDependsOn) before anything that runs
+  _GetOutputItemsFromPack, so we add our target to GenerateNuspecDependsOn. This is the
+  documented extension point, and it means we don't need to refer to any of the SDK's private
+  (underscore-prefixed) targets.
+
+  NuGet normally populates RepositoryUrl and RepositoryCommit in its own
+  _InitializeNuspecRepositoryInformationProperties target, which only runs as part of GenerateNuspec
+  (after our target). So we set them here in the same way it does. (It only sets them if they are
+  empty, so once we've set them, its target makes no further changes.)
   -->
   <PropertyGroup>
     <NuspecFile>System.Reactive.nuspec</NuspecFile>
+    <GenerateNuspecDependsOn>$(GenerateNuspecDependsOn);SetSystemReactiveNuspecProperties</GenerateNuspecDependsOn>
   </PropertyGroup>
-  <Target Name="_SetNuspecProperties" AfterTargets="GetBuildVersion">
+  <Target Name="SetSystemReactiveNuspecProperties" DependsOnTargets="GetBuildVersion;InitializeSourceControlInformation">
     <PropertyGroup>
-      <NuspecProperties>id=$(PackageId);version=$(PackageVersion);authors=$(Authors);licenseExpression=$(PackageLicenseExpression);icon=$(PackageIcon);projectUrl=$(PackageProjectUrl);description=$(PackageDescription);copyright=$(Copyright);tags=$(PackageTags.Split('%20'));repository=$(RepositoryUrl);commit=$(RepositoryCommit);outputpath=$(OutputPath);refassemblypath=..\System.Reactive.MakeRefAssemblies\bin\$(Configuration)\;analyzerassemblypath=..\System.Reactive.Analyzers\bin\$(Configuration)\</NuspecProperties>
+      <RepositoryUrl Condition="'$(RepositoryUrl)' == '' and '$(PublishRepositoryUrl)' == 'true'">$(PrivateRepositoryUrl)</RepositoryUrl>
+      <RepositoryCommit Condition="'$(RepositoryCommit)' == ''">$(SourceRevisionId)</RepositoryCommit>
+      <NuspecProperties>id=$(PackageId);version=$(PackageVersion);authors=$(Authors);licenseExpression=$(PackageLicenseExpression);icon=$(PackageIcon);projectUrl=$(PackageProjectUrl);description=$(PackageDescription);copyright=$(Copyright);tags=$(PackageTags.Replace(';', ' '));repository=$(RepositoryUrl);commit=$(RepositoryCommit);outputpath=$(OutputPath);refassemblypath=..\System.Reactive.MakeRefAssemblies\bin\$(Configuration)\;analyzerassemblypath=..\System.Reactive.Analyzers\bin\$(Configuration)\</NuspecProperties>
     </PropertyGroup>
+    <Error Condition="'$(RepositoryUrl)' == '' or '$(RepositoryCommit)' == ''" Text="Unable to determine RepositoryUrl and RepositoryCommit for the System.Reactive nuspec." />
   </Target>
 </Project>
