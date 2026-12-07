@@ -399,8 +399,10 @@ namespace System.Reactive
                 // From all the operators with the method's name, find the one that matches all arguments.
                 //
                 var typeArgs = method.IsGenericMethod ? method.GetGenericArguments() : null;
+#pragma warning disable CA1863 // Use 'CompositeFormat'. Not worth the complication for an exception that indicates a problem that is caused by (can be fully avoided by fixing) a programming error.
                 var targetMethod = methods[method.Name].FirstOrDefault(candidateMethod => ArgsMatch(candidateMethod, arguments, typeArgs))
                     ?? throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, Strings_Providers.NO_MATCHING_METHOD_FOUND, method.Name, targetType.Name));
+#pragma warning restore CA1863 // Use 'CompositeFormat'
 
                 //
                 // Restore generic arguments.
