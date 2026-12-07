@@ -242,15 +242,21 @@
     <!--
     The nuspec puts System.Reactive.Analyzers.dll into the package's analyzers folder. We don't
     reference that assembly, but we need this to ensure it has been built before we pack.
-    SkipGetTargetFrameworkProperties and SetTargetFramework are necessary because otherwise the
-    build would complain that the netstandard2.0 analyzer project is incompatible with our
-    uap10.0.18362 target.
+    SkipGetTargetFrameworkProperties is necessary because otherwise the build would complain that
+    the netstandard2.0 analyzer project is incompatible with our uap10.0.18362 target. That
+    stops MSBuild from setting the TargetFramework global property itself, so we also have to
+    undefine the TargetFramework that would otherwise be inherited from our own inner build.
+    We must not use SetTargetFramework="TargetFramework=netstandard2.0" here: that would give this
+    reference a different set of global properties from the solution's own build of the
+    analyzer project, so MSBuild would build it twice, in parallel, into the same obj folder,
+    causing intermittent CS2012 file locking errors. With TargetFramework undefined, the global
+    properties match, so MSBuild builds the project only once.
     -->
     <ProjectReference
       Include="..\System.Reactive.Analyzers\System.Reactive.Analyzers.csproj"
       ReferenceOutputAssembly="false"
       SkipGetTargetFrameworkProperties="true"
-      SetTargetFramework="TargetFramework=netstandard2.0"
+      UndefineProperties="%(UndefineProperties);TargetFramework"
       PrivateAssets="all" />
   </ItemGroup>
 
