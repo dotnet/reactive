@@ -11,8 +11,17 @@
 
     <!-- IDE0330: Prefer 'System.Threading.Lock': not applicable for as long as we support .NET FX, because it is unavailable on those targets.
          MSTEST0049: Consider overload accepting a CancellationToken - there are 136 of these, and since I've not yet run into a situation that this would have helped in, it's not a priority.
+         MSTEST0084: Platform compatibility attributes should be consistent with '[OSCondition]'. This
+           checks that any test marked as supported only on certain operating systems (e.g., with
+           [SupportedOSPlatform]) also has an [OSCondition] attribute, so that MSTest skips it on other
+           operating systems instead of running it and having it fail. For OS-specific target frameworks
+           such as net10.0-windows10.0.19041, the SDK automatically adds an assembly-level
+           [SupportedOSPlatform("Windows10.0.19041.0")], which the analyzer considers to apply to every
+           test class, so it reports this for every test class in those builds. That's unnecessary here:
+           a test assembly built for a -windows target framework can only run on Windows anyway, so
+           adding [OSCondition(OperatingSystems.Windows)] everywhere would change nothing.
     -->
-    <NoWarn>$(NoWarn);CS0618;IDE0330;MSTEST0049</NoWarn>
+    <NoWarn>$(NoWarn);CS0618;IDE0330;MSTEST0049;MSTEST0084</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(TargetFramework.StartsWith('net10.0-windows')) or $(TargetFramework.StartsWith('net11.0-windows')) or '$(TargetFramework)' == 'net472'">

@@ -47,6 +47,12 @@
 # really shouldn't have them.
 dotnet_diagnostic.IDE0079.severity = silent
 
+# Use 'System.Threading.Lock'
+# Since we still offer netstandard2.0, net472, and uap10.0.18362 targets, the new Lock type is
+# not available on all targets. We would need to do some benchmarking to determine whether it
+# offers a measureable benefit before considering adding conditional compilation to use it where
+# available.
+dotnet_diagnostic.IDE0330.severity = silent
 
 # Prevent IDE1006 (Naming rule violation) errors for non-public fields.
 #
