@@ -5,6 +5,17 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyTitle>Microsoft.Reactive.Testing.Async - Testing Helper Library for AsyncRx.NET</AssemblyTitle>
+
+    <!--
+    Temporarily disabling package creation for this project until we can get a reserved prefix on
+    NuGet. We shouldn't be calling this Microsoft.Reactive.Testing.Async (even though this is the
+    natural name for the async version of Microsoft.Reactive.Testing) because it isn't an official
+    Microsoft package. We're grandfathered in with the Microsoft.Reactive.Testing package because it
+    was created back when Microsoft actively worked on Rx.NET, but that was a long time ago, and we
+    shouldn't be creating new packages with the Microsoft prefix.
+    -->
+    <IsPackable>false</IsPackable>
+
     <Description>Reactive Extensions (AsyncRx) for .NET - Testing Library</Description>
     <PackageTags>Rx;AsyncRx;Reactive;Extensions;Observable;LINQ;Events;Async</PackageTags>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
