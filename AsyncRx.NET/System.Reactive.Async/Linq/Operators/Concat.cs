@@ -52,7 +52,7 @@ namespace System.Reactive.Linq
     // Rx.NET's Concat over its TailRecursiveSink (TailRecursiveAsyncSink here): a source that
     // completes is released and the next is subscribed, and a chain of concatenations, however
     // built, is one subscription deep.
-    internal sealed class ConcatAsyncObservable<TSource> : AsyncObservableBase<TSource>, IConcatenatableAsyncObservable<TSource>
+    internal sealed class ConcatAsyncObservable<TSource> : OperatorAsyncObservableBase<TSource>, IConcatenatableAsyncObservable<TSource>
     {
         private readonly IEnumerable<IAsyncObservable<TSource>> _sources;
 

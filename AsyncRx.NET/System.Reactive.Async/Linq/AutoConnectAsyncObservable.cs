@@ -11,7 +11,7 @@ namespace System.Reactive.Linq
     // AutoConnect's observable, a port of Rx.NET's: every subscription goes to the connectable,
     // and the one that takes the count to the threshold connects it, once, handing the
     // connection to the callback if there is one.
-    internal sealed class AutoConnectAsyncObservable<TSource> : AsyncObservableBase<TSource>
+    internal sealed class AutoConnectAsyncObservable<TSource> : OperatorAsyncObservableBase<TSource>
     {
         private readonly IConnectableAsyncObservable<TSource> _source;
         private readonly int _minObservers;

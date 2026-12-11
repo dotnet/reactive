@@ -122,4 +122,11 @@ public sealed partial class RxTarget
 
     Realized<Seq<T>> ISeqVisitor.ThrowOnSubscribe<T>(ThrowOnSubscribeSeq<T> seq) =>
         Realized.Of<Seq<T>>(new RxThrowingSubscribeObservable<T>(seq.Error));
+
+    Realized<Seq<T>> ISeqVisitor.ThrowOnSubscribeCore<T>(ThrowOnSubscribeCoreSeq<T> seq) =>
+        Realized.Of<Seq<T>>(
+            new RxThrowingSubscribeCoreObservable<T>(seq.Error, seq.CompleteFirst));
+
+    Realized<Seq<T>> ISeqVisitor.ReturnFromSubscribeCore<T>(ReturnFromSubscribeCoreSeq<T> seq) =>
+        Realized.Of<Seq<T>>(new RxReturningSubscribeCoreObservable<T>(seq.Value));
 }

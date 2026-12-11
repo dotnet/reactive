@@ -43,7 +43,7 @@ namespace System.Reactive.Linq
 
     // Defer as a class rather than a Create, so that a concatenating sink can evaluate the
     // factory (IEvaluatableAsyncObservable) and flatten what it yields, as Rx.NET's does.
-    internal sealed class DeferAsyncObservable<TSource> : AsyncObservableBase<TSource>, IEvaluatableAsyncObservable<TSource>
+    internal sealed class DeferAsyncObservable<TSource> : OperatorAsyncObservableBase<TSource>, IEvaluatableAsyncObservable<TSource>
     {
         private readonly Func<ValueTask<IAsyncObservable<TSource>>> _observableFactory;
 

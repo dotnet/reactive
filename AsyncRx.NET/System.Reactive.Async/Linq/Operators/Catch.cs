@@ -85,7 +85,7 @@ namespace System.Reactive.Linq
     // fails is left and the next is subscribed, the last error is the result's if the sources
     // run dry, and a chain of catches, however built, is one subscription deep. Retry is a
     // Catch over the same source repeated.
-    internal sealed class CatchAsyncObservable<TSource> : AsyncObservableBase<TSource>
+    internal sealed class CatchAsyncObservable<TSource> : OperatorAsyncObservableBase<TSource>
     {
         private readonly IEnumerable<IAsyncObservable<TSource>> _sources;
 
