@@ -129,4 +129,8 @@ public sealed partial class AsyncRxTarget
 
     Realized<Seq<T>> ISeqVisitor.ThrowOnSubscribe<T>(ThrowOnSubscribeSeq<T> seq) =>
         Realized.Of<Seq<T>>(new AsyncRxThrowingSubscribeObservable<T>(seq.Error));
+
+    Realized<Seq<T>> ISeqVisitor.ThrowOnSubscribeCore<T>(ThrowOnSubscribeCoreSeq<T> seq) =>
+        Realized.Of<Seq<T>>(
+            new AsyncRxThrowingSubscribeCoreObservable<T>(seq.Error, seq.CompleteFirst, YieldPoint));
 }

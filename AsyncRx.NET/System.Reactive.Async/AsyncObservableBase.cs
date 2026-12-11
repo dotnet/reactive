@@ -15,7 +15,34 @@ namespace System.Reactive
 
             var autoDetach = new AutoDetachAsyncObserver(observer);
 
-            var subscription = await SubscribeAsyncCore(autoDetach).ConfigureAwait(false);
+            IAsyncDisposable subscription;
+
+            try
+            {
+                subscription = await SubscribeAsyncCore(autoDetach).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                // A failure to subscribe is reported to the observer's OnErrorAsync and not
+                // thrown to the caller, as Rx.NET's ObservableBase.Subscribe does. A subscription
+                // made later on the observer's behalf (the next source of Concat, say) has no
+                // caller to throw to, and an operator subscribing to several sources has to hear
+                // of the failure to release the others.
+                //
+                // Two cases reach the caller instead. An exception that came out of the observer
+                // itself, during a notification delivered inside SubscribeAsyncCore, is the
+                // subscriber's own failure and is not fed back to it as an error of the
+                // sequence. And once the observer has accepted a terminal notification there is
+                // nowhere left to report anything.
+                if (!autoDetach.TryBeginFail())
+                {
+                    throw;
+                }
+
+                await autoDetach.FailAsync(exception).ConfigureAwait(false);
+
+                return autoDetach;
+            }
 
             await autoDetach.AssignAsync(subscription).ConfigureAwait(false);
 
@@ -33,10 +60,20 @@ namespace System.Reactive
             private ValueTask _task;
             private bool _disposing;
 
+            // Set when a notification's delivery to _observer fails. Terminal notifications need
+            // no flag of their own, since accepting one already leaves this observer stopped.
+            private volatile bool _observerThrew;
+
             public AutoDetachAsyncObserver(IAsyncObserver<T> observer)
             {
                 _observer = observer;
             }
+
+            // Claims the right to report a subscription failure through FailAsync. Refused if
+            // the observer has stopped, is in the middle of a delivery, or has itself thrown.
+            public bool TryBeginFail() => !_observerThrew && TryStop();
+
+            public ValueTask FailAsync(Exception error) => OnErrorAsyncCore(error);
 
             public async ValueTask AssignAsync(IAsyncDisposable subscription)
             {
@@ -168,12 +205,25 @@ namespace System.Reactive
                         return;
                     }
 
-                    _task = _observer.OnNextAsync(value);
+                    try
+                    {
+                        _task = _observer.OnNextAsync(value);
+                    }
+                    catch
+                    {
+                        _observerThrew = true;
+                        throw;
+                    }
                 }
 
                 try
                 {
                     await _task.ConfigureAwait(false);
+                }
+                catch
+                {
+                    _observerThrew = true;
+                    throw;
                 }
                 finally
                 {
