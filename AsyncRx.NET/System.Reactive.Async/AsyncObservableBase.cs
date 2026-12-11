@@ -17,31 +17,38 @@ namespace System.Reactive
 
             IAsyncDisposable subscription;
 
-            try
+            if (!ReportsSubscribeFailureToObserver)
             {
                 subscription = await SubscribeAsyncCore(autoDetach).ConfigureAwait(false);
             }
-            catch (Exception exception)
+            else
             {
-                // A failure to subscribe is reported to the observer's OnErrorAsync and not
-                // thrown to the caller, as Rx.NET's ObservableBase.Subscribe does. A subscription
-                // made later on the observer's behalf (the next source of Concat, say) has no
-                // caller to throw to, and an operator subscribing to several sources has to hear
-                // of the failure to release the others.
-                //
-                // Two cases reach the caller instead. An exception that came out of the observer
-                // itself, during a notification delivered inside SubscribeAsyncCore, is the
-                // subscriber's own failure and is not fed back to it as an error of the
-                // sequence. And once the observer has accepted a terminal notification there is
-                // nowhere left to report anything.
-                if (!autoDetach.TryBeginFail())
+                try
                 {
-                    throw;
+                    subscription = await SubscribeAsyncCore(autoDetach).ConfigureAwait(false);
                 }
+                catch (Exception exception)
+                {
+                    // A failure to subscribe is reported to the observer's OnErrorAsync and not
+                    // thrown to the caller, as Rx.NET's ObservableBase.Subscribe does. A
+                    // subscription made later on the observer's behalf (the next source of
+                    // Concat, say) has no caller to throw to, and an operator subscribing to
+                    // several sources has to hear of the failure to release the others.
+                    //
+                    // Two cases reach the caller instead. An exception that came out of the
+                    // observer itself, during a notification delivered inside
+                    // SubscribeAsyncCore, is the subscriber's own failure and is not fed back
+                    // to it as an error of the sequence. And once the observer has accepted a
+                    // terminal notification there is nowhere left to report anything.
+                    if (!autoDetach.TryBeginFail())
+                    {
+                        throw;
+                    }
 
-                await autoDetach.FailAsync(exception).ConfigureAwait(false);
+                    await autoDetach.FailAsync(exception).ConfigureAwait(false);
 
-                return autoDetach;
+                    return autoDetach;
+                }
             }
 
             await autoDetach.AssignAsync(subscription).ConfigureAwait(false);
@@ -50,6 +57,12 @@ namespace System.Reactive
         }
 
         protected abstract ValueTask<IAsyncDisposable> SubscribeAsyncCore(IAsyncObserver<T> observer);
+
+        // Whether SubscribeAsync delivers an exception from SubscribeAsyncCore to the observer.
+        // The library's operators turn this off (OperatorAsyncObservableBase), so that such an
+        // exception is handled once, by the observable it came from, and one that observable
+        // chose to throw is not caught again by each operator above it.
+        private protected virtual bool ReportsSubscribeFailureToObserver => true;
 
         private sealed class AutoDetachAsyncObserver : AsyncObserverBase<T>, IAsyncDisposable
         {

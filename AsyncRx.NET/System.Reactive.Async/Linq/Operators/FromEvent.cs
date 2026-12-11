@@ -143,7 +143,25 @@ namespace System.Reactive.Linq
 
         private static IAsyncObservable<T> SynchronizeEvents<T>(this IAsyncObservable<T> source, IAsyncScheduler scheduler)
         {
-            return source.SubscribeOn(scheduler).Publish().RefCount();
+            // Subscribing to the source attaches the event handler. A failure to do so (a throwing
+            // conversion or add accessor) is reported to the observer, as Rx.NET's FromEvent and
+            // FromEventPattern do, and not thrown to the subscriber. No notification is delivered
+            // from inside that subscribe call, so nothing an observer throws can be caught here.
+            var attaching = CreateAsyncObservable<T>.From(source, static async (source, observer) =>
+            {
+                try
+                {
+                    return await source.SubscribeAsync(observer).ConfigureAwait(false);
+                }
+                catch (Exception exception)
+                {
+                    await observer.OnErrorAsync(exception).ConfigureAwait(false);
+
+                    return AsyncDisposable.Nop;
+                }
+            });
+
+            return attaching.SubscribeOn(scheduler).Publish().RefCount();
         }
 
         private static TTo ConvertDelegate<TFrom, TTo>(TFrom o)

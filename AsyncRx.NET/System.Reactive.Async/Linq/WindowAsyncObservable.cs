@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace System.Reactive.Linq
 {
-    internal sealed class WindowAsyncObservable<TSource> : AsyncObservableBase<TSource>
+    internal sealed class WindowAsyncObservable<TSource> : OperatorAsyncObservableBase<TSource>
     {
         private readonly IAsyncSubject<TSource> _subject;
         private readonly RefCountAsyncDisposable _disposable;

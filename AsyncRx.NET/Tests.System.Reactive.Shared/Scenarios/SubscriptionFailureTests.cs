@@ -18,9 +18,13 @@ namespace Tests.System.Reactive.Shared.Scenarios;
 /// handler during a notification delivered inside the subscribe call is not fed back to that
 /// observer as an error, and reaches the caller of subscribe: the <c>HandlerThrows_*</c> tests,
 /// which supply an <c>OnError</c> handler beside the throwing one so that the two outcomes can
-/// be told apart. And once the observer has received a terminal notification, a failure of the
+/// be told apart. The <c>_BaseDerivedSource</c> ones are over <c>Seq.ReturnFromSubscribeCore</c>,
+/// where the handler's exception comes back out of the subscribe logic of a source that reports
+/// that logic's failures, and has to be told from one. And once the observer has received a terminal notification, a failure of the
 /// subscribe logic has nowhere to be reported and reaches the caller:
-/// <c>SubscribeCoreThrows_AfterCompleting</c>.
+/// <c>SubscribeCoreThrows_AfterCompleting</c>. That holds under an operator that outlives the
+/// source too, where the final observer is still live and could have been sent the failure:
+/// <c>SubscribeCoreThrows_AfterCompleting_Concat</c> and <c>_Merge</c>.
 /// </para>
 /// <para>
 /// <c>Create</c> is not among the sources here. Its callback's failures and its treatment of a
@@ -158,6 +162,40 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
     }
 
     [TestMethod]
+    public async Task SubscribeCoreThrows_AfterCompleting_Concat()
+    {
+        var ex = new InvalidOperationException();
+
+        var res = Seq.CompleteThenThrowOnSubscribeCore<int>(ex).Concat(Seq.Never<int>());
+
+        var err = default(Exception);
+
+        var thrown = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
+            await res.SubscribeAsync(
+                Scheduler, x => Assert.Fail(), ex_ => err = ex_, () => Assert.Fail()));
+
+        Assert.AreSame(ex, thrown);
+        Assert.IsNull(err);
+    }
+
+    [TestMethod]
+    public async Task SubscribeCoreThrows_AfterCompleting_Merge()
+    {
+        var ex = new InvalidOperationException();
+
+        var res = Seq.Never<int>().Merge(Seq.CompleteThenThrowOnSubscribeCore<int>(ex));
+
+        var err = default(Exception);
+
+        var thrown = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
+            await res.SubscribeAsync(
+                Scheduler, x => Assert.Fail(), ex_ => err = ex_, () => Assert.Fail()));
+
+        Assert.AreSame(ex, thrown);
+        Assert.IsNull(err);
+    }
+
+    [TestMethod]
     public async Task HandlerThrows_OnNext()
     {
         var ex = new InvalidOperationException();
@@ -181,6 +219,36 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
 
         var thrown = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
             await Seq.Return(1).Where(x => true).Select(x => x).SubscribeAsync(
+                Scheduler, x => throw ex, ex_ => err = ex_, () => Assert.Fail()));
+
+        Assert.AreSame(ex, thrown);
+        Assert.IsNull(err);
+    }
+
+    [TestMethod]
+    public async Task HandlerThrows_OnNext_BaseDerivedSource()
+    {
+        var ex = new InvalidOperationException();
+
+        var err = default(Exception);
+
+        var thrown = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
+            await Seq.ReturnFromSubscribeCore(1).SubscribeAsync(
+                Scheduler, x => throw ex, ex_ => err = ex_, () => Assert.Fail()));
+
+        Assert.AreSame(ex, thrown);
+        Assert.IsNull(err);
+    }
+
+    [TestMethod]
+    public async Task HandlerThrows_OnNext_BaseDerivedSource_UnderOperators()
+    {
+        var ex = new InvalidOperationException();
+
+        var err = default(Exception);
+
+        var thrown = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
+            await Seq.ReturnFromSubscribeCore(1).Where(x => true).Select(x => x).SubscribeAsync(
                 Scheduler, x => throw ex, ex_ => err = ex_, () => Assert.Fail()));
 
         Assert.AreSame(ex, thrown);

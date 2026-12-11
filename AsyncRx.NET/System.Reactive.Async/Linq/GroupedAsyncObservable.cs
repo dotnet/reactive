@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace System.Reactive.Linq
 {
-    internal sealed class GroupedAsyncObservable<TKey, TElement> : AsyncObservableBase<TElement>, IGroupedAsyncObservable<TKey, TElement>
+    internal sealed class GroupedAsyncObservable<TKey, TElement> : OperatorAsyncObservableBase<TElement>, IGroupedAsyncObservable<TKey, TElement>
     {
         private readonly IAsyncSubject<TElement> _subject;
         private readonly RefCountAsyncDisposable _disposable;
