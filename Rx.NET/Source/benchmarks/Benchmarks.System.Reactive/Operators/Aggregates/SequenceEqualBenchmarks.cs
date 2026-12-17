@@ -10,12 +10,20 @@ using Benchmarks.System.Reactive.Infrastructure;
 
 namespace Benchmarks.System.Reactive.Operators.Aggregates
 {
-    /// <summary>S1: <c>SequenceEqual</c> compares two streams element-by-element; the equal inputs force a full scan.</summary>
+    /// <summary>
+    /// S1: <c>SequenceEqual</c> compares two streams element-by-element; the equal inputs force a full scan.
+    /// The streams are pushed in turn, so the operator never queues more than one element.
+    /// </summary>
     [BenchmarkCategory("Aggregates")]
     public class SequenceEqualBenchmarks : OperatorBenchmarkBase
     {
+        private readonly PushSource<int>[] _sources = Pump.CreateSources(2);
+
         [Benchmark]
-        public void SequenceEqual() =>
-            Observable.Range(1, N).SequenceEqual(Observable.Range(1, N)).SubscribeConsume(Consumer);
+        public void SequenceEqual()
+        {
+            _sources[0].SequenceEqual(_sources[1]).SubscribeConsume(Consumer);
+            _sources.PushInTurn(2, N);
+        }
     }
 }

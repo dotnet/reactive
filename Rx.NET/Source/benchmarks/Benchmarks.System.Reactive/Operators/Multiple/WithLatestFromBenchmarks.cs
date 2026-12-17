@@ -10,12 +10,20 @@ using Benchmarks.System.Reactive.Infrastructure;
 
 namespace Benchmarks.System.Reactive.Operators.Multiple
 {
-    /// <summary>S1: <c>WithLatestFrom</c> combines each element of the first source with the latest of the second.</summary>
+    /// <summary>
+    /// S1: <c>WithLatestFrom</c> combines each element of the first source with the latest of the second. The two
+    /// are pushed in turn, the second first, so it changes before every element of the first and N results are emitted.
+    /// </summary>
     [BenchmarkCategory("Multiple")]
     public class WithLatestFromBenchmarks : OperatorBenchmarkBase
     {
+        private readonly PushSource<int>[] _sources = Pump.CreateSources(2);
+
         [Benchmark]
-        public void WithLatestFrom() =>
-            Observable.Range(1, N).WithLatestFrom(Observable.Range(1, N), static (a, b) => a + b).SubscribeConsume(Consumer);
+        public void WithLatestFrom()
+        {
+            _sources[1].WithLatestFrom(_sources[0], static (a, b) => a + b).SubscribeConsume(Consumer);
+            _sources.PushInTurn(2, N);
+        }
     }
 }

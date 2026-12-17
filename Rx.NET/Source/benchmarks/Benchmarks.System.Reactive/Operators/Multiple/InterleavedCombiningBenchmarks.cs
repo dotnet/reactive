@@ -18,15 +18,12 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The cold-<c>Range</c> rows elsewhere also interleave: on the default <c>CurrentThreadScheduler</c> each
-    /// <c>Range</c> step reschedules itself on the trampoline, so two <c>Range</c> sources alternate element by
-    /// element (<c>Merge</c> sees A0 B0 A1 B1 …, and <c>CombineLatest</c> of two 1,000-element ranges emits
-    /// 1,999 values). For <c>Zip</c>, <c>CombineLatest</c>, <c>WithLatestFrom</c> and <c>Merge</c> these rows
-    /// therefore exercise the same operator path as the cold rows, and differ mainly in the source: a
-    /// virtual-time <c>Generate</c> on a <see cref="HistoricalScheduler"/> instead of the trampoline.
+    /// The S1 rows for <c>Zip</c>, <c>CombineLatest</c> and <c>WithLatestFrom</c> also alternate their sources, but push
+    /// them from a plain loop. For those operators the rows here exercise the same path, and differ mainly in the source:
+    /// a virtual-time <c>Generate</c> on a <see cref="HistoricalScheduler"/>.
     /// </para>
     /// <para>
-    /// <c>Amb_Interleaved</c> and <c>Switch_Interleaved</c> cover paths the cold rows do not reach: <c>Amb</c>
+    /// <c>Amb_Interleaved</c> and <c>Switch_Interleaved</c> cover paths the S1 rows do not reach: <c>Amb</c>
     /// with both sides live and the loser disposed mid-flight, and <c>Switch</c> cancelling each inner sequence
     /// part-way through (at N=100 it emits 103 values, not 400).
     /// </para>
