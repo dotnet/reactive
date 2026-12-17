@@ -5,7 +5,7 @@ performance work (e.g. the .NET 10 modernization spike).
 
 | Folder | Purpose |
 |---|---|
-| `Benchmarks.System.Reactive/` | The BenchmarkDotNet microbenchmark suite (137 operator classes under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the `Observable.*.cs` source files, plus `Experimental` (`ObservableEx`) and `Queryable` (`Qbservable`). |
+| `Benchmarks.System.Reactive/` | The BenchmarkDotNet microbenchmark suite (the operator classes under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the `Observable.*.cs` source files, plus `Experimental` (`ObservableEx`) and `Queryable` (`Qbservable`). |
 | `Rx.WorkloadHarness/` | A long-running console host for system-level telemetry (`dotnet-counters` / `dotnet-trace` / `dotnet-monitor`) — the steady-state GC/thread-pool view microbenchmarks can't give. |
 | `tools/` | `capture-baseline.ps1` and `compare-results.ps1` — the A/B workflow (see below). |
 | `baselines/`, `traces/` | Local run outputs. **Gitignored** — keep them locally or publish as CI artifacts. |
@@ -116,10 +116,11 @@ dotnet run -c Release -f net10.0 -- --filter *Merge* --profiler EP     # cross-p
 dotnet run -c Release -f net10.0 -- --filter *Select* --disasm         # JIT disassembly
 ```
 
-Note: the project targets `net472;net10.0;net11.0`, matching `System.Reactive`. Its highest TFM is
-`net10.0`, so net11 runs execute the net10-compiled assembly on the newer runtime: they show
-JIT/runtime gains only. Building needs the .NET 11 SDK. Product code-path changes need a
-same-TFM before/after comparison, which is what the tools below provide.
+Note: the project targets `net472;net10.0;net11.0`. `System.Reactive` targets `net472` and `net10.0`
+(plus `netstandard2.0` and Windows-specific TFMs) but not `net11.0`, so net11 runs execute the
+net10-compiled assembly on the newer runtime: they show JIT/runtime gains only. Building needs the
+.NET 11 SDK. Product code-path changes need a same-TFM before/after comparison, which is what the
+tools below provide.
 
 ## Before/after workflow (A/B)
 
