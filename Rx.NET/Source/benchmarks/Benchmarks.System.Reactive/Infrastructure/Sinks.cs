@@ -69,8 +69,17 @@ namespace Benchmarks.System.Reactive.Infrastructure
     /// pipelines (e.g. <c>ObserveOn</c>/<c>SubscribeOn</c>) whose completion happens on another thread. An
     /// unexpected error is thrown from <see cref="Wait"/>, on the benchmark thread.
     /// </summary>
+    /// <remarks>
+    /// <see cref="Wait"/> gives up after <see cref="WaitTimeout"/> and throws a <see cref="TimeoutException"/>. A
+    /// pipeline that never terminates (for example one that loses its <c>OnCompleted</c>) then fails its benchmark
+    /// with a clear message, instead of hanging the whole run. The limit is far longer than any single invocation of
+    /// the rows that block, so it never cuts short a real measurement.
+    /// </remarks>
     public sealed class BlockingObserver<T> : IObserver<T>, IDisposable
     {
+        /// <summary>How long <see cref="Wait"/> blocks before it treats the pipeline as hung.</summary>
+        public static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(60);
+
         private readonly Consumer _consumer;
         private readonly bool _allowErrors;
         private readonly ManualResetEventSlim _done = new(false);
@@ -99,7 +108,14 @@ namespace Benchmarks.System.Reactive.Infrastructure
 
         public void Wait()
         {
-            _done.Wait();
+            if (!_done.Wait(WaitTimeout))
+            {
+                throw new TimeoutException(
+                    "The pipeline under test sent neither OnCompleted nor OnError within " + WaitTimeout.TotalSeconds +
+                    " seconds, so the benchmark gave up instead of blocking forever. A blocking row's pipeline must terminate;" +
+                    " check for a lost OnCompleted or a scheduler that never runs the work.");
+            }
+
             if (_unexpected != null)
             {
                 throw new UnexpectedBenchmarkErrorException(_unexpected);
