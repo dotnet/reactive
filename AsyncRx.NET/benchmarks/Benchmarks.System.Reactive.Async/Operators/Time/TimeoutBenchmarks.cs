@@ -16,8 +16,16 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// S3: <c>Timeout</c> in virtual time. <c>_NeverFires</c> uses a window far longer than the gap between
     /// elements, so every element restarts the timer (the common steady-state cost). <c>_Other</c> fires before the
     /// first element and switches to a fallback source; <c>_Error</c> fires and terminates with a
-    /// <c>TimeoutException</c>. After a fire the remaining pushes are dropped.
+    /// <c>TimeoutException</c>.
     /// </summary>
+    /// <remarks>
+    /// <c>_Other</c> and <c>_Error</c> fire half a period after subscription, before the first push. The fire ends the
+    /// output, and auto-detach then disposes the source subscription, so the N pushes that follow reach no observer
+    /// and the operator handles no element at all. Their operator work (one timer, then one switch or one error) is
+    /// the same at every N, and the rest of the row is the driver's N steps, so their ns/N and B/N columns describe
+    /// the driver, not <c>Timeout</c>, and they track <see cref="TemporalBenchmarkBase.Source_Baseline"/>. Compare
+    /// their Mean with the baseline's to see the operator's fixed cost.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class TimeoutBenchmarks : TemporalBenchmarkBase
     {

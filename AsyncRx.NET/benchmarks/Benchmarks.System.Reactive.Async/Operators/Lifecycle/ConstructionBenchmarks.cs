@@ -17,9 +17,18 @@ namespace Benchmarks.System.Reactive.Async.Operators.Lifecycle
     /// everything; <c>_Create</c> only builds the operator chain and returns it unsubscribed; <c>_Subscribe</c>
     /// subscribes and drains a pipeline built in <c>[GlobalSetup]</c>.
     /// </summary>
+    /// <remarks>
+    /// <c>_Create</c> never subscribes, so its cost does not depend on <c>N</c>, and the per-element columns
+    /// (ns/N, B/N) do not apply to it; read its Mean. The class therefore sweeps only two points instead of the
+    /// throughput sweep: N = 1, where Ratio shows what share of a one-element pipeline is construction, and
+    /// N = 1,000, where the <c>_Full</c> and <c>_Subscribe</c> rows show the per-element cost.
+    /// </remarks>
     [BenchmarkCategory("Lifecycle")]
-    public class ConstructionBenchmarks : OperatorBenchmarkBase
+    public class ConstructionBenchmarks : BenchmarkBase
     {
+        [Params(1, 1_000)]
+        public int N;
+
         private IAsyncObservable<int> _prebuilt = default!;
 
         [GlobalSetup]

@@ -59,9 +59,12 @@ Read this before reading any numbers.
   `Source_Baseline` (N pushes one period apart, then completion; no operator) as its baseline, so the
   Ratio column reads as operator cost over the cost of driving the timeline, scheduler included. `Density`
   (Sparse / Boundary / Dense) varies the window against the arrival period for the rate/window operators.
+  `TimeoutBenchmarks.Timeout_Other` and `Timeout_Error` fire before the first push, so `Timeout` handles no
+  element. Their per-element columns describe the driver; compare their Mean with `Source_Baseline`.
 - **S4 subscription/lifecycle**: construction vs subscription (`ConstructionBenchmarks`), disposal of a
   still-live subscription (`DisposeBenchmarks`), and the async disposable building blocks
-  (`AsyncDisposableBenchmarks`).
+  (`AsyncDisposableBenchmarks`). `ConstructionBenchmarks` sweeps only N = 1 and 1,000: its `_Create` row
+  never subscribes, so its cost does not depend on N and its per-element columns do not apply.
 
 Results go to a shared BenchmarkDotNet `Consumer`. `SubscribeConsumeAsync` subscribes a cached
 `ConsumingAsyncObserver<T>` and completes when the sequence terminates; it is allocation-free when the
