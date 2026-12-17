@@ -44,6 +44,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         }
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public async ValueTask TaskPool_ExecuteAsync()
         {
             for (var i = 0; i < N; i++)
@@ -53,6 +54,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         }
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public async ValueTask TaskPool_DelayZero()
         {
             for (var i = 0; i < N; i++)

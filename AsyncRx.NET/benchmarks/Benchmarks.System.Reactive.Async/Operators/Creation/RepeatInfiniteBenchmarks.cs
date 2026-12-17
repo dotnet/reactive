@@ -22,9 +22,14 @@ namespace Benchmarks.System.Reactive.Async.Operators.Creation
     /// <c>Repeat(value, scheduler)</c> cannot run on the immediate scheduler: its push loop runs inside
     /// <c>SubscribeAsync</c>, so the subscription is never returned and <c>Take</c> cannot cancel it. The row
     /// therefore uses <see cref="TaskPoolAsyncScheduler.Default"/>, and every element pays a
-    /// <c>RendezVous</c> on the task pool. The sequence completes on a pool thread. After <c>Take</c> completes,
-    /// cancellation throws one <c>OperationCanceledException</c> inside the scheduled loop, which the scheduler
-    /// swallows; that fixed cost dominates the N = 1 row.
+    /// <c>RendezVous</c> on the task pool. The sequence completes on a pool thread, so the row is in the
+    /// <c>CrossThread</c> category.
+    /// </para>
+    /// <para>
+    /// After <c>Take</c> completes, cancellation throws one <c>OperationCanceledException</c> in the scheduled loop
+    /// on the pool thread, which the scheduler swallows. The sink is signalled first, so the exception races with
+    /// the benchmark resuming: it can fall inside this invocation or overlap the next one. At N = 1 and N = 100 a
+    /// large share of invocations resume before their exception is thrown; at N = 10,000 it is thrown first.
     /// </para>
     /// <para>
     /// <c>source.Repeat()</c> over a cold source that completes synchronously is also an endless loop, for the
@@ -39,6 +44,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Creation
         public int N;
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask Repeat_Value_Infinite_TaskPool() =>
             AsyncObservable.Repeat(42, TaskPoolAsyncScheduler.Default).Take(N).SubscribeConsumeAsync(Consumer);
 

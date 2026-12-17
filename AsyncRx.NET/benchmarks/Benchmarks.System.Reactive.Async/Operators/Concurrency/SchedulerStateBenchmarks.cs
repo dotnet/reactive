@@ -111,6 +111,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         }
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public async ValueTask TaskPool_ExecuteAsync_Result()
         {
             for (var i = 0; i < N; i++)
@@ -120,6 +121,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         }
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public async ValueTask TaskPool_ScheduleAsync_DueTime()
         {
             for (var i = 0; i < N; i++)
@@ -131,6 +133,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         }
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public async ValueTask TaskPool_ScheduleAsync_State_DueTime()
         {
             for (var i = 0; i < N; i++)
@@ -142,6 +145,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         }
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public async ValueTask TaskPool_Delay_DateTimeOffset()
         {
             for (var i = 0; i < N; i++)

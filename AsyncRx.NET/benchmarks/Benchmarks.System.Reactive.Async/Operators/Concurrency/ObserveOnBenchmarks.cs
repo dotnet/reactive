@@ -28,6 +28,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         public int N;
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask ObserveOn_TaskPool() =>
             BenchmarkSources.Range(N).ObserveOn(TaskPoolAsyncScheduler.Default).SubscribeConsumeAsync(Consumer);
 
@@ -36,6 +37,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
             BenchmarkSources.Range(N).ObserveOn(ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(Consumer);
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask SubscribeOn_ObserveOn_TaskPool() =>
             BenchmarkSources.Range(N).SubscribeOn(TaskPoolAsyncScheduler.Default).ObserveOn(TaskPoolAsyncScheduler.Default).SubscribeConsumeAsync(Consumer);
     }

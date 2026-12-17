@@ -20,6 +20,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Creation
     public class RangeDefaultSchedulerBenchmarks : OperatorVariantBenchmarkBase
     {
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask Range_DefaultScheduler() =>
             AsyncObservable.Range(1, N).SubscribeConsumeAsync(Consumer);
     }
