@@ -29,11 +29,16 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
-    <!--
-      EtwProfiler + hardware counters (Windows). The EventPipe / Disassembly / Threading diagnosers
-      ship in the core BenchmarkDotNet package. Together they enable the opt-in profiler and disasm
-      CLI switches used by the profiling / telemetry feedback loop.
-    -->
+  </ItemGroup>
+
+  <!--
+    EtwProfiler + hardware counters, which only work on Windows. The EventPipe / Disassembly / Threading
+    diagnosers ship in the core BenchmarkDotNet package. Together they enable the opt-in profiler and
+    disasm CLI switches used by the profiling / telemetry feedback loop. No code here refers to this
+    package's types: BenchmarkDotNet loads it by name, when it is present, to offer the ETW profiler
+    switch. A build on another OS leaves it out, and only that switch is unavailable.
+  -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.16.0-preview.2" />
   </ItemGroup>
 
