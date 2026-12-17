@@ -22,7 +22,7 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
         [Benchmark]
         public void Join()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var window = TimeSpan.FromTicks(PeriodTicks * 2);
@@ -41,7 +41,7 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
         [Benchmark]
         public void GroupJoin()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var window = TimeSpan.FromTicks(PeriodTicks * 2);

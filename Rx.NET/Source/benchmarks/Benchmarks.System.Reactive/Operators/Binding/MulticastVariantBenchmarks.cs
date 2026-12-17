@@ -60,7 +60,7 @@ namespace Benchmarks.System.Reactive.Operators.Binding
         [Benchmark]
         public void Replay_BufferSize_Window()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var connectable = Observable.Range(1, N).Replay(64, ReplayWindow, scheduler);
             var subscription = connectable.SubscribeConsume(Consumer);
 
@@ -74,7 +74,7 @@ namespace Benchmarks.System.Reactive.Operators.Binding
         [Benchmark]
         public void RefCount_DisconnectDelay()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
 
             Observable.Range(1, N).Publish().RefCount(DisconnectDelay, scheduler).SubscribeConsume(Consumer);
 

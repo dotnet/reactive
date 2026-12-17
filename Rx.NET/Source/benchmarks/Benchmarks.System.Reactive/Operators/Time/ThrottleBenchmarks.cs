@@ -25,7 +25,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Throttle()
         {
-            var scheduler = new HistoricalScheduler();      // fresh per iteration (Clock/queue are instance state)
+            var scheduler = ReuseScheduler();      // drained by Start() below, so it is idle for the next invocation
             var n = N;                                      // hoist params into locals → no field-capture closures
             var window = Window;
             var period = Period;

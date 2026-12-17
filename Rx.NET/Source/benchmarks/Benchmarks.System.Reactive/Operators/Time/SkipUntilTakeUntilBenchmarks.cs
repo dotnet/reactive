@@ -25,7 +25,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void SkipUntil_Time()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var boundary = Midpoint;
@@ -40,7 +40,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void TakeUntil_Time()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var boundary = Midpoint;

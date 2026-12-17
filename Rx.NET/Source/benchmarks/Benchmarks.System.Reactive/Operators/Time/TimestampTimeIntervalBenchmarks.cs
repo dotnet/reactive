@@ -23,7 +23,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Timestamp()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
 
@@ -37,7 +37,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void TimeInterval()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
 

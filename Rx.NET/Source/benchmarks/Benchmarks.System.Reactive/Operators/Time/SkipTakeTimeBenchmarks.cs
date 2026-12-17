@@ -26,7 +26,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Skip_Time()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var duration = Midpoint;
@@ -41,7 +41,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Take_Time()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var duration = Midpoint;
@@ -56,7 +56,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void SkipLast_Time()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var duration = Midpoint;
@@ -71,7 +71,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void TakeLast_Time()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var duration = Midpoint;

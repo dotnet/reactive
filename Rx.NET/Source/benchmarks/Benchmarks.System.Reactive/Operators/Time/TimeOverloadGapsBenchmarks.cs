@@ -26,7 +26,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         public void Sample_Observable()
         {
             // The sampler is Observable.Interval, which hits SchedulePeriodic — use the periodic scheduler.
-            var scheduler = new PeriodicVirtualScheduler();
+            var scheduler = ReusePeriodicScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var sampler = Observable.Interval(TimeSpan.FromTicks(PeriodTicks * 4), scheduler);
@@ -42,7 +42,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         public void Delay_Selector()
         {
             // One-shot Timer only (no periodic path), so a plain HistoricalScheduler.
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var delay = TimeSpan.FromTicks(PeriodTicks * 4);
@@ -57,7 +57,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Timeout_Selector()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var timeout = TimeSpan.FromTicks(PeriodTicks * 4);   // longer than the gap → never fires
@@ -72,7 +72,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void TakeLastBuffer_Time()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var duration = TimeSpan.FromTicks(PeriodTicks * (n / 2));

@@ -32,7 +32,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Window_Time_Count()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 16);
@@ -48,7 +48,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Window_Time_Shift()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 8);
@@ -65,7 +65,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Window_ClosingSelector()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 8);
@@ -81,7 +81,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Window_Openings_ClosingSelector()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 8);

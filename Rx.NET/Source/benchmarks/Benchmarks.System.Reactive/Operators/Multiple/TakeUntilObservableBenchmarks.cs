@@ -24,7 +24,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void TakeUntil_Observable()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var trigger = Observable.Timer(TimeSpan.FromTicks(MidpointTicks(n)), scheduler);

@@ -28,7 +28,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Buffer_Boundary()
         {
-            var scheduler = new PeriodicVirtualScheduler();
+            var scheduler = ReusePeriodicScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var boundaries = Observable.Interval(TimeSpan.FromTicks(PeriodTicks * 16), scheduler);
@@ -43,7 +43,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Window_Boundary()
         {
-            var scheduler = new PeriodicVirtualScheduler();
+            var scheduler = ReusePeriodicScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var boundaries = Observable.Interval(TimeSpan.FromTicks(PeriodTicks * 16), scheduler);

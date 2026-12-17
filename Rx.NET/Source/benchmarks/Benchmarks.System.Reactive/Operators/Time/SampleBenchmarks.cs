@@ -20,7 +20,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Sample()
         {
-            var scheduler = new PeriodicVirtualScheduler();   // Sample(TimeSpan) runs on the real periodic path
+            var scheduler = ReusePeriodicScheduler();   // Sample(TimeSpan) runs on the real periodic path
             var n = N;
             var window = Window;
             var period = Period;

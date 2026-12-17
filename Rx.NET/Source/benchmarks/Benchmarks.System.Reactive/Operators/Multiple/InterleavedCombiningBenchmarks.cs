@@ -43,7 +43,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void Zip_Interleaved()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             Observable.Zip(Left(scheduler), Right(scheduler), static (a, b) => a + b).SubscribeConsume(Consumer);
             scheduler.Start();
         }
@@ -51,7 +51,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void CombineLatest_Interleaved()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             Observable.CombineLatest(Left(scheduler), Right(scheduler), static (a, b) => a + b).SubscribeConsume(Consumer);
             scheduler.Start();
         }
@@ -59,7 +59,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void WithLatestFrom_Interleaved()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             Left(scheduler).WithLatestFrom(Right(scheduler), static (a, b) => a + b).SubscribeConsume(Consumer);
             scheduler.Start();
         }
@@ -67,7 +67,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void Merge_Interleaved()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             Observable.Merge(Left(scheduler), Right(scheduler)).SubscribeConsume(Consumer);
             scheduler.Start();
         }
@@ -75,7 +75,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void Amb_Interleaved()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             Left(scheduler).Amb(Right(scheduler)).SubscribeConsume(Consumer);   // both live; right (earlier offset) wins
             scheduler.Start();
         }
@@ -83,7 +83,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void Switch_Interleaved()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var innerStep = TimeSpan.FromTicks(PeriodTicks / 2);

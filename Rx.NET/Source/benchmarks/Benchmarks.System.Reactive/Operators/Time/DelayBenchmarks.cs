@@ -22,7 +22,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Delay()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var delay = TimeSpan.FromTicks(PeriodTicks * 4);
@@ -37,7 +37,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void DelaySubscription()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var delay = TimeSpan.FromTicks(PeriodTicks * 4);

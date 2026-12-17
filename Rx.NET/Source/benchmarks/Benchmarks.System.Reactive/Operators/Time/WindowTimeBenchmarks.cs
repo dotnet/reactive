@@ -20,7 +20,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Window_Time()
         {
-            var scheduler = new PeriodicVirtualScheduler();   // Window(TimeSpan) runs on the real periodic path
+            var scheduler = ReusePeriodicScheduler();   // Window(TimeSpan) runs on the real periodic path
             var n = N;
             var window = Window;
             var period = Period;

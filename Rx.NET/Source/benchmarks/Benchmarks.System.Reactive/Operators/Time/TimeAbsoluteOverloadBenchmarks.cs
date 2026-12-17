@@ -15,8 +15,8 @@ namespace Benchmarks.System.Reactive.Operators.Time
     /// <summary>
     /// S3: the absolute-time (<see cref="DateTimeOffset"/>) overloads, each a separate <c>Absolute</c> nested sink
     /// rather than the <c>Relative</c> one measured by the <see cref="TimeSpan"/> overloads in
-    /// <see cref="DelayBenchmarks"/> and <see cref="TimeoutBenchmarks"/>. The due time is computed from the fresh
-    /// scheduler's clock at subscription. <c>Delay_Absolute</c> holds the stream until 4 periods after subscription
+    /// <see cref="DelayBenchmarks"/> and <see cref="TimeoutBenchmarks"/>. The due time is computed from the
+    /// reused scheduler's clock at subscription. <c>Delay_Absolute</c> holds the stream until 4 periods after subscription
     /// and then replays it shifted by that offset; <c>DelaySubscription_Absolute</c> subscribes the source 4 periods
     /// late; <c>Timeout_Absolute</c> sets a single deadline after the stream ends, so it never trips and, unlike the
     /// relative timeout, never re-arms per element.
@@ -27,7 +27,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Delay_Absolute()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var dueTime = scheduler.Now + TimeSpan.FromTicks(PeriodTicks * 4);
@@ -42,7 +42,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void DelaySubscription_Absolute()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var dueTime = scheduler.Now + TimeSpan.FromTicks(PeriodTicks * 4);
@@ -57,7 +57,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Timeout_Absolute()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var dueTime = scheduler.Now + TimeSpan.FromTicks(PeriodTicks * (n + 10L));   // after the last element → never trips

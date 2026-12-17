@@ -36,7 +36,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Interval()
         {
-            var scheduler = new PeriodicVirtualScheduler();
+            var scheduler = ReusePeriodicScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
 
@@ -51,7 +51,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         {
             // HistoricalScheduler has no ISchedulerPeriodic, so Rx falls back to the stopwatch-emulated
             // periodic path (AutoResetEvent + host-lifecycle registration per subscription).
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
 
@@ -64,7 +64,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Timer()
         {
-            var scheduler = new PeriodicVirtualScheduler();
+            var scheduler = ReusePeriodicScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
 
@@ -77,7 +77,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Generate_Timed()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
 
             Observable.Generate(0, _belowN, static i => i + 1, static i => i, static _ => TimeSpan.FromTicks(PeriodTicks), scheduler)
                 .SubscribeConsume(Consumer);

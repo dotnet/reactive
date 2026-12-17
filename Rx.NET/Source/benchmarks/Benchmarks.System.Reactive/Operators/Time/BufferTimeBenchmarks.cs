@@ -21,7 +21,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Buffer_Time()
         {
-            var scheduler = new PeriodicVirtualScheduler();   // Buffer(TimeSpan) runs on the real periodic path
+            var scheduler = ReusePeriodicScheduler();   // Buffer(TimeSpan) runs on the real periodic path
             var n = N;
             var window = Window;
             var period = Period;

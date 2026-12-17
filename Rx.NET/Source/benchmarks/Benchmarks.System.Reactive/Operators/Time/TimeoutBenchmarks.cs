@@ -23,7 +23,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Timeout_NeverTrips()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var timeout = TimeSpan.FromTicks(PeriodTicks * 4);   // always longer than the gap → never fires
@@ -38,7 +38,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Timeout_Trips()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var timeout = TimeSpan.FromTicks(PeriodTicks * 2);   // longer than the gap → all N elements reset the timer...
@@ -56,7 +56,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Timeout_Throws()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var timeout = TimeSpan.FromTicks(PeriodTicks * 2);   // longer than the gap → all N elements reset the timer...

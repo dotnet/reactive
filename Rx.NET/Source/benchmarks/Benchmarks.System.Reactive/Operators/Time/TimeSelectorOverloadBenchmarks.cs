@@ -26,7 +26,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Throttle_Selector()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var window = TimeSpan.FromTicks(PeriodTicks / 2);   // shorter than the gap → every element passes
@@ -41,7 +41,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Delay_SubscriptionDelay_Selector()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var subscriptionDelay = Observable.Timer(TimeSpan.FromTicks(PeriodTicks * 2), scheduler);

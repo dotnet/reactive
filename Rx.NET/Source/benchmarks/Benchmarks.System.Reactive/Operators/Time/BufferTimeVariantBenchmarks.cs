@@ -37,7 +37,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Buffer_Time_Count()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 16);
@@ -52,7 +52,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Buffer_Time_Shift()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 8);
@@ -68,7 +68,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Buffer_ClosingSelector()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 8);
@@ -83,7 +83,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
         [Benchmark]
         public void Buffer_Openings_ClosingSelector()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
             var span = TimeSpan.FromTicks(PeriodTicks * 8);
