@@ -78,6 +78,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         {
             for (var i = 0; i < N; i++)
             {
+                // The returned handle is not disposed: disposing it cancels the scheduled work; it releases nothing.
                 await _immediate.ScheduleAsync(i, NopState).ConfigureAwait(false);
             }
         }
@@ -123,6 +124,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         {
             for (var i = 0; i < N; i++)
             {
+                // The handle is not disposed: disposing it could cancel the action before it runs, and the wait would hang.
                 await _taskPool.ScheduleAsync(_release, TimeSpan.Zero).ConfigureAwait(false);
                 await _done.WaitAsync().ConfigureAwait(false);
             }
@@ -133,6 +135,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         {
             for (var i = 0; i < N; i++)
             {
+                // The handle is not disposed: disposing it could cancel the action before it runs, and the wait would hang.
                 await _taskPool.ScheduleAsync(_done, TimeSpan.Zero, ReleaseState).ConfigureAwait(false);
                 await _done.WaitAsync().ConfigureAwait(false);
             }

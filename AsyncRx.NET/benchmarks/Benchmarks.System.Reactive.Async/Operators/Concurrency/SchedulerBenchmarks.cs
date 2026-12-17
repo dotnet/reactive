@@ -29,6 +29,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Concurrency
         {
             for (var i = 0; i < N; i++)
             {
+                // The returned handle is not disposed: disposing it cancels the scheduled work; it releases nothing.
                 await ImmediateAsyncScheduler.Instance.ScheduleAsync(Nop).ConfigureAwait(false);
             }
         }
