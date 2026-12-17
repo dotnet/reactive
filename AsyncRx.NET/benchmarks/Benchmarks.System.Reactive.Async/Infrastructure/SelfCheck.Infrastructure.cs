@@ -1,0 +1,90 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT License.
+// See the LICENSE file in the project root for more information.
+
+using System;
+using System.Reactive.Linq;
+using System.Threading.Tasks;
+
+namespace Benchmarks.System.Reactive.Async.Infrastructure
+{
+    public static partial class SelfCheck
+    {
+        private static async Task RunInfrastructureChecksAsync()
+        {
+            // AndThenWhenBenchmarks and AndThenWhenArityBenchmarks rely on this: a plan subscribes once per distinct
+            // source object, so a source named in two positions is subscribed once and paired with itself.
+            await Check("Joins: a.And(b) subscribes each source once and delivers N", async () =>
+            {
+                var a = new SubscriptionCountingSource<int>(BenchmarkSources.Range(N));
+                var b = new SubscriptionCountingSource<int>(BenchmarkSources.Range(N));
+                var o = new CountingAsyncObserver<int>();
+                await AsyncObservable.When(a.And(b).Then(static (x, y) => x + y)).SubscribeAwaitAsync(o, o.Completion);
+                return a.Subscriptions == 1 && b.Subscriptions == 1
+                    ? Expect(o, N, completed: true)
+                    : $"subscriptions a={a.Subscriptions} b={b.Subscriptions} (expected 1 each)";
+            });
+
+            await Check("Joins: an 8-source plan subscribes each source once and delivers N", async () =>
+            {
+                var s = new SubscriptionCountingSource<int>[8];
+                for (var i = 0; i < s.Length; i++)
+                {
+                    s[i] = new SubscriptionCountingSource<int>(BenchmarkSources.Range(N));
+                }
+
+                var o = new CountingAsyncObserver<int>();
+                await AsyncObservable.When(
+                        s[0].And(s[1]).And(s[2]).And(s[3]).And(s[4]).And(s[5]).And(s[6]).And(s[7])
+                            .Then(static (a, b, c, d, e, f, g, h) => a + b + c + d + e + f + g + h))
+                    .SubscribeAwaitAsync(o, o.Completion);
+                foreach (var source in s)
+                {
+                    if (source.Subscriptions != 1)
+                    {
+                        return $"a source was subscribed {source.Subscriptions} times (expected 1)";
+                    }
+                }
+
+                return Expect(o, N, completed: true);
+            });
+
+            await Check("Joins: s.And(s) subscribes the shared source once", async () =>
+            {
+                var s = new SubscriptionCountingSource<int>(BenchmarkSources.Range(N));
+                var o = new CountingAsyncObserver<int>();
+                await AsyncObservable.When(s.And(s).Then(static (x, y) => x + y)).SubscribeAwaitAsync(o, o.Completion);
+                return s.Subscriptions == 1 ? Expect(o, N, completed: true) : $"subscriptions {s.Subscriptions} (expected 1)";
+            });
+
+            await Check("Joins: a.And(b) over two hot sources pushed alternately delivers N", async () =>
+            {
+                var a = new PushSource<int>();
+                var b = new PushSource<int>();
+                var o = new CountingAsyncObserver<int>();
+                await AsyncObservable.When(a.And(b).Then(static (x, y) => x + y)).SubscribeAsync(o);
+                await Pump.PushPairsAsync(a, b, N);
+                await a.OnCompletedAsync();
+                await b.OnCompletedAsync();
+                await o.Completion.WaitAsync();
+                return Expect(o, N, completed: true);
+            });
+        }
+
+        /// <summary>Forwards to a source and counts the calls to <see cref="SubscribeAsync"/>.</summary>
+        private sealed class SubscriptionCountingSource<T> : IAsyncObservable<T>
+        {
+            private readonly IAsyncObservable<T> _inner;
+
+            public SubscriptionCountingSource(IAsyncObservable<T> inner) => _inner = inner;
+
+            public int Subscriptions { get; private set; }
+
+            public ValueTask<IAsyncDisposable> SubscribeAsync(IAsyncObserver<T> observer)
+            {
+                Subscriptions++;
+                return _inner.SubscribeAsync(observer);
+            }
+        }
+    }
+}
