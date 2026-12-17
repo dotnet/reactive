@@ -23,22 +23,24 @@ namespace Benchmarks.System.Reactive.Operators.Conversions
     [BenchmarkCategory("Conversions")]
     public class ToEventBenchmarks : OperatorBenchmarkBase
     {
-        private EventPattern<EventArgs>[] _patterns = default!;
+        private ArraySource<EventPattern<EventArgs>> _patterns = default!;
 
         [GlobalSetup]
         public void Setup()
         {
-            _patterns = new EventPattern<EventArgs>[N];
-            for (var i = 0; i < _patterns.Length; i++)
+            var patterns = new EventPattern<EventArgs>[N];
+            for (var i = 0; i < patterns.Length; i++)
             {
-                _patterns[i] = new EventPattern<EventArgs>(this, EventArgs.Empty);
+                patterns[i] = new EventPattern<EventArgs>(this, EventArgs.Empty);
             }
+
+            _patterns = new ArraySource<EventPattern<EventArgs>>(patterns);
         }
 
         [Benchmark]
         public void ToEvent()
         {
-            var source = Observable.Range(1, N).ToEvent();
+            var source = BenchmarkSources.Range(1, N).ToEvent();
             void Handler(int value) => Consumer.Consume(value);
             source.OnNext += Handler;   // attaching subscribes; the synchronous source runs to completion here
             source.OnNext -= Handler;
@@ -47,7 +49,7 @@ namespace Benchmarks.System.Reactive.Operators.Conversions
         [Benchmark]
         public void ToEventPattern()
         {
-            var source = _patterns.ToObservable().ToEventPattern();
+            var source = _patterns.ToEventPattern();
             void Handler(object sender, EventArgs e) => Consumer.Consume(e);
             source.OnNext += Handler;
             source.OnNext -= Handler;

@@ -20,7 +20,7 @@ namespace Benchmarks.System.Reactive.Operators.Conversions
         [Benchmark]
         public void ToEnumerable()
         {
-            foreach (var value in Observable.Range(1, N).ToEnumerable())
+            foreach (var value in BenchmarkSources.Range(1, N).ToEnumerable())
             {
                 Consumer.Consume(value);
             }

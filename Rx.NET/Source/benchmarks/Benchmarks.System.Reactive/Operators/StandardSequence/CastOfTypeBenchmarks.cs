@@ -12,28 +12,30 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
 {
     /// <summary>
     /// S1: <c>Cast</c> and <c>OfType</c> over a boxed (<c>object</c>) source. The N ints are boxed once in
-    /// <c>[GlobalSetup]</c> and replayed via <c>ToObservable()</c>, so the measured region contains the cast/type-test
-    /// per element (plus the array-to-observable source) but no per-element boxing.
+    /// <c>[GlobalSetup]</c> and replayed by an <see cref="ArraySource{T}"/>, so the measured region contains the cast/type-test
+    /// per element but no per-element boxing.
     /// </summary>
     [BenchmarkCategory("StandardSequence")]
     public class CastOfTypeBenchmarks : OperatorBenchmarkBase
     {
-        private object[] _boxed = default!;
+        private ArraySource<object> _boxed = default!;
 
         [GlobalSetup]
         public void Setup()
         {
-            _boxed = new object[N];
-            for (var i = 0; i < _boxed.Length; i++)
+            var boxed = new object[N];
+            for (var i = 0; i < boxed.Length; i++)
             {
-                _boxed[i] = i + 1;
+                boxed[i] = i + 1;
             }
+
+            _boxed = new ArraySource<object>(boxed);
         }
 
         [Benchmark]
-        public void Cast() => _boxed.ToObservable().Cast<int>().SubscribeConsume(Consumer);
+        public void Cast() => _boxed.Cast<int>().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void OfType() => _boxed.ToObservable().OfType<int>().SubscribeConsume(Consumer);
+        public void OfType() => _boxed.OfType<int>().SubscribeConsume(Consumer);
     }
 }

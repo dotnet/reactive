@@ -19,6 +19,6 @@ namespace Benchmarks.System.Reactive.Operators.Conversions
     public class ToTaskBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public int ToTask() => Observable.Range(1, N).ToTask().GetAwaiter().GetResult();
+        public int ToTask() => BenchmarkSources.Range(1, N).ToTask().GetAwaiter().GetResult();
     }
 }

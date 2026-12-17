@@ -20,21 +20,22 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     [BenchmarkCategory("StandardSequence")]
     public class ReferenceTypeElementBenchmarks : OperatorBenchmarkBase
     {
-        private string[] _strings = default!;
+        private ArraySource<string> _strings = default!;
 
         [GlobalSetup]
-        public void Setup() => _strings = Enumerable.Range(1, N).Select(static i => (i % 1000).ToString()).ToArray();
+        public void Setup() =>
+            _strings = new ArraySource<string>(Enumerable.Range(1, N).Select(static i => (i % 1000).ToString()).ToArray());
 
         [Benchmark]
-        public void Distinct() => _strings.ToObservable().Distinct().SubscribeConsume(Consumer);
+        public void Distinct() => _strings.Distinct().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void DistinctUntilChanged() => _strings.ToObservable().DistinctUntilChanged().SubscribeConsume(Consumer);
+        public void DistinctUntilChanged() => _strings.DistinctUntilChanged().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void GroupBy() => _strings.ToObservable().GroupBy(static s => s.Length).SelectMany(static g => g).SubscribeConsume(Consumer);
+        public void GroupBy() => _strings.GroupBy(static s => s.Length).SelectMany(static g => g).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Buffer() => _strings.ToObservable().Buffer(16).SubscribeConsume(Consumer);
+        public void Buffer() => _strings.Buffer(16).SubscribeConsume(Consumer);
     }
 }
