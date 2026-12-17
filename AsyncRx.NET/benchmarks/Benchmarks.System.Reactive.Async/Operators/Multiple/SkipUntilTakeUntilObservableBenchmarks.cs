@@ -17,6 +17,13 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// <see cref="PushSource{T}"/>s: N/2 elements, then the trigger fires, then N/2 more. Hot sources make the
     /// trigger point deterministic. Both operators take an <c>AsyncGate</c> per element.
     /// </summary>
+    /// <remarks>
+    /// The two rows do different amounts of work for the same N. <c>SkipUntil</c> receives all N elements and
+    /// delivers the last N/2. <c>TakeUntil</c> receives and delivers the first N/2, then completes when the trigger
+    /// fires. Completion disposes its subscription to the source, which detaches the <see cref="PushSource{T}"/>, so
+    /// the last N/2 pushes reach no operator. <c>TakeUntil</c>'s ns/N therefore covers about half as many elements
+    /// through the operator as <c>SkipUntil</c>'s.
+    /// </remarks>
     [BenchmarkCategory("Multiple")]
     public class SkipUntilTakeUntilObservableBenchmarks : GatedOperatorBenchmarkBase
     {

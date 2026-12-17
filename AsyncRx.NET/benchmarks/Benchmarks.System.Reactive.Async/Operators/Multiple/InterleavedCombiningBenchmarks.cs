@@ -21,6 +21,14 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// <see cref="Pump.RunHotPairAsync{TResult}"/>: the pushes, then both sources complete. <see cref="ZipBenchmarks"/>
     /// measures Zip's cold shape, in which the pairing queue grows to N.
     /// </summary>
+    /// <remarks>
+    /// The rows push the same N elements but deliver different volumes, so compare ns/N between rows with care.
+    /// Delivered at N = 100: <c>Merge</c> 100 (N), <c>CombineLatest</c> 99 (N - 1: nothing until both sides have a
+    /// value), <c>Zip</c> 50 (N/2 pairs), <c>Amb</c> 50 and <c>WithLatestFrom</c> 49 (N/2 - 1: the right side's
+    /// first value arrives after the left side's first). In <c>Amb</c>, the left source wins on its first push and
+    /// the right source's subscription is disposed, so its N/2 pushes never reach the operator: <c>Amb</c> does
+    /// about half the per-element work of the other rows.
+    /// </remarks>
     [BenchmarkCategory("Multiple")]
     public class InterleavedCombiningBenchmarks
     {
