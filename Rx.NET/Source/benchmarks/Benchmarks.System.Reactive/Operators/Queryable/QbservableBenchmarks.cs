@@ -28,7 +28,7 @@ namespace Benchmarks.System.Reactive.Operators.Queryable
 
         [Benchmark]
         public void AsQbservable_WhereSelect() =>
-            Observable.Range(1, N)
+            BenchmarkSources.Range(1, N)
                 .AsQbservable()
                 .Where(v => (v & 1) == 0)
                 .Select(v => v + 1)
@@ -36,6 +36,6 @@ namespace Benchmarks.System.Reactive.Operators.Queryable
 
         [Benchmark]
         public void AsQbservable_AsObservable() =>
-            Observable.Range(1, N).AsQbservable().AsObservable().SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).AsQbservable().AsObservable().SubscribeConsume(Consumer);
     }
 }

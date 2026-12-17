@@ -15,6 +15,6 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     public class WhereBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Where() => Observable.Range(1, N).Where(static v => (v & 1) == 0).SubscribeConsume(Consumer);
+        public void Where() => BenchmarkSources.Range(1, N).Where(static v => (v & 1) == 0).SubscribeConsume(Consumer);
     }
 }

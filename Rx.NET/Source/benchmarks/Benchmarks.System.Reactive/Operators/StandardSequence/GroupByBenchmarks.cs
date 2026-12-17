@@ -19,6 +19,6 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     {
         [Benchmark]
         public void GroupBy() =>
-            Observable.Range(1, N).GroupBy(static v => v % 8).SelectMany(static g => g).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).GroupBy(static v => v % 8).SelectMany(static g => g).SubscribeConsume(Consumer);
     }
 }

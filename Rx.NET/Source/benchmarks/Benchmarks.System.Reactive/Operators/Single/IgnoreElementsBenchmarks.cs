@@ -15,6 +15,6 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class IgnoreElementsBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void IgnoreElements() => Observable.Range(1, N).IgnoreElements().SubscribeConsume(Consumer);
+        public void IgnoreElements() => BenchmarkSources.Range(1, N).IgnoreElements().SubscribeConsume(Consumer);
     }
 }

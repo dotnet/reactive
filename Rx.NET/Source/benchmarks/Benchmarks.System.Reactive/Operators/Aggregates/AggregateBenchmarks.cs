@@ -15,6 +15,6 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class AggregateBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Aggregate() => Observable.Range(1, N).Aggregate(0L, static (acc, v) => acc + v).SubscribeConsume(Consumer);
+        public void Aggregate() => BenchmarkSources.Range(1, N).Aggregate(0L, static (acc, v) => acc + v).SubscribeConsume(Consumer);
     }
 }

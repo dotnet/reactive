@@ -12,12 +12,12 @@ namespace Benchmarks.System.Reactive.Operators.Blocking
 {
     /// <summary>
     /// Blocking-category exemplar: <c>Wait</c> blocks the calling thread until the (finite) sequence completes
-    /// and returns its last element. Driven by a synchronous <c>Range</c>, so it completes without real waiting.
+    /// and returns its last element. Driven by a synchronous source, so it completes without real waiting.
     /// </summary>
     [BenchmarkCategory("Blocking")]
     public class BlockingBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public int Wait() => Observable.Range(1, N).Wait();
+        public int Wait() => BenchmarkSources.Range(1, N).Wait();
     }
 }

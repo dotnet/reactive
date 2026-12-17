@@ -18,9 +18,9 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class ToDictionaryToLookupBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void ToDictionary() => Observable.Range(1, N).ToDictionary(static v => v).SubscribeConsume(Consumer);
+        public void ToDictionary() => BenchmarkSources.Range(1, N).ToDictionary(static v => v).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void ToLookup() => Observable.Range(1, N).ToLookup(static v => v % 8).SubscribeConsume(Consumer);
+        public void ToLookup() => BenchmarkSources.Range(1, N).ToLookup(static v => v % 8).SubscribeConsume(Consumer);
     }
 }

@@ -25,10 +25,10 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
         private readonly SynchronizationContext _context = new InlineSynchronizationContext();
 
         [Benchmark]
-        public void ObserveOn_Context() => Observable.Range(1, N).ObserveOn(_context).SubscribeConsume(Consumer);
+        public void ObserveOn_Context() => BenchmarkSources.Range(1, N).ObserveOn(_context).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void SubscribeOn_Context() => Observable.Range(1, N).SubscribeOn(_context).SubscribeConsume(Consumer);
+        public void SubscribeOn_Context() => BenchmarkSources.Range(1, N).SubscribeOn(_context).SubscribeConsume(Consumer);
 
         /// <summary>A synchronization context that runs every posted or sent callback inline on the calling thread.</summary>
         private sealed class InlineSynchronizationContext : SynchronizationContext

@@ -15,6 +15,6 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class AsObservableBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void AsObservable() => Observable.Range(1, N).AsObservable().SubscribeConsume(Consumer);
+        public void AsObservable() => BenchmarkSources.Range(1, N).AsObservable().SubscribeConsume(Consumer);
     }
 }

@@ -16,6 +16,6 @@ namespace Benchmarks.System.Reactive.Operators.Single
     {
         [Benchmark]
         public void Window_Count() =>
-            Observable.Range(1, N).Window(16).SelectMany(static w => w).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Window(16).SelectMany(static w => w).SubscribeConsume(Consumer);
     }
 }

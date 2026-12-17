@@ -18,6 +18,6 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class IsEmptyLongCountBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void LongCount() => Observable.Range(1, N).LongCount().SubscribeConsume(Consumer);
+        public void LongCount() => BenchmarkSources.Range(1, N).LongCount().SubscribeConsume(Consumer);
     }
 }

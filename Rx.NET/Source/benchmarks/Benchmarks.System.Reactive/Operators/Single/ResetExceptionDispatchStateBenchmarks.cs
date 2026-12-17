@@ -20,7 +20,7 @@ namespace Benchmarks.System.Reactive.Operators.Single
     {
         [Benchmark]
         public void ResetExceptionDispatchState() =>
-            Observable.Range(1, N).ResetExceptionDispatchState().SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).ResetExceptionDispatchState().SubscribeConsume(Consumer);
 
         [Benchmark]
         public void ResetExceptionDispatchState_Error() =>

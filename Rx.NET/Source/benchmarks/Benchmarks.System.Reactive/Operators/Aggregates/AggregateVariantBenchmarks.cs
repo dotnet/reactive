@@ -21,10 +21,10 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     {
         [Benchmark]
         public void Aggregate_Seedless() =>
-            Observable.Range(1, N).Aggregate(static (acc, v) => acc + v).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Aggregate(static (acc, v) => acc + v).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Aggregate_ResultSelector() =>
-            Observable.Range(1, N).Aggregate(0L, static (acc, v) => acc + v, static acc => acc * 2).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Aggregate(0L, static (acc, v) => acc + v, static acc => acc * 2).SubscribeConsume(Consumer);
     }
 }

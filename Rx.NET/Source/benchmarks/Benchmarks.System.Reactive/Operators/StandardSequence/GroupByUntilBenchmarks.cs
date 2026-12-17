@@ -19,7 +19,7 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     {
         [Benchmark]
         public void GroupByUntil() =>
-            Observable.Range(1, N)
+            BenchmarkSources.Range(1, N)
                 .GroupByUntil(static v => v % 8, static g => g.Skip(4))
                 .SelectMany(static g => g)
                 .SubscribeConsume(Consumer);

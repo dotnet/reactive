@@ -25,8 +25,8 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void Catch_Handler()
         {
-            var fallback = Observable.Range(1, N);
-            Observable.Range(1, N)
+            var fallback = BenchmarkSources.Range(1, N);
+            BenchmarkSources.Range(1, N)
                 .Catch((InvalidOperationException _) => fallback)
                 .SubscribeConsume(Consumer);
         }
@@ -34,7 +34,7 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void Catch_Handler_Error()
         {
-            var fallback = Observable.Range(1, N);
+            var fallback = BenchmarkSources.Range(1, N);
             FaultingSource.Faulting(N)
                 .Catch((InvalidOperationException _) => fallback)
                 .SubscribeConsume(Consumer);

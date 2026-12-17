@@ -22,7 +22,7 @@ namespace Benchmarks.System.Reactive.Operators.Single
     /// Each operator has three rows: the plain name builds, subscribes and drains; <c>_Create</c> only builds the
     /// query and returns it unsubscribed; <c>_Subscribe</c> subscribes to and drains a query built in
     /// <c>[GlobalSetup]</c>. So the Ratio column shows where <c>StartWith</c>'s extra cost lies. There is no N: each
-    /// row emits one value. <see cref="AppendPrependStartWithBenchmarks"/> compares the two over <c>Range(1, N)</c>.
+    /// row emits one value. <see cref="AppendPrependStartWithBenchmarks"/> compares the two over an N-element source.
     /// </remarks>
     [BenchmarkCategory("Single")]
     public class PrependStartWithPhaseBenchmarks : BenchmarkBase

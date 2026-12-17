@@ -22,7 +22,7 @@ namespace Benchmarks.System.Reactive.Operators.Creation
     /// from the synchronous <c>Create</c> in <see cref="CreateBenchmarks"/>. <c>Using_Async</c> is the async
     /// <c>Using(resourceFactoryAsync, observableFactoryAsync)</c>, composed internally from <c>FromAsync</c>,
     /// <c>SelectMany</c>, <c>Using</c> and <c>Merge</c>; its factories return completed tasks, the inner one wrapping an
-    /// N-element <c>Range</c>. All completed tasks are built once in <c>[GlobalSetup]</c>.
+    /// N-element plain-loop source. All completed tasks are built once in <c>[GlobalSetup]</c>.
     /// </summary>
     [BenchmarkCategory("Creation")]
     public class AsyncCreationBenchmarks : OperatorVariantBenchmarkBase
@@ -38,7 +38,7 @@ namespace Benchmarks.System.Reactive.Operators.Creation
             _disposableTask = Task.FromResult(Disposable.Empty);
             _actionTask = Task.FromResult<Action>(static () => { });
             _resourceTask = Task.FromResult(Disposable.Empty);
-            _observableTask = Task.FromResult(Observable.Range(1, N));
+            _observableTask = Task.FromResult(BenchmarkSources.Range(1, N));
         }
 
         // Each delegate reads N and the cached tasks from fields inside its body, so it captures only 'this' and

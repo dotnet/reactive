@@ -20,15 +20,15 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class FirstLastSingleAsyncBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void LastAsync() => Observable.Range(1, N).LastAsync().SubscribeConsume(Consumer);
+        public void LastAsync() => BenchmarkSources.Range(1, N).LastAsync().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void LastOrDefaultAsync() => Observable.Range(1, N).LastOrDefaultAsync().SubscribeConsume(Consumer);
+        public void LastOrDefaultAsync() => BenchmarkSources.Range(1, N).LastOrDefaultAsync().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void SingleAsync() => Observable.Range(1, N).SingleAsync(static v => v == 1).SubscribeConsume(Consumer);
+        public void SingleAsync() => BenchmarkSources.Range(1, N).SingleAsync(static v => v == 1).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void SingleOrDefaultAsync() => Observable.Range(1, N).SingleOrDefaultAsync(static v => v == 1).SubscribeConsume(Consumer);
+        public void SingleOrDefaultAsync() => BenchmarkSources.Range(1, N).SingleOrDefaultAsync(static v => v == 1).SubscribeConsume(Consumer);
     }
 }

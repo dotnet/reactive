@@ -26,10 +26,10 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
 
         [Benchmark]
         public void GroupBy_Comparer() =>
-            Observable.Range(1, N).GroupBy(static v => v % 8, _comparer).SelectMany(static g => g).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).GroupBy(static v => v % 8, _comparer).SelectMany(static g => g).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Distinct_Comparer() => Observable.Range(1, N).Distinct(_comparer).SubscribeConsume(Consumer);
+        public void Distinct_Comparer() => BenchmarkSources.Range(1, N).Distinct(_comparer).SubscribeConsume(Consumer);
 
         /// <summary>A non-default comparer with the same semantics as <c>EqualityComparer&lt;int&gt;.Default</c>.</summary>
         private sealed class IntEqualityComparer : IEqualityComparer<int>

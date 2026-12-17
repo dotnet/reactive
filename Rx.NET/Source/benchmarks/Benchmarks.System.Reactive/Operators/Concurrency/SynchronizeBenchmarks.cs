@@ -15,6 +15,6 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
     public class SynchronizeBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Synchronize() => Observable.Range(1, N).Synchronize().SubscribeConsume(Consumer);
+        public void Synchronize() => BenchmarkSources.Range(1, N).Synchronize().SubscribeConsume(Consumer);
     }
 }

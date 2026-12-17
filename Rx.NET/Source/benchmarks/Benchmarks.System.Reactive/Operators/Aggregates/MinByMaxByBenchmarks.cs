@@ -18,9 +18,9 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class MinByMaxByBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void MinBy() => Observable.Range(1, N).MinBy(static v => v % 256).SubscribeConsume(Consumer);
+        public void MinBy() => BenchmarkSources.Range(1, N).MinBy(static v => v % 256).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void MaxBy() => Observable.Range(1, N).MaxBy(static v => v % 256).SubscribeConsume(Consumer);
+        public void MaxBy() => BenchmarkSources.Range(1, N).MaxBy(static v => v % 256).SubscribeConsume(Consumer);
     }
 }

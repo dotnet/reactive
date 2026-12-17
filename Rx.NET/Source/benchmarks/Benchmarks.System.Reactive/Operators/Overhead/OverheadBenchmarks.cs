@@ -40,6 +40,6 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
         }
 
         [Benchmark]
-        public void Rx_Select() => Observable.Range(1, N).Select(static v => v + 1).SubscribeConsume(Consumer);
+        public void Rx_Select() => BenchmarkSources.Range(1, N).Select(static v => v + 1).SubscribeConsume(Consumer);
     }
 }

@@ -13,7 +13,7 @@ namespace Benchmarks.System.Reactive.Operators.Blocking
 {
     /// <summary>
     /// Blocking: <c>Collect</c> folds notifications into a collector that the pulling side takes on each
-    /// <c>MoveNext</c>. The synchronous <c>Range</c> has already pushed all N elements into the one <c>List</c>
+    /// <c>MoveNext</c>. The synchronous source has already pushed all N elements into the one <c>List</c>
     /// collector by the time the enumerator is pulled, so this measures the per-element merge plus a single
     /// hand-over. (Moved here from the legacy <c>ComparisonBenchmarks</c> grid.)
     /// </summary>
@@ -23,7 +23,7 @@ namespace Benchmarks.System.Reactive.Operators.Blocking
         [Benchmark]
         public void Collect()
         {
-            foreach (var v in Observable.Range(1, N).Collect(static () => new List<int>(), static (a, b) => { a.Add(b); return a; }))
+            foreach (var v in BenchmarkSources.Range(1, N).Collect(static () => new List<int>(), static (a, b) => { a.Add(b); return a; }))
             {
                 Consumer.Consume(v);
             }

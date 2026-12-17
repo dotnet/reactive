@@ -18,10 +18,10 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class RetryRepeatBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Retry() => Observable.Range(1, N).Retry().SubscribeConsume(Consumer);
+        public void Retry() => BenchmarkSources.Range(1, N).Retry().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Repeat() => Observable.Range(1, N).Repeat(2).SubscribeConsume(Consumer);
+        public void Repeat() => BenchmarkSources.Range(1, N).Repeat(2).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Retry_Error() => FaultingSource.FaultThenSucceed(N, 3).Retry().SubscribeConsume(Consumer);

@@ -18,9 +18,9 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     public class DistinctBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Distinct() => Observable.Range(1, N).Distinct().SubscribeConsume(Consumer);
+        public void Distinct() => BenchmarkSources.Range(1, N).Distinct().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Distinct_KeySelector() => Observable.Range(1, N).Distinct(static v => v % 1000).SubscribeConsume(Consumer);
+        public void Distinct_KeySelector() => BenchmarkSources.Range(1, N).Distinct(static v => v % 1000).SubscribeConsume(Consumer);
     }
 }

@@ -20,18 +20,18 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class BufferCountBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Buffer_Count() => Observable.Range(1, N).Buffer(16).SubscribeConsume(Consumer);
+        public void Buffer_Count() => BenchmarkSources.Range(1, N).Buffer(16).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Buffer_Count_Skip() => Observable.Range(1, N).Buffer(16, 8).SubscribeConsume(Consumer);
+        public void Buffer_Count_Skip() => BenchmarkSources.Range(1, N).Buffer(16, 8).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Buffer_Count1() => Observable.Range(1, N).Buffer(1).SubscribeConsume(Consumer);
+        public void Buffer_Count1() => BenchmarkSources.Range(1, N).Buffer(1).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Buffer_Count1_Skip2() => Observable.Range(1, N).Buffer(1, 2).SubscribeConsume(Consumer);
+        public void Buffer_Count1_Skip2() => BenchmarkSources.Range(1, N).Buffer(1, 2).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Buffer_Count2_Skip1() => Observable.Range(1, N).Buffer(2, 1).SubscribeConsume(Consumer);
+        public void Buffer_Count2_Skip1() => BenchmarkSources.Range(1, N).Buffer(2, 1).SubscribeConsume(Consumer);
     }
 }

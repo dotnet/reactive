@@ -23,21 +23,21 @@ namespace Benchmarks.System.Reactive.Operators.Blocking
     public class BlockingPullBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public int Single() => Observable.Range(1, N).Single(static v => v == 1);
+        public int Single() => BenchmarkSources.Range(1, N).Single(static v => v == 1);
 
         [Benchmark]
-        public int SingleOrDefault() => Observable.Range(1, N).SingleOrDefault(static v => v == 1);
+        public int SingleOrDefault() => BenchmarkSources.Range(1, N).SingleOrDefault(static v => v == 1);
 
         [Benchmark]
-        public int FirstOrDefault() => Observable.Range(1, N).FirstOrDefault();
+        public int FirstOrDefault() => BenchmarkSources.Range(1, N).FirstOrDefault();
 
         [Benchmark]
-        public int LastOrDefault() => Observable.Range(1, N).LastOrDefault();
+        public int LastOrDefault() => BenchmarkSources.Range(1, N).LastOrDefault();
 
         [Benchmark]
         public void GetEnumerator()
         {
-            using var enumerator = Observable.Range(1, N).GetEnumerator();
+            using var enumerator = BenchmarkSources.Range(1, N).GetEnumerator();
             while (enumerator.MoveNext())
             {
                 Consumer.Consume(enumerator.Current);

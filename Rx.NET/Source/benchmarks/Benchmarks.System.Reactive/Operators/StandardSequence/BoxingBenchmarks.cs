@@ -19,10 +19,10 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     public class BoxingBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark(Baseline = true)]
-        public void Unboxed() => Observable.Range(1, N).Select(static v => v + 1).SubscribeConsume(Consumer);
+        public void Unboxed() => BenchmarkSources.Range(1, N).Select(static v => v + 1).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Boxed() =>
-            Observable.Range(1, N).Select(static v => (object)v).Select(static o => (int)o + 1).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Select(static v => (object)v).Select(static o => (int)o + 1).SubscribeConsume(Consumer);
     }
 }

@@ -16,6 +16,7 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
     /// Concurrency-category exemplar (async S1): <c>ObserveOn</c> marshals every element onto another scheduler.
     /// The benchmark blocks until completion via <c>SubscribeBlocking</c>, so every invocation measures the whole
     /// hand-off and the default auto-tuned job applies. N is capped because each element crosses a thread boundary.
+    /// The source does not wait for the consumer, so up to N elements can be queued at the hand-off.
     /// </summary>
     [BenchmarkCategory("Concurrency", "CrossThread")]
     public class ObserveOnBenchmarks
@@ -42,10 +43,10 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
         }
 
         [Benchmark]
-        public void ObserveOn() => Observable.Range(1, N).ObserveOn(_scheduler).SubscribeBlocking(_consumer);
+        public void ObserveOn() => BenchmarkSources.Range(1, N).ObserveOn(_scheduler).SubscribeBlocking(_consumer);
 
         [Benchmark]
         public void SubscribeOn_ObserveOn() =>
-            Observable.Range(1, N).SubscribeOn(_scheduler).ObserveOn(_scheduler2).SubscribeBlocking(_consumer);
+            BenchmarkSources.Range(1, N).SubscribeOn(_scheduler).ObserveOn(_scheduler2).SubscribeBlocking(_consumer);
     }
 }

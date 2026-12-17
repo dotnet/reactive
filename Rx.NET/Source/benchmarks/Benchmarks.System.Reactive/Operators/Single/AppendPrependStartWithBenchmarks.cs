@@ -15,12 +15,12 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class AppendPrependStartWithBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Append() => Observable.Range(1, N).Append(0).SubscribeConsume(Consumer);
+        public void Append() => BenchmarkSources.Range(1, N).Append(0).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Prepend() => Observable.Range(1, N).Prepend(0).SubscribeConsume(Consumer);
+        public void Prepend() => BenchmarkSources.Range(1, N).Prepend(0).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void StartWith() => Observable.Range(1, N).StartWith(0).SubscribeConsume(Consumer);
+        public void StartWith() => BenchmarkSources.Range(1, N).StartWith(0).SubscribeConsume(Consumer);
     }
 }

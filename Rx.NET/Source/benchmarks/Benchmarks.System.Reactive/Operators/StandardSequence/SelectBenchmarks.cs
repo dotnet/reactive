@@ -20,6 +20,6 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     {
         [Benchmark]
         public void Select() =>
-            Observable.Range(1, N).Select(v => v + 1).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Select(v => v + 1).SubscribeConsume(Consumer);
     }
 }

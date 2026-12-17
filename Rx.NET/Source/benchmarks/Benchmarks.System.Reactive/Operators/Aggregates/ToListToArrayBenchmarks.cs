@@ -18,9 +18,9 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class ToListToArrayBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void ToList() => Observable.Range(1, N).ToList().SubscribeConsume(Consumer);
+        public void ToList() => BenchmarkSources.Range(1, N).ToList().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void ToArray() => Observable.Range(1, N).ToArray().SubscribeConsume(Consumer);
+        public void ToArray() => BenchmarkSources.Range(1, N).ToArray().SubscribeConsume(Consumer);
     }
 }

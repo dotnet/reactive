@@ -18,6 +18,6 @@ namespace Benchmarks.System.Reactive.Operators.Imperative
     public class IfBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void If() => Observable.If(static () => true, Observable.Range(1, N)).SubscribeConsume(Consumer);
+        public void If() => Observable.If(static () => true, BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
     }
 }

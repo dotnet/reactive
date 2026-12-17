@@ -21,7 +21,7 @@ namespace Benchmarks.System.Reactive.Operators.Creation
         [Benchmark]
         public void Using()
         {
-            Observable.Using(static () => Disposable.Empty, _ => Observable.Range(1, N)).SubscribeConsume(Consumer);
+            Observable.Using(static () => Disposable.Empty, _ => BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
         }
 
         [Benchmark]

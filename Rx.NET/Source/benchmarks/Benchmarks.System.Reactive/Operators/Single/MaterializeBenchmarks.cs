@@ -19,11 +19,11 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class MaterializeBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Materialize() => Observable.Range(1, N).Materialize().SubscribeConsume(Consumer);
+        public void Materialize() => BenchmarkSources.Range(1, N).Materialize().SubscribeConsume(Consumer);
 
         [Benchmark]
         public void MaterializeDematerialize() =>
-            Observable.Range(1, N).Materialize().Dematerialize().SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Materialize().Dematerialize().SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Materialize_Error() => FaultingSource.Faulting(N).Materialize().SubscribeConsume(Consumer);

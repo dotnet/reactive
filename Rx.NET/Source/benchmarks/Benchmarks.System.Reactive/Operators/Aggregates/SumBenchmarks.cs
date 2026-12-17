@@ -19,6 +19,6 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class SumBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Sum() => Observable.Range(1, N).Sum(x => (long)x).SubscribeConsume(Consumer);
+        public void Sum() => BenchmarkSources.Range(1, N).Sum(x => (long)x).SubscribeConsume(Consumer);
     }
 }

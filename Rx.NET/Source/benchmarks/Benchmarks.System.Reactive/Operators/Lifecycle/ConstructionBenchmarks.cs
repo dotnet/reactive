@@ -32,13 +32,13 @@ namespace Benchmarks.System.Reactive.Operators.Lifecycle
         private IObservable<int> _prebuilt = default!;
 
         [GlobalSetup]
-        public void Setup() => _prebuilt = Observable.Range(1, N).Select(static v => v + 1);
+        public void Setup() => _prebuilt = BenchmarkSources.Range(1, N).Select(static v => v + 1);
 
         [Benchmark(Baseline = true)]
-        public void Select_Full() => Observable.Range(1, N).Select(static v => v + 1).SubscribeConsume(Consumer);
+        public void Select_Full() => BenchmarkSources.Range(1, N).Select(static v => v + 1).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public IObservable<int> Select_Create() => Observable.Range(1, N).Select(static v => v + 1);
+        public IObservable<int> Select_Create() => BenchmarkSources.Range(1, N).Select(static v => v + 1);
 
         [Benchmark]
         public void Select_Subscribe() => _prebuilt.SubscribeConsume(Consumer);

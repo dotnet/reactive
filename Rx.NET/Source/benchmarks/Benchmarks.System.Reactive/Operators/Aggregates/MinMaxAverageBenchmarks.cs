@@ -18,12 +18,12 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class MinMaxAverageBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Min() => Observable.Range(1, N).Min().SubscribeConsume(Consumer);
+        public void Min() => BenchmarkSources.Range(1, N).Min().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Max() => Observable.Range(1, N).Max().SubscribeConsume(Consumer);
+        public void Max() => BenchmarkSources.Range(1, N).Max().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Average() => Observable.Range(1, N).Average().SubscribeConsume(Consumer);
+        public void Average() => BenchmarkSources.Range(1, N).Average().SubscribeConsume(Consumer);
     }
 }

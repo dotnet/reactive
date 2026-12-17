@@ -15,9 +15,9 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class ElementAtBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void ElementAt() => Observable.Range(1, N).ElementAt(N - 1).SubscribeConsume(Consumer);
+        public void ElementAt() => BenchmarkSources.Range(1, N).ElementAt(N - 1).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void ElementAtOrDefault() => Observable.Range(1, N).ElementAtOrDefault(N - 1).SubscribeConsume(Consumer);
+        public void ElementAtOrDefault() => BenchmarkSources.Range(1, N).ElementAtOrDefault(N - 1).SubscribeConsume(Consumer);
     }
 }

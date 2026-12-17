@@ -21,18 +21,18 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
     public class CatchBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Catch() => Observable.Range(1, N).Catch(Observable.Range(1, N)).SubscribeConsume(Consumer);
+        public void Catch() => BenchmarkSources.Range(1, N).Catch(BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void OnErrorResumeNext() =>
-            Observable.OnErrorResumeNext(Observable.Range(1, N), Observable.Range(1, N)).SubscribeConsume(Consumer);
+            Observable.OnErrorResumeNext(BenchmarkSources.Range(1, N), BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Catch_Error() =>
-            FaultingSource.Faulting(N).Catch(Observable.Range(1, N)).SubscribeConsume(Consumer);
+            FaultingSource.Faulting(N).Catch(BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void OnErrorResumeNext_Error() =>
-            Observable.OnErrorResumeNext(FaultingSource.Faulting(N), Observable.Range(1, N)).SubscribeConsume(Consumer);
+            Observable.OnErrorResumeNext(FaultingSource.Faulting(N), BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
     }
 }

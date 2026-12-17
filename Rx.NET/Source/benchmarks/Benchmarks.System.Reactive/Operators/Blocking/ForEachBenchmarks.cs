@@ -17,6 +17,6 @@ namespace Benchmarks.System.Reactive.Operators.Blocking
     public class ForEachBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void ForEach() => Observable.Range(1, N).ForEach(v => Consumer.Consume(v));
+        public void ForEach() => BenchmarkSources.Range(1, N).ForEach(v => Consumer.Consume(v));
     }
 }

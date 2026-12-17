@@ -24,19 +24,19 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
         public void FirstAsync_Predicate()
         {
             var n = N;
-            Observable.Range(1, n).FirstAsync(v => v == n).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, n).FirstAsync(v => v == n).SubscribeConsume(Consumer);
         }
 
         [Benchmark]
         public void FirstOrDefaultAsync_Predicate() =>
-            Observable.Range(1, N).FirstOrDefaultAsync(static v => v < 0).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).FirstOrDefaultAsync(static v => v < 0).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void LastAsync_Predicate() =>
-            Observable.Range(1, N).LastAsync(static v => (v & 1) != 0).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).LastAsync(static v => (v & 1) != 0).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void LastOrDefaultAsync_Predicate() =>
-            Observable.Range(1, N).LastOrDefaultAsync(static v => v < 0).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).LastOrDefaultAsync(static v => v < 0).SubscribeConsume(Consumer);
     }
 }

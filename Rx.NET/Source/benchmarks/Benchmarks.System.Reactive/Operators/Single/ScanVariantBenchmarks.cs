@@ -20,6 +20,6 @@ namespace Benchmarks.System.Reactive.Operators.Single
     {
         [Benchmark]
         public void Scan_Seedless() =>
-            Observable.Range(1, N).Scan(static (acc, v) => acc + v).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Scan(static (acc, v) => acc + v).SubscribeConsume(Consumer);
     }
 }

@@ -18,6 +18,6 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class ScanBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Scan() => Observable.Range(1, N).Scan(0L, static (acc, v) => acc + v).SubscribeConsume(Consumer);
+        public void Scan() => BenchmarkSources.Range(1, N).Scan(0L, static (acc, v) => acc + v).SubscribeConsume(Consumer);
     }
 }

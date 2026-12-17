@@ -18,10 +18,10 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class DoFinallyBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Do() => Observable.Range(1, N).Do(static _ => { }).SubscribeConsume(Consumer);
+        public void Do() => BenchmarkSources.Range(1, N).Do(static _ => { }).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Finally() => Observable.Range(1, N).Finally(static () => { }).SubscribeConsume(Consumer);
+        public void Finally() => BenchmarkSources.Range(1, N).Finally(static () => { }).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Do_Error() => FaultingSource.Faulting(N).Do(static _ => { }, static _ => { }).SubscribeConsume(Consumer);

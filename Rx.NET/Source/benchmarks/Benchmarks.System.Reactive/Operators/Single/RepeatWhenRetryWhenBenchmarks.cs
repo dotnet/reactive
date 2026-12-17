@@ -21,10 +21,10 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class RepeatWhenRetryWhenBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void RepeatWhen() => Observable.Range(1, N).RepeatWhen(static signals => signals.TakeWhile(static (_, i) => i < 1)).SubscribeConsume(Consumer);
+        public void RepeatWhen() => BenchmarkSources.Range(1, N).RepeatWhen(static signals => signals.TakeWhile(static (_, i) => i < 1)).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void RetryWhen() => Observable.Range(1, N).RetryWhen(static errors => errors).SubscribeConsume(Consumer);
+        public void RetryWhen() => BenchmarkSources.Range(1, N).RetryWhen(static errors => errors).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void RetryWhen_Error() =>

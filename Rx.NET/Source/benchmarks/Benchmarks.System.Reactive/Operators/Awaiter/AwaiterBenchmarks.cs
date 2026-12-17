@@ -19,9 +19,9 @@ namespace Benchmarks.System.Reactive.Operators.Awaiter
     public class AwaiterBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public int RunAsync() => Observable.Range(1, N).RunAsync(CancellationToken.None).GetAwaiter().GetResult();
+        public int RunAsync() => BenchmarkSources.Range(1, N).RunAsync(CancellationToken.None).GetAwaiter().GetResult();
 
         [Benchmark]
-        public int GetAwaiter() => Observable.Range(1, N).GetAwaiter().GetResult();
+        public int GetAwaiter() => BenchmarkSources.Range(1, N).GetAwaiter().GetResult();
     }
 }

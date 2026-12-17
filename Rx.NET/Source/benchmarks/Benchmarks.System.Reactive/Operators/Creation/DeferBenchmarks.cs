@@ -17,7 +17,7 @@ namespace Benchmarks.System.Reactive.Operators.Creation
         [Benchmark]
         public void Defer()
         {
-            Observable.Defer(() => Observable.Range(1, N)).SubscribeConsume(Consumer);
+            Observable.Defer(() => BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
         }
     }
 }

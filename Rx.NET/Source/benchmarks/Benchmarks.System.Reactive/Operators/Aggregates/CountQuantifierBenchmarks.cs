@@ -18,15 +18,15 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     public class CountQuantifierBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void Count() => Observable.Range(1, N).Count().SubscribeConsume(Consumer);
+        public void Count() => BenchmarkSources.Range(1, N).Count().SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Any() => Observable.Range(1, N).Any(static v => v == int.MaxValue).SubscribeConsume(Consumer);
+        public void Any() => BenchmarkSources.Range(1, N).Any(static v => v == int.MaxValue).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void All() => Observable.Range(1, N).All(static v => v > 0).SubscribeConsume(Consumer);
+        public void All() => BenchmarkSources.Range(1, N).All(static v => v > 0).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Contains() => Observable.Range(1, N).Contains(int.MaxValue).SubscribeConsume(Consumer);
+        public void Contains() => BenchmarkSources.Range(1, N).Contains(int.MaxValue).SubscribeConsume(Consumer);
     }
 }

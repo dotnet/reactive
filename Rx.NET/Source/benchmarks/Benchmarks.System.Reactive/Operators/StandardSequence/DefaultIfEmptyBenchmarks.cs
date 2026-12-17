@@ -15,6 +15,6 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     public class DefaultIfEmptyBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void DefaultIfEmpty() => Observable.Range(1, N).DefaultIfEmpty().SubscribeConsume(Consumer);
+        public void DefaultIfEmpty() => BenchmarkSources.Range(1, N).DefaultIfEmpty().SubscribeConsume(Consumer);
     }
 }

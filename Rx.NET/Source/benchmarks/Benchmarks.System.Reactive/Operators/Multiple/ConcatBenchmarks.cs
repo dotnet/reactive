@@ -16,6 +16,6 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
     {
         [Benchmark]
         public void Concat() =>
-            Observable.Concat(Observable.Range(1, N), Observable.Range(1, N)).SubscribeConsume(Consumer);
+            Observable.Concat(BenchmarkSources.Range(1, N), BenchmarkSources.Range(1, N)).SubscribeConsume(Consumer);
     }
 }

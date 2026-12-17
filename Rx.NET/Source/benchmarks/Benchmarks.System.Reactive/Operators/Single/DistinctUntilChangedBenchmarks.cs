@@ -15,6 +15,6 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class DistinctUntilChangedBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void DistinctUntilChanged() => Observable.Range(1, N).DistinctUntilChanged().SubscribeConsume(Consumer);
+        public void DistinctUntilChanged() => BenchmarkSources.Range(1, N).DistinctUntilChanged().SubscribeConsume(Consumer);
     }
 }

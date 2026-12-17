@@ -47,24 +47,24 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
 
         [Benchmark]
         public void SelectMany_ResultSelector() =>
-            Observable.Range(1, N)
-                .SelectMany(v => Observable.Range(v, _innerSize), static (outer, inner) => outer + inner)
+            BenchmarkSources.Range(1, N)
+                .SelectMany(v => BenchmarkSources.Range(v, _innerSize), static (outer, inner) => outer + inner)
                 .SubscribeConsume(Consumer);
 
         [Benchmark]
         public void SelectMany_Indexed() =>
-            Observable.Range(1, N)
-                .SelectMany((v, i) => Observable.Range(v + i, _innerSize))
+            BenchmarkSources.Range(1, N)
+                .SelectMany((v, i) => BenchmarkSources.Range(v + i, _innerSize))
                 .SubscribeConsume(Consumer);
 
         [Benchmark]
         public void SelectMany_Selectors() =>
-            Observable.Range(1, N)
-                .SelectMany(v => Observable.Range(v, _innerSize), _ => _empty, () => _empty)
+            BenchmarkSources.Range(1, N)
+                .SelectMany(v => BenchmarkSources.Range(v, _innerSize), _ => _empty, () => _empty)
                 .SubscribeConsume(Consumer);
 
         [Benchmark]
         public void SelectMany_Enumerable() =>
-            Observable.Range(1, N).SelectMany(_enumerableSelector).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).SelectMany(_enumerableSelector).SubscribeConsume(Consumer);
     }
 }

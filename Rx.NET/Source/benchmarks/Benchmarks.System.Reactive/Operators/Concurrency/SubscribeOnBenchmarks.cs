@@ -33,6 +33,6 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
         public void Cleanup() => _scheduler.Dispose();
 
         [Benchmark]
-        public void SubscribeOn() => Observable.Range(1, N).SubscribeOn(_scheduler).SubscribeBlocking(_consumer);
+        public void SubscribeOn() => BenchmarkSources.Range(1, N).SubscribeOn(_scheduler).SubscribeBlocking(_consumer);
     }
 }

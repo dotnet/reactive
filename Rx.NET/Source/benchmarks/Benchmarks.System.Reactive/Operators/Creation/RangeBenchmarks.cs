@@ -10,7 +10,10 @@ using Benchmarks.System.Reactive.Infrastructure;
 
 namespace Benchmarks.System.Reactive.Operators.Creation
 {
-    /// <summary>Creation-category exemplar (S1): <c>Observable.Range</c> — the canonical synchronous source.</summary>
+    /// <summary>
+    /// Creation-category exemplar (S1): <c>Observable.Range</c>, measured as a source. It schedules each element on the
+    /// <c>CurrentThreadScheduler</c> trampoline.
+    /// </summary>
     [BenchmarkCategory("Creation")]
     public class RangeBenchmarks : OperatorBenchmarkBase
     {

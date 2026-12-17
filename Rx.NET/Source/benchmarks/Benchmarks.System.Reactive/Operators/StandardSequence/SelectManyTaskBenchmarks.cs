@@ -33,6 +33,6 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
 
         [Benchmark]
         public void SelectMany_Task() =>
-            Observable.Range(1, N).SelectMany(_selector).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).SelectMany(_selector).SubscribeConsume(Consumer);
     }
 }

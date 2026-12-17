@@ -22,7 +22,7 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
     /// (<c>Where</c> over 2N, <c>WhereWhere</c> over 4N, <c>TakeLast</c> over 2N, <c>Concat</c> of N + N/2), the
     /// <c>SelectMany</c> cross-map,
     /// subject push, <c>Amb</c> with the winner second, <c>Timeout</c>, <c>TakeUntil(Never)</c>,
-    /// <c>CurrentThreadScheduler</c> recursion and <c>Repeat().ToList()</c>. They are kept for baseline continuity and
+    /// <c>CurrentThreadScheduler</c> recursion and <c>Repeat().ToList()</c>. They are kept for continuity and
     /// so the Ratio column shows Rx overhead against the raw loop in one table. Nothing here is the sole coverage of
     /// an operator: pipelines duplicated exactly by a dedicated class were removed, and the ones that were unique
     /// were moved out (nested <c>Concat</c>/<c>Merge</c> to <c>NestedConcatMergeBenchmarks</c>, n-ary <c>Amb</c> to
@@ -35,7 +35,7 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
     /// as the baseline does, so for these rows the columns are per <i>output</i> element and include the cost of
     /// the source elements that are filtered out or dropped. <c>Concat</c> reads and delivers N + N/2 (rounded
     /// up), so its columns are 1.5 times its per-element cost. The Ratio column compares equal output counts for
-    /// all rows except <c>Concat</c>. The sizes are kept so the numbers stay comparable with the historic grid.
+    /// all rows except <c>Concat</c>. The sizes are those of the historic grid.
     /// </remarks>
     [BenchmarkCategory("Overhead")]
     public class ComparisonBenchmarks : OperatorBenchmarkBase
@@ -74,27 +74,27 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
 
         [Benchmark]
         public void SelectSelect() =>
-            Observable.Range(1, N)
+            BenchmarkSources.Range(1, N)
                 .Select(static v => v + 1)
                 .Select(static v => v + 1)
                 .SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Where() =>
-            Observable.Range(1, 2 * N)
+            BenchmarkSources.Range(1, 2 * N)
                 .Where(static v => (v & 1) != 0)
                 .SubscribeConsume(Consumer);
 
         [Benchmark]
         public void WhereWhere() =>
-            Observable.Range(1, 4 * N)
+            BenchmarkSources.Range(1, 4 * N)
                 .Where(static v => (v & 1) != 0)
                 .Where(static v => (v & 2) != 0)
                 .SubscribeConsume(Consumer);
 
         [Benchmark]
         public void TakeUntil() =>
-            Observable.Range(1, N)
+            BenchmarkSources.Range(1, N)
                 .TakeUntil(Observable.Never<int>())
                 .SubscribeConsume(Consumer);
 
@@ -104,8 +104,8 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
             var m = N - N / 2;
 
             Observable.Concat(
-                    Observable.Range(1, N),
-                    Observable.Range(1, m))
+                    BenchmarkSources.Range(1, N),
+                    BenchmarkSources.Range(1, m))
                 .SubscribeConsume(Consumer);
         }
 
@@ -114,7 +114,7 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
         {
             var m = 1000 * 1000 / N;
 
-            Observable.Range(1, N).SelectMany(v => Observable.Range(v, m))
+            BenchmarkSources.Range(1, N).SelectMany(v => BenchmarkSources.Range(v, m))
                 .SubscribeConsume(Consumer);
         }
 
@@ -150,7 +150,7 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
 
         [Benchmark]
         public void AmbTwo() =>
-            Observable.Never<int>().Amb(Observable.Range(1, N))
+            Observable.Never<int>().Amb(BenchmarkSources.Range(1, N))
                 .SubscribeConsume(Consumer);
 
         /// <summary>
@@ -161,7 +161,7 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
         /// </summary>
         [Benchmark]
         public void Timeout() =>
-            Observable.Range(1, N)
+            BenchmarkSources.Range(1, N)
                 .Timeout(TimeSpan.FromHours(1))
                 .SubscribeConsume(Consumer);
 
@@ -179,12 +179,12 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
 
         [Benchmark]
         public void TakeLast() =>
-            Observable.Range(1, 2 * N).TakeLast(N)
+            BenchmarkSources.Range(1, 2 * N).TakeLast(N)
                 .SubscribeConsume(Consumer);
 
         [Benchmark]
         public void ToList() =>
-            Observable.Repeat(1, N).ToList()
+            BenchmarkSources.Repeat(1, N).ToList()
                 .SubscribeConsume(Consumer);
     }
 }

@@ -37,12 +37,12 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
             }
 
             var completed = Task.FromResult(42);
-            _tasks = Observable.Range(1, N).Select(_ => completed);
+            _tasks = BenchmarkSources.Range(1, N).Select(_ => completed);
         }
 
         [Benchmark]
         public void Zip_Enumerable() =>
-            Observable.Range(1, N).Zip(_second, static (a, b) => a + b).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Zip(_second, static (a, b) => a + b).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Merge_Task() => _tasks.Merge().SubscribeConsume(Consumer);

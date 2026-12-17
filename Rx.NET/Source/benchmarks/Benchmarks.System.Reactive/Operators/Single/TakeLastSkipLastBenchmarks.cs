@@ -18,12 +18,12 @@ namespace Benchmarks.System.Reactive.Operators.Single
     public class TakeLastSkipLastBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
-        public void TakeLast_Count() => Observable.Range(1, N).TakeLast(16).SubscribeConsume(Consumer);
+        public void TakeLast_Count() => BenchmarkSources.Range(1, N).TakeLast(16).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void SkipLast_Count() => Observable.Range(1, N).SkipLast(16).SubscribeConsume(Consumer);
+        public void SkipLast_Count() => BenchmarkSources.Range(1, N).SkipLast(16).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void TakeLastBuffer_Count() => Observable.Range(1, N).TakeLastBuffer(16).SubscribeConsume(Consumer);
+        public void TakeLastBuffer_Count() => BenchmarkSources.Range(1, N).TakeLastBuffer(16).SubscribeConsume(Consumer);
     }
 }

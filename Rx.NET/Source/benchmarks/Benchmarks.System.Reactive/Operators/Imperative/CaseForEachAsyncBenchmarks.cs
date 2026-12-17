@@ -22,12 +22,12 @@ namespace Benchmarks.System.Reactive.Operators.Imperative
         private Dictionary<int, IObservable<int>> _cases = default!;
 
         [GlobalSetup]
-        public void Setup() => _cases = new Dictionary<int, IObservable<int>> { [0] = Observable.Range(1, N) };
+        public void Setup() => _cases = new Dictionary<int, IObservable<int>> { [0] = BenchmarkSources.Range(1, N) };
 
         [Benchmark]
         public void Case() => Observable.Case(static () => 0, _cases).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void ForEachAsync() => Observable.Range(1, N).ForEachAsync(v => Consumer.Consume(v)).GetAwaiter().GetResult();
+        public void ForEachAsync() => BenchmarkSources.Range(1, N).ForEachAsync(v => Consumer.Consume(v)).GetAwaiter().GetResult();
     }
 }

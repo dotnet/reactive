@@ -23,9 +23,9 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
         private readonly IComparer<int> _comparer = Comparer<int>.Default;
 
         [Benchmark]
-        public void Min_Comparer() => Observable.Range(1, N).Min(_comparer).SubscribeConsume(Consumer);
+        public void Min_Comparer() => BenchmarkSources.Range(1, N).Min(_comparer).SubscribeConsume(Consumer);
 
         [Benchmark]
-        public void Max_Comparer() => Observable.Range(1, N).Max(_comparer).SubscribeConsume(Consumer);
+        public void Max_Comparer() => BenchmarkSources.Range(1, N).Max(_comparer).SubscribeConsume(Consumer);
     }
 }
