@@ -27,6 +27,21 @@ namespace Tests.System.Reactive.Shared.Scenarios;
 /// <c>SubscribeCoreThrows_AfterCompleting_Concat</c> and <c>_Merge</c>.
 /// </para>
 /// <para>
+/// The <c>HandlerThrows_*_Directly_ReleasesSubscription</c> tests are about a handler that
+/// throws after the subscribe call has returned. The observer's <c>OnNext</c>,
+/// <c>OnCompleted</c> or <c>OnError</c> handler throws, and the base class releases the
+/// subscription its subscribe logic returned. The tests are over
+/// <c>Seq.ForwardFromSubscribeCore</c>, a base-derived source that subscribes to a hot one,
+/// whose subscription log shows the release.
+/// </para>
+/// <para>
+/// Every <c>HandlerThrows_*</c> test here says <c>Directly</c> because the handler throws from
+/// the call itself. That is the only way a handler can fail in Rx.NET. In AsyncRx.NET an
+/// observer's method can also return a task that faults, and the library has to treat the two
+/// alike. The AsyncRx.NET suite has the <c>ThroughTask</c> and <c>AfterSuspending</c>
+/// counterparts beside these.
+/// </para>
+/// <para>
 /// <c>Create</c> is not among the sources here. Its callback's failures and its treatment of a
 /// throwing handler follow the task-based <c>Create</c> of Rx.NET, which the <c>Create</c>
 /// scenarios cover.
@@ -196,7 +211,7 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
     }
 
     [TestMethod]
-    public async Task HandlerThrows_OnNext()
+    public async Task HandlerThrows_OnNext_Directly()
     {
         var ex = new InvalidOperationException();
 
@@ -211,7 +226,7 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
     }
 
     [TestMethod]
-    public async Task HandlerThrows_OnNext_UnderOperators()
+    public async Task HandlerThrows_OnNext_Directly_UnderOperators()
     {
         var ex = new InvalidOperationException();
 
@@ -226,7 +241,7 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
     }
 
     [TestMethod]
-    public async Task HandlerThrows_OnNext_BaseDerivedSource()
+    public async Task HandlerThrows_OnNext_Directly_BaseDerivedSource()
     {
         var ex = new InvalidOperationException();
 
@@ -241,7 +256,7 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
     }
 
     [TestMethod]
-    public async Task HandlerThrows_OnNext_BaseDerivedSource_UnderOperators()
+    public async Task HandlerThrows_OnNext_Directly_BaseDerivedSource_UnderOperators()
     {
         var ex = new InvalidOperationException();
 
@@ -256,7 +271,7 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
     }
 
     [TestMethod]
-    public async Task HandlerThrows_OnCompleted()
+    public async Task HandlerThrows_OnCompleted_Directly()
     {
         var ex = new InvalidOperationException();
 
@@ -271,7 +286,7 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
     }
 
     [TestMethod]
-    public async Task HandlerThrows_OnError()
+    public async Task HandlerThrows_OnError_Directly()
     {
         var sourceError = new Exception();
         var ex = new InvalidOperationException();
@@ -292,5 +307,78 @@ public abstract class SubscriptionFailureTests : SharedReactiveTest
         Assert.AreSame(ex, thrown);
         Assert.HasCount(1, errors);
         Assert.AreSame(sourceError, errors[0]);
+    }
+
+    [TestMethod]
+    public void HandlerThrows_OnNext_Directly_ReleasesSubscription()
+    {
+        var ex = new InvalidOperationException();
+
+        var xs = Scheduler.CreateHotObservable(
+            OnNext(210, 1),
+            OnCompleted<int>(250)
+        );
+
+        // The element handler throws from the call itself and not through a task it returns.
+        Scheduler.ScheduleAbsolute(200, async () =>
+            await Seq.ForwardFromSubscribeCore(xs).SubscribeAsync(
+                Scheduler, x => throw ex, ex_ => Assert.Fail(), () => Assert.Fail()));
+
+        var thrown = Assert.ThrowsExactly<InvalidOperationException>(() => Scheduler.Start());
+
+        Assert.AreSame(ex, thrown);
+
+        xs.Subscriptions.AssertEqual(
+            Subscribe(200, 210)
+        );
+    }
+
+    [TestMethod]
+    public void HandlerThrows_OnCompleted_Directly_ReleasesSubscription()
+    {
+        var ex = new InvalidOperationException();
+
+        var xs = Scheduler.CreateHotObservable(
+            OnNext(210, 1),
+            OnCompleted<int>(250)
+        );
+
+        // The completion handler throws from the call itself and not through a task it returns.
+        Scheduler.ScheduleAbsolute(200, async () =>
+            await Seq.ForwardFromSubscribeCore(xs).SubscribeAsync(
+                Scheduler, x => { }, ex_ => Assert.Fail(), () => throw ex));
+
+        var thrown = Assert.ThrowsExactly<InvalidOperationException>(() => Scheduler.Start());
+
+        Assert.AreSame(ex, thrown);
+
+        xs.Subscriptions.AssertEqual(
+            Subscribe(200, 250)
+        );
+    }
+
+    [TestMethod]
+    public void HandlerThrows_OnError_Directly_ReleasesSubscription()
+    {
+        var sourceError = new Exception();
+        var ex = new InvalidOperationException();
+
+        var xs = Scheduler.CreateHotObservable(
+            OnNext(210, 1),
+            OnError<int>(250, sourceError)
+        );
+
+        // The error handler throws from the call itself and not through a task it returns.
+        Scheduler.ScheduleAbsolute(200, async () =>
+            await Seq.ForwardFromSubscribeCore(xs).SubscribeAsync(
+                Scheduler, x => { }, ex_ => throw ex, () => Assert.Fail()));
+
+        var thrown = Assert.ThrowsExactly<InvalidOperationException>(() => Scheduler.Start());
+
+        Assert.AreSame(ex, thrown);
+
+        xs.Subscriptions.AssertEqual(
+            Subscribe(200, 250)
+        );
     }
 }
