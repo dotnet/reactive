@@ -22,11 +22,14 @@ BenchmarkDotNet leaves the confidence interval empty when a case has too few mea
 with --job Dry or a single iteration. A row with no interval on either side is classified on the
 threshold alone, and is marked "missing" in the CI column of the report, with a count in the summary.
 
-Allocation changes (BytesAllocatedPerOperation) are reported separately - allocations are
-near-deterministic, so a change there is signal even when timing is noisy. Rows that use the thread
-pool, timers or Task.Yield vary by a few bytes from run to run, so a change is reported only when it is
-larger than both -AllocToleranceBytes (default 4) and -AllocTolerancePercent (default 0.5) of the
-baseline.
+Allocation changes (BytesAllocatedPerOperation) are reported separately, as increases and decreases.
+Allocations are near-deterministic, so a change there is signal even when timing is noisy. Rows that
+use the thread pool, timers or Task.Yield vary by a few bytes from run to run, so a change is reported
+only when it is larger than both -AllocToleranceBytes (default 4) and -AllocTolerancePercent (default
+0.5) of the baseline. Allocation is checked even for rows whose timing is not comparable.
+
+The exit code is 0 by default. -FailOnRegression makes it 1 when any row is a timing regression, and
+-FailOnAllocIncrease makes it 1 when any row is an allocation increase; the report is written either way.
 
 Each folder must be a capture that capture-baseline.ps1 completed: a folder whose environment.json
 status is "running" or "failed" is refused, unless -AllowIncomplete is passed. A folder without
@@ -39,6 +42,9 @@ tools\compare-results.ps1 -Baseline baselines\2026-07-01-abc1234 -Candidate base
 
 .EXAMPLE
 tools\compare-results.ps1 -Baseline old -Candidate new -ThresholdPercent 5 -OutFile compare.md
+
+.EXAMPLE
+tools\compare-results.ps1 -Baseline old -Candidate new -FailOnAllocIncrease
 #>
 [CmdletBinding()]
 param(
@@ -48,7 +54,11 @@ param(
     [string] $OutFile,
     [double] $AllocToleranceBytes = 4,
     [double] $AllocTolerancePercent = 0.5,
-    [switch] $AllowIncomplete
+    [switch] $AllowIncomplete,
+    # Exit with code 1 when any row is classified as a timing regression.
+    [switch] $FailOnRegression,
+    # Exit with code 1 when any row allocates more than the allocation tolerance allows.
+    [switch] $FailOnAllocIncrease
 )
 
 Set-StrictMode -Version Latest
@@ -248,7 +258,8 @@ $threshold = $ThresholdPercent / 100.0
 $regressions = [System.Collections.Generic.List[object]]::new()
 $improvements = [System.Collections.Generic.List[object]]::new()
 $unchanged = [System.Collections.Generic.List[object]]::new()
-$allocChanges = [System.Collections.Generic.List[object]]::new()
+$allocIncreases = [System.Collections.Generic.List[object]]::new()
+$allocDecreases = [System.Collections.Generic.List[object]]::new()
 # Matched rows whose baseline Mean is missing or not positive: no ratio can be computed, so they are listed apart.
 $notComparable = [System.Collections.Generic.List[string]]::new()
 # Matched rows where either side has no confidence interval, so the threshold alone classified them.
@@ -257,17 +268,12 @@ $noInterval = 0
 foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
     $b = $baseMap[$name]
     $c = $candMap[$name]
-    if ($null -eq $b.Mean -or $null -eq $c.Mean -or $b.Mean -le 0) {
-        $notComparable.Add($name)
-        continue
-    }
-
-    $ratio = $c.Mean / $b.Mean
+    $timeComparable = -not ($null -eq $b.Mean -or $null -eq $c.Mean -or $b.Mean -le 0)
+    $ratio = if ($timeComparable) { $c.Mean / $b.Mean } else { $null }
 
     # With no interval on one side there is no noise check: the threshold alone decides.
     $hasInterval = ($null -ne $b.CiLower) -and ($null -ne $b.CiUpper) -and ($null -ne $c.CiLower) -and ($null -ne $c.CiUpper)
     $ciOverlap = $hasInterval -and ($c.CiLower -le $b.CiUpper) -and ($b.CiLower -le $c.CiUpper)
-    if (-not $hasInterval) { $noInterval++ }
 
     $row = [pscustomobject]@{
         FullName      = $name
@@ -281,6 +287,26 @@ foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
         N             = $c.N
     }
 
+    # Allocation does not depend on the timing, so it is checked for every matched row, including those
+    # whose time cannot be compared.
+    if ($null -ne $b.Allocated -and $null -ne $c.Allocated) {
+        $allocDelta = [double]$c.Allocated - [double]$b.Allocated
+        $allocLimit = [math]::Max($AllocToleranceBytes, [double]$b.Allocated * $AllocTolerancePercent / 100.0)
+        if ($allocDelta -gt $allocLimit) {
+            $allocIncreases.Add($row)
+        }
+        elseif (-$allocDelta -gt $allocLimit) {
+            $allocDecreases.Add($row)
+        }
+    }
+
+    if (-not $timeComparable) {
+        $notComparable.Add($name)
+        continue
+    }
+
+    if (-not $hasInterval) { $noInterval++ }
+
     if ([math]::Abs($ratio - 1) -le $threshold -or $ciOverlap) {
         $unchanged.Add($row)
     }
@@ -289,14 +315,6 @@ foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
     }
     else {
         $improvements.Add($row)
-    }
-
-    if ($null -ne $b.Allocated -and $null -ne $c.Allocated) {
-        $allocDelta = [math]::Abs([double]$c.Allocated - [double]$b.Allocated)
-        $allocLimit = [math]::Max($AllocToleranceBytes, [double]$b.Allocated * $AllocTolerancePercent / 100.0)
-        if ($allocDelta -gt $allocLimit) {
-            $allocChanges.Add($row)
-        }
     }
 }
 
@@ -313,7 +331,7 @@ function ConvertTo-MarkdownTable([object[]] $rows) {
             $r.FullName,
             (Format-Num $r.BaseMean),
             (Format-Num $r.CandMean),
-            $r.Ratio.ToString('N3', $inv),
+            (Format-Num $r.Ratio 'N3'),
             $r.Interval,
             $perElement,
             (Format-Num $r.BaseAllocated 'N0'),
@@ -350,17 +368,24 @@ if ($improvements.Count -gt 0) {
 } else { $report.Add('None.') }
 $report.Add('')
 
-$report.Add("## Allocation changes ($($allocChanges.Count))")
+$report.Add("## Allocation increases ($($allocIncreases.Count))")
 $report.Add('')
-if ($allocChanges.Count -gt 0) {
-    $report.AddRange([string[]](ConvertTo-MarkdownTable ($allocChanges | Sort-Object { [double]$_.CandAllocated - [double]$_.BaseAllocated } -Descending)))
+if ($allocIncreases.Count -gt 0) {
+    $report.AddRange([string[]](ConvertTo-MarkdownTable ($allocIncreases | Sort-Object { [double]$_.CandAllocated - [double]$_.BaseAllocated } -Descending)))
+} else { $report.Add('None.') }
+$report.Add('')
+
+$report.Add("## Allocation decreases ($($allocDecreases.Count))")
+$report.Add('')
+if ($allocDecreases.Count -gt 0) {
+    $report.AddRange([string[]](ConvertTo-MarkdownTable ($allocDecreases | Sort-Object { [double]$_.CandAllocated - [double]$_.BaseAllocated })))
 } else { $report.Add('None.') }
 $report.Add('')
 
 if ($notComparable.Count -gt 0) {
     $report.Add("## Not comparable ($($notComparable.Count))")
     $report.Add('')
-    $report.Add('The baseline Mean of these rows is missing or not positive, so no ratio is computed.')
+    $report.Add('The baseline Mean of these rows is missing or not positive, so no ratio is computed. Their allocations are still checked.')
     $report.Add('')
     foreach ($name in ($notComparable | Sort-Object)) { $report.Add("- $name") }
     $report.Add('')
@@ -384,10 +409,10 @@ if (-not $OutFile) {
 }
 $report | Out-File -FilePath $OutFile -Encoding utf8
 
-Write-Host ("Matched {0} benchmarks: {1} regressions, {2} improvements, {3} unchanged, {4} not comparable; {5} allocation changes; {6} only-in-baseline, {7} only-in-candidate." -f
+Write-Host ("Matched {0} benchmarks: {1} regressions, {2} improvements, {3} unchanged, {4} not comparable; {5} allocation increases, {6} allocation decreases; {7} only-in-baseline, {8} only-in-candidate." -f
     ($regressions.Count + $improvements.Count + $unchanged.Count + $notComparable.Count),
     $regressions.Count, $improvements.Count, $unchanged.Count, $notComparable.Count,
-    $allocChanges.Count, $onlyBase.Count, $onlyCand.Count)
+    $allocIncreases.Count, $allocDecreases.Count, $onlyBase.Count, $onlyCand.Count)
 if ($notComparable.Count -gt 0) {
     Write-Warning "$($notComparable.Count) matched benchmark(s) have a missing or non-positive baseline Mean and are listed under 'Not comparable' in the report."
 }
@@ -413,3 +438,27 @@ foreach ($unmatched in @(@{ Title = 'Only in baseline'; Names = $onlyBase }, @{ 
     $unmatched.Names | Select-Object -First 10 | ForEach-Object { Write-Host "  $_" }
     if ($unmatched.Names.Count -gt 10) { Write-Host "  ... and $($unmatched.Names.Count - 10) more in the report." }
 }
+
+if ($allocIncreases.Count -gt 0) {
+    Write-Host ''
+    Write-Host 'Largest allocation increases (B/op):'
+    $allocIncreases | Sort-Object { [double]$_.CandAllocated - [double]$_.BaseAllocated } -Descending | Select-Object -First 10 | ForEach-Object {
+        Write-Host ("  {0}  {1} -> {2}" -f $_.FullName, (Format-Num $_.BaseAllocated 'N0'), (Format-Num $_.CandAllocated 'N0'))
+    }
+}
+
+# The exit code is 0 unless a -FailOn switch is given and its condition is met, so the script can gate a
+# pipeline step. Both conditions are checked before exiting, so the console names every reason.
+$failures = [System.Collections.Generic.List[string]]::new()
+if ($FailOnRegression -and $regressions.Count -gt 0) {
+    $failures.Add("$($regressions.Count) timing regression(s)")
+}
+if ($FailOnAllocIncrease -and $allocIncreases.Count -gt 0) {
+    $failures.Add("$($allocIncreases.Count) allocation increase(s)")
+}
+if ($failures.Count -gt 0) {
+    Write-Host ''
+    Write-Host "FAILED: $($failures -join ' and ')."
+    exit 1
+}
+exit 0

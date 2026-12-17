@@ -134,12 +134,20 @@ folder that already exists, so two runs are never mixed: pass `-Label` to keep b
 one. `environment.json` has a `status` of `running`, `complete` or `failed`, so a capture that stopped part of the
 way through says so.
 
-`compare-results.ps1` matches benchmarks by full name (including parameter values) across the two
-result sets, classifies each as regression / improvement / unchanged using a ratio threshold
-(default 2%) plus the reported confidence intervals, and writes a markdown report sorted
-worst-regression-first. It reports an allocation change only when it is larger than both 4 B and 0.5% of the
-baseline (`-AllocToleranceBytes`, `-AllocTolerancePercent`), because thread-pool and timer rows vary by a few bytes
-from run to run. It refuses a capture whose status is not `complete` unless `-AllowIncomplete` is passed.
+`compare-results.ps1` matches benchmarks across the two result sets by type, method and parameter values
+(`SelectBenchmarks.Select(N: 1000)`), plus the runtime when either capture holds several runtimes. The
+namespace and the rest of the job (launch, warmup and iteration counts) are not part of the match, and rows
+that match nothing are listed. It classifies each matched row as regression / improvement / unchanged using a
+ratio threshold (default 2%) plus the reported confidence intervals, and writes a markdown report sorted
+worst-regression-first. Allocation increases and decreases are listed separately. An allocation change is
+reported only when it is larger than both 4 B and 0.5% of the baseline (`-AllocToleranceBytes`,
+`-AllocTolerancePercent`), because thread-pool and timer rows vary by a few bytes from run to run. It refuses a
+capture whose status is not `complete` unless `-AllowIncomplete` is passed.
+
+The script exits with code 0 by default, whatever it finds. To use it as a gate, pass `-FailOnAllocIncrease`
+(exit code 1 when any row allocates more) and/or `-FailOnRegression` (exit code 1 when any row is a timing
+regression). Allocation is near-deterministic, so `-FailOnAllocIncrease` is the dependable gate; treat the timing
+classification as advisory.
 
 ## Workload harness (steady-state telemetry)
 
