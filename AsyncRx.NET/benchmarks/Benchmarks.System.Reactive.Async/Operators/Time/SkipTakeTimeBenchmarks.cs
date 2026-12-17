@@ -19,9 +19,18 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// the last quarter of the timeline.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// After <c>Take</c>'s timer completes the sequence, auto-detach disposes the source subscription, so the
     /// remaining pushes reach no observer: <c>Take_Duration</c> is N driver steps plus N/2 deliveries, and the
     /// operator never sees the second half. <c>Skip_Duration</c>'s operator sees every push.
+    /// </para>
+    /// <para>
+    /// The <c>SkipLast</c> / <c>TakeLast</c> window, <c>PeriodTicks * N / 4</c>, ends exactly on an element's tick.
+    /// That is safe here: these operators decide the boundary element by comparing timestamps
+    /// (<c>now - timestamp &gt;= duration</c>), not by the order of work due at the same tick. So the counts are
+    /// exact (<c>SkipLast</c> delivers 3N/4, <c>TakeLast</c> and <c>TakeLastBuffer</c> N/4), and <c>--verify</c>
+    /// pins them.
+    /// </para>
     /// </remarks>
     [BenchmarkCategory("Time")]
     public class SkipTakeTimeBenchmarks : TemporalBenchmarkBase

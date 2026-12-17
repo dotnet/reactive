@@ -105,6 +105,23 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                         static (s, sch, w) => s.Throttle(w, sch));
                     return Expect(o, expected, completed: true);
                 }));
+
+            // SkipTakeTimeBenchmarks: the window is a quarter of the timeline and ends on an element's tick. The
+            // operators compare timestamps (>=), so the counts are exact; a change to > would move each by one.
+            await Check("Virtual time: SkipLast(a quarter of the timeline) delivers 3N/4", () =>
+                Timed(static (s, sch) => s.SkipLast(TimeSpan.FromTicks(PeriodTicks * N / 4), sch), N - N / 4));
+
+            await Check("Virtual time: TakeLast(a quarter of the timeline) delivers N/4", () =>
+                Timed(static (s, sch) => s.TakeLast(TimeSpan.FromTicks(PeriodTicks * N / 4), sch, sch), N / 4));
+
+            await Check("Virtual time: TakeLastBuffer(a quarter of the timeline) delivers one list of N/4", async () =>
+            {
+                var size = -1;
+                var o = new CountingAsyncObserver<IList<int>> { OnValue = b => size = b.Count };
+                await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, o, o.Completion, 0,
+                    static (s, sch, _) => s.TakeLastBuffer(TimeSpan.FromTicks(PeriodTicks * N / 4), sch));
+                return o.Count == 1 && size == N / 4 && o.Completed ? null : $"list size {size}, {Describe(o)}";
+            });
         }
 
         // Runs one check per regime with the regime's window and expected count; reports every regime that fails.
