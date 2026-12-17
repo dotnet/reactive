@@ -148,7 +148,7 @@ library behaviour, not a fault in the rows. There are two mechanisms:
   `SubscribeOn`, and `Range` / `Repeat` on the task pool do this when they complete.
 
 In the virtual-time rows the pump is synchronous, so every one of these exceptions is inside the measured
-region. In `Time`, `Creation`, `Concurrency`, `Hot` and `Lifecycle`, 43 of the 186 cases (one N per class)
+region. In `Time`, `Creation`, `Concurrency`, `Hot` and `Lifecycle`, 42 of the 187 cases (one N per class)
 throw at least one exception per invocation. In these rows the count grows with N, and the exceptions are
 most of the cost:
 

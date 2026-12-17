@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Sources;
 
@@ -84,6 +85,25 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 return o.Calls == 6 * N + 3 && o.ResultsRead == o.Calls
                     ? null
                     : $"calls={o.Calls} (expected {6 * N + 3}), results read={o.ResultsRead}";
+            });
+
+            // SubscribeOnDisposeBenchmarks relies on this: with an immediate subscribe, the disposal goes through the
+            // dispose scheduler once and reaches the source.
+            await Check("SubscribeOn with an immediate subscribe disposes the source on the dispose scheduler", async () =>
+            {
+                var source = new PushSource<int>();
+                var scheduler = new CountingInlineScheduler();
+                var o = new CountingAsyncObserver<int>();
+                var subscription = await source.SubscribeOn(ImmediateAsyncScheduler.Instance, scheduler).SubscribeAsync(o);
+                await source.OnNextAsync(1);
+                var before = scheduler.Scheduled;
+                await subscription.DisposeAsync();
+                await source.OnNextAsync(2);
+                var resubscribed = await source.SubscribeAsync(o); // throws if the first subscription is still live
+                await resubscribed.DisposeAsync();
+                return o.Count == 1 && before == 0 && scheduler.Scheduled == 1
+                    ? null
+                    : $"elements={o.Count} (expected 1), scheduled before dispose={before} (expected 0), after={scheduler.Scheduled} (expected 1)";
             });
 
             // Observers that complete asynchronously take Pump's slow paths; the interleaved order must survive them.
@@ -487,6 +507,20 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
             void IValueTaskSource.OnCompleted(Action<object?> continuation, object? state, short token, ValueTaskSourceOnCompletedFlags flags) =>
                 continuation(state);
+        }
+
+        // Runs work inline, as the immediate scheduler does, and counts it.
+        private sealed class CountingInlineScheduler : AsyncSchedulerBase
+        {
+            public int Scheduled { get; private set; }
+
+            protected override ValueTask ScheduleAsyncCore<TState>(TState state, Func<TState, CancellationToken, ValueTask> action, CancellationToken token)
+            {
+                Scheduled++;
+                return action(state, token);
+            }
+
+            protected override ValueTask Delay(TimeSpan dueTime, CancellationToken token) => throw new NotSupportedException();
         }
 
         // Records each value after yielding, so every OnNextAsync completes asynchronously.
