@@ -21,16 +21,30 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
     [BenchmarkCategory("Aggregates")]
     public class EarlyTerminationBenchmarks : BenchmarkBase
     {
+        private readonly PushSource<int> _source = new();
+
         /// <summary>The number of elements the source offers.</summary>
         public const int SourceLength = 1_000;
 
         [Benchmark]
-        public void FirstAsync() => Observable.Range(1, SourceLength).FirstAsync().SubscribeConsume(Consumer);
+        public void FirstAsync()
+        {
+            _source.FirstAsync().SubscribeConsume(Consumer);
+            _source.PushUntilUnsubscribed(SourceLength);
+        }
 
         [Benchmark]
-        public void FirstOrDefaultAsync() => Observable.Range(1, SourceLength).FirstOrDefaultAsync().SubscribeConsume(Consumer);
+        public void FirstOrDefaultAsync()
+        {
+            _source.FirstOrDefaultAsync().SubscribeConsume(Consumer);
+            _source.PushUntilUnsubscribed(SourceLength);
+        }
 
         [Benchmark]
-        public void IsEmpty() => Observable.Range(1, SourceLength).IsEmpty().SubscribeConsume(Consumer);
+        public void IsEmpty()
+        {
+            _source.IsEmpty().SubscribeConsume(Consumer);
+            _source.PushUntilUnsubscribed(SourceLength);
+        }
     }
 }

@@ -20,26 +20,29 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     [BenchmarkCategory("StandardSequence")]
     public class IndexedOperatorBenchmarks : OperatorVariantBenchmarkBase
     {
+        private readonly PushSource<int> _source = new();
+
         [Benchmark]
         public void Select_Indexed() =>
-            Observable.Range(1, N).Select(static (v, i) => v + i).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Select(static (v, i) => v + i).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Where_Indexed() =>
-            Observable.Range(1, N).Where(static (v, i) => (i & 1) == 0).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Where(static (v, i) => (i & 1) == 0).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void TakeWhile_Indexed()
         {
             var n = N;
-            Observable.Range(1, 2 * n).TakeWhile((v, i) => i < n).SubscribeConsume(Consumer);
+            _source.TakeWhile((v, i) => i < n).SubscribeConsume(Consumer);
+            _source.PushUntilUnsubscribed(2 * n);
         }
 
         [Benchmark]
         public void SkipWhile_Indexed()
         {
             var n = N;
-            Observable.Range(1, 2 * n).SkipWhile((v, i) => i < n).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, 2 * n).SkipWhile((v, i) => i < n).SubscribeConsume(Consumer);
         }
     }
 }

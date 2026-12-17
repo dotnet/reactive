@@ -13,14 +13,16 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
 {
     /// <summary>
     /// S1: <c>TakeUntil(stopPredicate)</c>, the predicate overload with its own <c>TakeUntilPredicate</c> sink (a
-    /// per-element predicate call, then complete-and-unsubscribe on the first match). The source is 2N long and the
+    /// per-element predicate call, then complete-and-unsubscribe on the first match). The source offers 2N elements and the
     /// predicate first matches at element N, so N elements are emitted (the matching one included) and the
-    /// unsubscribe-from-a-running-Range path is exercised, mirroring the <c>TakeWhile</c> shape in
+    /// unsubscribe-from-a-running-source path is exercised, mirroring the <c>TakeWhile</c> shape in
     /// <c>TakeSkipBenchmarks</c>.
     /// </summary>
     [BenchmarkCategory("Multiple")]
     public class TakeUntilPredicateBenchmarks : OperatorVariantBenchmarkBase
     {
+        private readonly PushSource<int> _source = new();
+
         private Func<int, bool> _reachedN = default!;
 
         // The predicate depends on N, so it is built once here: the measured region then allocates no delegate for it.
@@ -34,7 +36,8 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         [Benchmark]
         public void TakeUntil_Predicate()
         {
-            Observable.Range(1, 2 * N).TakeUntil(_reachedN).SubscribeConsume(Consumer);
+            _source.TakeUntil(_reachedN).SubscribeConsume(Consumer);
+            _source.PushUntilUnsubscribed(2 * N);
         }
     }
 }

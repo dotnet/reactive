@@ -11,10 +11,15 @@ using Benchmarks.System.Reactive.Infrastructure;
 
 namespace Benchmarks.System.Reactive.Operators.StandardSequence
 {
-    /// <summary>S1: the count/predicate-based Take/Skip family (the time-based variants live under Operators/Time).</summary>
+    /// <summary>
+    /// S1: the count/predicate-based Take/Skip family (the time-based variants live under Operators/Time).
+    /// Every row is offered 2N elements. <c>Take</c> and <c>TakeWhile</c> unsubscribe part-way, which stops the source.
+    /// </summary>
     [BenchmarkCategory("StandardSequence")]
     public class TakeSkipBenchmarks : OperatorBenchmarkBase
     {
+        private readonly PushSource<int> _source = new();
+
         private Func<int, bool> _upToN = default!;
 
         // The predicate depends on N, so it is built once here: the measured region then allocates no delegate for it.
@@ -26,21 +31,26 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
         }
 
         [Benchmark]
-        public void Take() => Observable.Range(1, 2 * N).Take(N).SubscribeConsume(Consumer);
+        public void Take()
+        {
+            _source.Take(N).SubscribeConsume(Consumer);
+            _source.PushUntilUnsubscribed(2 * N);
+        }
 
         [Benchmark]
-        public void Skip() => Observable.Range(1, 2 * N).Skip(N).SubscribeConsume(Consumer);
+        public void Skip() => BenchmarkSources.Range(1, 2 * N).Skip(N).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void TakeWhile()
         {
-            Observable.Range(1, 2 * N).TakeWhile(_upToN).SubscribeConsume(Consumer);
+            _source.TakeWhile(_upToN).SubscribeConsume(Consumer);
+            _source.PushUntilUnsubscribed(2 * N);
         }
 
         [Benchmark]
         public void SkipWhile()
         {
-            Observable.Range(1, 2 * N).SkipWhile(_upToN).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, 2 * N).SkipWhile(_upToN).SubscribeConsume(Consumer);
         }
     }
 }
