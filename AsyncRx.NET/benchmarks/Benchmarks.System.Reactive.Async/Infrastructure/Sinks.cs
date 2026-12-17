@@ -262,9 +262,16 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// Counts what an observer receives. Used by <see cref="SelfCheck"/> to check that pipelines deliver what
     /// the benchmarks assume.
     /// </summary>
+    /// <remarks>
+    /// It also checks the observer protocol. An <c>OnNextAsync</c> after a terminal notification, or a second
+    /// terminal notification, sets <see cref="Error"/> to an <see cref="ObserverProtocolViolationException"/>
+    /// (keeping the first terminal notification's <see cref="Completed"/>), so a check that expects a clean run
+    /// fails. Values that arrive after the terminal notification are not counted.
+    /// </remarks>
     public sealed class CountingAsyncObserver<T> : IAsyncObserver<T>
     {
         private long _count;
+        private int _terminated;
 
         public CompletionSignal Completion { get; } = new();
 
@@ -278,6 +285,12 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
         public ValueTask OnNextAsync(T value)
         {
+            if (Volatile.Read(ref _terminated) != 0)
+            {
+                Violation("OnNextAsync after a terminal notification");
+                return default;
+            }
+
             Interlocked.Increment(ref _count);
             OnValue?.Invoke(value);
             return default;
@@ -285,6 +298,12 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
         public ValueTask OnErrorAsync(Exception error)
         {
+            if (Interlocked.Exchange(ref _terminated, 1) != 0)
+            {
+                Violation("OnErrorAsync after a terminal notification");
+                return default;
+            }
+
             Error = error;
             Completion.Set();
             return default;
@@ -292,9 +311,32 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
         public ValueTask OnCompletedAsync()
         {
+            if (Interlocked.Exchange(ref _terminated, 1) != 0)
+            {
+                Violation("OnCompletedAsync after a terminal notification");
+                return default;
+            }
+
             Completed = true;
             Completion.Set();
             return default;
+        }
+
+        private void Violation(string what)
+        {
+            if (Error is not ObserverProtocolViolationException)
+            {
+                Error = new ObserverProtocolViolationException(what);
+            }
+        }
+    }
+
+    /// <summary>Recorded by <see cref="CountingAsyncObserver{T}"/> when a pipeline breaks the observer protocol.</summary>
+    public sealed class ObserverProtocolViolationException : Exception
+    {
+        public ObserverProtocolViolationException(string message)
+            : base(message)
+        {
         }
     }
 

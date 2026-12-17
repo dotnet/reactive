@@ -106,7 +106,8 @@ Failures fail the benchmark instead of hanging it:
 - The driver throws if the sink never received `OnCompleted` or `OnError`.
 - One case still runs without end: a pipeline that leaves a periodic timer running (an `Interval` that
   nothing disposes) keeps scheduling work at later ticks, so the pump never runs out of work. No row
-  does this; it would take a library bug that leaks a timer.
+  does this; it would take a library bug that leaks a timer. The smoke run in `--verify` reports such a
+  row when its 30-second guard expires.
 - The driver returns the sink's completion signal, so a pipeline that ends with an error the row does
   not expect throws `UnexpectedBenchmarkErrorException`, as an S1 row does. A row that measures an
   error the operator sends passes `allowErrors: true` to `RunTimedAsync`, `RunTimedPairAsync` or
@@ -181,7 +182,8 @@ disposed, and the disconnect runs one delay later. `--verify` checks that the di
 ```powershell
 cd Benchmarks.System.Reactive.Async
 
-# Check the benchmark infrastructure first: sources, sinks and the virtual-time pump
+# Check the benchmark infrastructure first: sources, sinks, the virtual-time pump, and a smoke run of
+# every benchmark (a few seconds)
 dotnet run -c Release -f net11.0 -- --verify
 
 # Everything (long!) on .NET 11
@@ -202,6 +204,16 @@ dotnet run -c Release -f net11.0 -- --filter *ObserveOnBenchmarks* --threading
 ```
 
 Opt-in profiling works as in the Rx suite (`--profiler ETW`, `--profiler EP`, `--disasm`).
+
+`--verify` runs two kinds of check. The targeted checks run pipelines into a `CountingAsyncObserver`
+and compare what arrives with what the benchmarks assume: element counts, completion, subscriptions per
+source, and the observer protocol (an `OnNextAsync` after a terminal notification, or a second terminal
+notification, fails the check). The smoke run then calls every `[Benchmark]` method the way
+BenchmarkDotNet would, but briefly: one instance per method, the first value of each `[Params]` (the
+smallest), `[GlobalSetup]`, two invocations, `[GlobalCleanup]`, each under a 30-second guard. It catches
+rows that throw, hang, or end with an unexpected error, and state that does not survive a second
+invocation. It cannot catch a row that does the wrong amount of work; that is what the targeted checks
+are for. Both must pass on `net10.0` and `net11.0` before a capture.
 
 Notes:
 

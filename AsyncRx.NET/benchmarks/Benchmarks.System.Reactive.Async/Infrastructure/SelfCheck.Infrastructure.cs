@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Diagnostics;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 
@@ -168,6 +169,48 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 await BenchmarkSources.Range(N).SubscribeConsumeAsync(consumer);
                 return null;
             });
+
+            // Every count check relies on this: a pipeline that broke the protocol would otherwise pass on its count.
+            await Check("CountingAsyncObserver reports OnNext after a terminal and a second terminal", async () =>
+            {
+                var late = new CountingAsyncObserver<int>();
+                await late.OnNextAsync(1);
+                await late.OnCompletedAsync();
+                await late.OnNextAsync(2);
+                if (late.Count != 1 || late.Error is not ObserverProtocolViolationException || Expect(late, 1, completed: true) == null)
+                {
+                    return $"OnNext after completion: {Describe(late)}";
+                }
+
+                var twice = new CountingAsyncObserver<int>();
+                await twice.OnCompletedAsync();
+                await twice.OnErrorAsync(new InvalidOperationException());
+                return twice.Completed && twice.Error is ObserverProtocolViolationException
+                    ? null
+                    : $"second terminal: {Describe(twice)}";
+            });
+
+            await RunSmokeAsync();
+        }
+
+        /// <summary>
+        /// Runs every benchmark in the assembly briefly (see <see cref="BenchmarkSmokeRun"/>) and reports each one
+        /// that throws, hangs or fails its sink. It has its own guard per benchmark, so it does not use
+        /// <see cref="Check"/>, whose guard covers one check.
+        /// </summary>
+        private static async Task RunSmokeAsync()
+        {
+            var stopwatch = Stopwatch.StartNew();
+            var (classes, benchmarks, failures) = await BenchmarkSmokeRun.RunAsync(typeof(SelfCheck).Assembly).ConfigureAwait(false);
+            foreach (var failure in failures)
+            {
+                _failures++;
+                Console.WriteLine($"  FAIL  Smoke run: {failure}");
+            }
+
+            Console.WriteLine(
+                $"  {(failures.Count == 0 ? "PASS" : "FAIL")}  Smoke run: {benchmarks - failures.Count} of {benchmarks} benchmarks in {classes} classes " +
+                $"ran {BenchmarkSmokeRun.Invocations} invocations at their first [Params] values ({stopwatch.ElapsedMilliseconds} ms)");
         }
 
         /// <summary>Forwards to a source and counts the calls to <see cref="SubscribeAsync"/>.</summary>
