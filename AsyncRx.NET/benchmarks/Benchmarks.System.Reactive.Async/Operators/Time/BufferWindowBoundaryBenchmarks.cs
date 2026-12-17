@@ -58,12 +58,33 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
             return RunAsync(source.Window(() => boundary).Merge(), source, boundary);
         }
 
-        private async ValueTask RunAsync<TResult>(IAsyncObservable<TResult> pipeline, PushSource<int> source, PushSource<int> boundary)
+        private ValueTask RunAsync<TResult>(IAsyncObservable<TResult> pipeline, PushSource<int> source, PushSource<int> boundary)
         {
             var sink = Sinks.For<TResult>(_consumer);
-            await pipeline.SubscribeAsync(sink).ConfigureAwait(false);
+            return RunProtocolAsync(pipeline, source, boundary, N, sink, sink.Completion);
+        }
 
-            for (var i = 0; i < N; i++)
+        /// <summary>
+        /// The protocol every row runs, shared with <see cref="SelfCheck"/>: push 0..n-1 into
+        /// <paramref name="source"/> with a boundary after every 16th element, then complete the source. Completing
+        /// the source emits the last buffer or window and completes the output, so no final boundary is needed.
+        /// </summary>
+        /// <remarks>
+        /// Every <see cref="PushSource{T}"/> call runs inline, so the protocol is synchronous and
+        /// <paramref name="done"/> must already be set when it ends. If it is not, the row throws instead of waiting
+        /// for a completion that nothing would deliver.
+        /// </remarks>
+        internal static async ValueTask RunProtocolAsync<TResult>(
+            IAsyncObservable<TResult> pipeline,
+            PushSource<int> source,
+            PushSource<int> boundary,
+            int n,
+            IAsyncObserver<TResult> observer,
+            CompletionSignal done)
+        {
+            await pipeline.SubscribeAsync(observer).ConfigureAwait(false);
+
+            for (var i = 0; i < n; i++)
             {
                 await source.OnNextAsync(i).ConfigureAwait(false);
                 if ((i & 15) == 15)
@@ -73,13 +94,12 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
             }
 
             await source.OnCompletedAsync().ConfigureAwait(false);
-            if (!sink.Completion.IsSet)
+            if (!done.IsSet)
             {
-                // In case the operator only closes on a boundary after the source completes.
-                await boundary.OnNextAsync(-1).ConfigureAwait(false);
+                throw new InvalidOperationException("The pipeline did not complete when its source completed.");
             }
 
-            await sink.Completion.WaitAsync().ConfigureAwait(false);
+            await done.WaitAsync().ConfigureAwait(false);
         }
     }
 }

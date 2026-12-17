@@ -375,6 +375,8 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                     : $"{Describe(o)}, timeline ended at tick {scheduler.Clock} (expected {expectedEnd})");
             });
 
+            await RunTimeChecksAsync();
+
             await RunInfrastructureChecksAsync();
 
             Console.WriteLine(_failures == 0 ? "All checks passed." : $"{_failures} check(s) failed.");

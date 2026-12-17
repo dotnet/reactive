@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT License.
 // See the LICENSE file in the project root for more information.
 
+using System;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 
@@ -26,14 +27,31 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
         private readonly Consumer _consumer = new();
 
         [Benchmark]
-        public async ValueTask Sample_Observable()
+        public ValueTask Sample_Observable()
         {
-            var source = new PushSource<int>();
-            var sampler = new PushSource<int>();
             var sink = Sinks.For<int>(_consumer);
-            await source.Sample(sampler).SubscribeAsync(sink).ConfigureAwait(false);
+            return RunProtocolAsync(new PushSource<int>(), new PushSource<int>(), N, sink, sink.Completion);
+        }
 
-            for (var i = 0; i < N; i++)
+        /// <summary>
+        /// The row's protocol, shared with <see cref="SelfCheck"/>: push 0..n-1 into <paramref name="source"/> with
+        /// a sample after every fourth element, complete the source, then fire one final sample.
+        /// </summary>
+        /// <remarks>
+        /// Every <see cref="PushSource{T}"/> call runs inline, so the protocol is synchronous and
+        /// <paramref name="done"/> must already be set when it ends. If it is not, the row throws instead of waiting
+        /// for a completion that nothing would deliver.
+        /// </remarks>
+        internal static async ValueTask RunProtocolAsync(
+            PushSource<int> source,
+            PushSource<int> sampler,
+            int n,
+            IAsyncObserver<int> observer,
+            CompletionSignal done)
+        {
+            await source.Sample(sampler).SubscribeAsync(observer).ConfigureAwait(false);
+
+            for (var i = 0; i < n; i++)
             {
                 await source.OnNextAsync(i).ConfigureAwait(false);
                 if ((i & 3) == 3)
@@ -45,12 +63,17 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
             // AsyncRx Sample(sampler) completes at the next sample after the source completes (unlike Rx, where
             // source completion ends the output), so one final tick is needed.
             await source.OnCompletedAsync().ConfigureAwait(false);
-            if (!sink.Completion.IsSet)
+            if (!done.IsSet)
             {
                 await sampler.OnNextAsync(-1).ConfigureAwait(false);
             }
 
-            await sink.Completion.WaitAsync().ConfigureAwait(false);
+            if (!done.IsSet)
+            {
+                throw new InvalidOperationException("The pipeline did not complete at the first sample after its source completed.");
+            }
+
+            await done.WaitAsync().ConfigureAwait(false);
         }
     }
 }

@@ -52,12 +52,34 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
             return RunAsync(source.Window(openings, _ => closing).Merge(), source, openings, closing);
         }
 
-        private async ValueTask RunAsync<TResult>(IAsyncObservable<TResult> pipeline, PushSource<int> source, PushSource<int> openings, PushSource<int> closing)
+        private ValueTask RunAsync<TResult>(IAsyncObservable<TResult> pipeline, PushSource<int> source, PushSource<int> openings, PushSource<int> closing)
         {
             var sink = Sinks.For<TResult>(_consumer);
-            await pipeline.SubscribeAsync(sink).ConfigureAwait(false);
+            return RunProtocolAsync(pipeline, source, openings, closing, N, sink, sink.Completion);
+        }
 
-            for (var i = 0; i < N; i++)
+        /// <summary>
+        /// The protocol every row runs, shared with <see cref="SelfCheck"/>: push 0..n-1 into
+        /// <paramref name="source"/>, with an opening before every 16th element and a closing after it, close the last
+        /// window if it is still open, then complete the source and the openings.
+        /// </summary>
+        /// <remarks>
+        /// Every <see cref="PushSource{T}"/> call runs inline, so the protocol is synchronous and
+        /// <paramref name="done"/> must already be set when it ends. If it is not, the row throws instead of waiting
+        /// for a completion that nothing would deliver.
+        /// </remarks>
+        internal static async ValueTask RunProtocolAsync<TResult>(
+            IAsyncObservable<TResult> pipeline,
+            PushSource<int> source,
+            PushSource<int> openings,
+            PushSource<int> closing,
+            int n,
+            IAsyncObserver<TResult> observer,
+            CompletionSignal done)
+        {
+            await pipeline.SubscribeAsync(observer).ConfigureAwait(false);
+
+            for (var i = 0; i < n; i++)
             {
                 if ((i & 15) == 0)
                 {
@@ -72,7 +94,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
                 }
             }
 
-            if (((N - 1) & 15) != 15)
+            if (((n - 1) & 15) != 15)
             {
                 // The last window is still open.
                 await closing.OnNextAsync(-1).ConfigureAwait(false);
@@ -80,7 +102,12 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
 
             await source.OnCompletedAsync().ConfigureAwait(false);
             await openings.OnCompletedAsync().ConfigureAwait(false);
-            await sink.Completion.WaitAsync().ConfigureAwait(false);
+            if (!done.IsSet)
+            {
+                throw new InvalidOperationException("The pipeline did not complete when its source and openings completed.");
+            }
+
+            await done.WaitAsync().ConfigureAwait(false);
         }
     }
 }
