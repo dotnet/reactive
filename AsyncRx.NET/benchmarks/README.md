@@ -307,6 +307,8 @@ invocation can never run inside `Set`. That is a fixed cost per invocation, of t
 microsecond: large next to an N = 1 row, negligible at large N. Rows that complete inside
 `SubscribeAsync` never wait, so they do not pay it.
 
+The scripts run under PowerShell 7 (`pwsh`) and Windows PowerShell 5.1, as the Rx suite's do.
+
 `compare-results.ps1` exits with code 0 by default. Pass `-FailOnAllocIncrease` and/or `-FailOnRegression` to get
 exit code 1 when any row allocates more or is a timing regression; the wrapper passes the exit code on.
 

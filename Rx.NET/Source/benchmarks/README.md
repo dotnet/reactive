@@ -131,6 +131,11 @@ two single-launch captures of the same commit can differ by more than it allows:
 the interval is computed over all of them. Three launches triple the run time, so narrow `-Filter` to the classes
 the change touches.
 
+Both scripts run under PowerShell 7 (`pwsh`) and Windows PowerShell 5.1 (`powershell.exe`); 5.1 parses full-suite
+reports too (a 5.2-million-character report was checked). If the execution policy blocks them, run them as
+`pwsh -File tools\compare-results.ps1 ...` or `powershell -ExecutionPolicy Bypass -File ...`. They have only been
+run on Windows so far.
+
 `capture-baseline.ps1` runs the suite, stamps results into `baselines/<date>-<shortsha>[-label]/results/`
 (full JSON + GitHub markdown + CSV per class), and records the environment (commit, branch,
 `dotnet --info`) alongside. `environment.json` records the machine name (`machine`) and, after the run, the
