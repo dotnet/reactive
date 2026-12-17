@@ -11,6 +11,10 @@ e.g. 'SelectBenchmarks.Select(N: 1000)'). Each match is classified on mean time:
   - Regression   : candidate slower beyond the threshold and outside the noise
   - Improvement  : candidate faster beyond the threshold and outside the noise
 
+BenchmarkDotNet leaves the confidence interval empty when a case has too few measurements, for example
+with --job Dry or a single iteration. A row with no interval on either side is classified on the
+threshold alone, and is marked "missing" in the CI column of the report, with a count in the summary.
+
 Allocation changes (BytesAllocatedPerOperation) are reported separately - allocations are
 near-deterministic, so a change there is signal even when timing is noisy. Rows that use the thread
 pool, timers or Task.Yield vary by a few bytes from run to run, so a change is reported only when it is
@@ -43,6 +47,21 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
+
+# Reads a JSON number that may be absent. BenchmarkDotNet writes "" for an interval it could not compute,
+# and [double]"" would be 0, so empty, null and NaN all become $null.
+function ConvertTo-OptionalDouble([object] $value) {
+    if ($null -eq $value) { return $null }
+    if ($value -is [string]) {
+        if ([string]::IsNullOrWhiteSpace($value)) { return $null }
+        $parsed = 0.0
+        if (-not [double]::TryParse($value, [System.Globalization.NumberStyles]::Float, $inv, [ref]$parsed)) { return $null }
+        $value = $parsed
+    }
+    $number = [double]$value
+    if ([double]::IsNaN($number)) { return $null }
+    return $number
+}
 
 function Load-Results([string] $folder) {
     if (-not (Test-Path $folder)) { throw "Folder not found: $folder" }
@@ -106,11 +125,18 @@ function Load-Results([string] $folder) {
                 Write-Warning "Duplicate benchmark key '$key' in $folder; keeping the last result."
             }
 
+            $ciLower = $null
+            $ciUpper = $null
+            if ($stats.PSObject.Properties['ConfidenceInterval'] -and $null -ne $stats.ConfidenceInterval) {
+                $ciLower = ConvertTo-OptionalDouble $stats.ConfidenceInterval.Lower
+                $ciUpper = ConvertTo-OptionalDouble $stats.ConfidenceInterval.Upper
+            }
+
             $map[$key] = [pscustomobject]@{
                 FullName  = $key
-                Mean      = [double]$stats.Mean
-                CiLower   = [double]$stats.ConfidenceInterval.Lower
-                CiUpper   = [double]$stats.ConfidenceInterval.Upper
+                Mean      = ConvertTo-OptionalDouble $stats.Mean
+                CiLower   = $ciLower
+                CiUpper   = $ciUpper
                 Allocated = $allocated
                 N         = $n
             }
@@ -135,6 +161,8 @@ $unchanged = [System.Collections.Generic.List[object]]::new()
 $allocChanges = [System.Collections.Generic.List[object]]::new()
 # Matched rows whose baseline Mean is missing or not positive: no ratio can be computed, so they are listed apart.
 $notComparable = [System.Collections.Generic.List[string]]::new()
+# Matched rows where either side has no confidence interval, so the threshold alone classified them.
+$noInterval = 0
 
 foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
     $b = $baseMap[$name]
@@ -145,7 +173,11 @@ foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
     }
 
     $ratio = $c.Mean / $b.Mean
-    $ciOverlap = ($c.CiLower -le $b.CiUpper) -and ($b.CiLower -le $c.CiUpper)
+
+    # With no interval on one side there is no noise check: the threshold alone decides.
+    $hasInterval = ($null -ne $b.CiLower) -and ($null -ne $b.CiUpper) -and ($null -ne $c.CiLower) -and ($null -ne $c.CiUpper)
+    $ciOverlap = $hasInterval -and ($c.CiLower -le $b.CiUpper) -and ($b.CiLower -le $c.CiUpper)
+    if (-not $hasInterval) { $noInterval++ }
 
     $row = [pscustomobject]@{
         FullName      = $name
@@ -153,6 +185,7 @@ foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
         CandMean      = $c.Mean
         Ratio         = $ratio
         WithinNoise   = $ciOverlap
+        Interval      = if (-not $hasInterval) { 'missing' } elseif ($ciOverlap) { 'overlap' } else { 'separate' }
         BaseAllocated = $b.Allocated
         CandAllocated = $c.Allocated
         N             = $c.N
@@ -182,15 +215,16 @@ $onlyCand = @($candMap.Keys | Where-Object { -not $baseMap.ContainsKey($_) } | S
 
 function ConvertTo-MarkdownTable([object[]] $rows) {
     $lines = [System.Collections.Generic.List[string]]::new()
-    $lines.Add('| Benchmark | Base Mean (ns) | Cand Mean (ns) | Ratio | ns/N (cand) | Base B/op | Cand B/op |')
-    $lines.Add('|---|---:|---:|---:|---:|---:|---:|')
+    $lines.Add('| Benchmark | Base Mean (ns) | Cand Mean (ns) | Ratio | CI | ns/N (cand) | Base B/op | Cand B/op |')
+    $lines.Add('|---|---:|---:|---:|---|---:|---:|---:|')
     foreach ($r in $rows) {
         $perElement = if ($null -ne $r.N -and $r.N -gt 0) { Format-Num ($r.CandMean / $r.N) 'N2' } else { '-' }
-        $lines.Add(('| {0} | {1} | {2} | {3} | {4} | {5} | {6} |' -f
+        $lines.Add(('| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} |' -f
             $r.FullName,
             (Format-Num $r.BaseMean),
             (Format-Num $r.CandMean),
             $r.Ratio.ToString('N3', $inv),
+            $r.Interval,
             $perElement,
             (Format-Num $r.BaseAllocated 'N0'),
             (Format-Num $r.CandAllocated 'N0')))
@@ -206,6 +240,9 @@ $report.Add("- **Candidate:** $Candidate")
 $report.Add("- **Threshold:** $ThresholdPercent% (plus confidence-interval overlap check)")
 $report.Add("- **Allocation tolerance:** more than $AllocToleranceBytes B and more than $AllocTolerancePercent% of the baseline")
 $report.Add("- Matched: $($regressions.Count + $improvements.Count + $unchanged.Count + $notComparable.Count), regressions: $($regressions.Count), improvements: $($improvements.Count), unchanged: $($unchanged.Count), not comparable: $($notComparable.Count)")
+if ($noInterval -gt 0) {
+    $report.Add("- **No confidence interval:** $noInterval matched row(s) have no interval on one or both sides (CI column 'missing'), so the threshold alone classified them. BenchmarkDotNet computes no interval for --job Dry or a single iteration.")
+}
 $report.Add('')
 
 $report.Add("## Regressions ($($regressions.Count))")
@@ -262,6 +299,9 @@ Write-Host ("Matched {0} benchmarks: {1} regressions, {2} improvements, {3} unch
     $allocChanges.Count, $onlyBase.Count, $onlyCand.Count)
 if ($notComparable.Count -gt 0) {
     Write-Warning "$($notComparable.Count) matched benchmark(s) have a missing or non-positive baseline Mean and are listed under 'Not comparable' in the report."
+}
+if ($noInterval -gt 0) {
+    Write-Warning "$noInterval matched benchmark(s) have no confidence interval (for example from --job Dry), so the $ThresholdPercent% threshold alone classified them."
 }
 Write-Host "Report: $OutFile"
 
