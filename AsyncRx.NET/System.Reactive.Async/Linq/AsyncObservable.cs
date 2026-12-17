@@ -11,7 +11,7 @@ namespace System.Reactive.Linq
     {
         internal static class CreateAsyncObservable<TResult>
         {
-            private sealed class AsyncObservableImpl<TSource> : AsyncObservableBase<TResult>
+            private sealed class AsyncObservableImpl<TSource> : OperatorAsyncObservableBase<TResult>
             {
                 private readonly IAsyncObservable<TSource> _source;
                 private readonly Func<IAsyncObservable<TSource>, IAsyncObserver<TResult>, ValueTask<IAsyncDisposable>> _subscribeAsync;
@@ -31,7 +31,7 @@ namespace System.Reactive.Linq
                 }
             }
 
-            private sealed class AsyncObservableImpl<TSource, TState> : AsyncObservableBase<TResult>
+            private sealed class AsyncObservableImpl<TSource, TState> : OperatorAsyncObservableBase<TResult>
             {
                 private readonly TState _state;
                 private readonly IAsyncObservable<TSource> _source;

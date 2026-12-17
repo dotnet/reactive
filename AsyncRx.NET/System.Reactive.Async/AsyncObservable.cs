@@ -8,7 +8,7 @@ namespace System.Reactive
 {
     // The operators' observable (CreateAsyncObservable<T>.From): its SubscribeAsync is the
     // subscribe function, awaited.
-    internal class AsyncObservable<T> : AsyncObservableBase<T>
+    internal class AsyncObservable<T> : OperatorAsyncObservableBase<T>
     {
         private readonly Func<IAsyncObserver<T>, ValueTask<IAsyncDisposable>> _subscribeAsync;
 

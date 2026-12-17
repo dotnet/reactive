@@ -34,7 +34,7 @@ namespace System.Reactive.Linq
     // Catch is: each source is left for the next whether it completes or fails, its
     // subscription released as it goes, the result completes when the sources run dry, and a
     // chain, however built, is one subscription deep.
-    internal sealed class OnErrorResumeNextAsyncObservable<TSource> : AsyncObservableBase<TSource>
+    internal sealed class OnErrorResumeNextAsyncObservable<TSource> : OperatorAsyncObservableBase<TSource>
     {
         private readonly IEnumerable<IAsyncObservable<TSource>> _sources;
 

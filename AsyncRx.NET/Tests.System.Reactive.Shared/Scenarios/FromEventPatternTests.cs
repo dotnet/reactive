@@ -12,15 +12,10 @@ namespace Tests.System.Reactive.Shared.Scenarios;
 /// </summary>
 /// <remarks>
 /// <para>
-/// 27 of the file's 34 tests (four <c>*_ArgumentChecking</c> tests are the code-generated
+/// 29 of the file's 34 tests (four <c>*_ArgumentChecking</c> tests are the code-generated
 /// stratum; <c>FromEventPattern_Reflection_Instance_MissingAccessors</c> is inside
 /// <c>#if NET472</c> upstream, since it emits a dynamic assembly with <c>RunAndSave</c>, and
-/// does not run on this platform either; <c>FromEventPattern_ConversionThrows</c> and
-/// <c>FromEventPattern_Reflection_Instance_Throws</c> claim that an error raised while
-/// subscribing reaches the observer as <c>OnError</c>, which is the open question on
-/// <c>AsyncObservableBase.SubscribeAsync</c> from Step 28, so they wait in
-/// <c>Tests.System.Reactive.Shared.Rx</c> until it is settled). The twelve virtual-time tests
-/// transcribe as they are:
+/// does not run on this platform either). The twelve virtual-time tests transcribe as they are:
 /// events raised from scheduled actions, converted through each overload family (the typed
 /// delegate, the conversion, the sender-typed form, the <c>EventHandler</c> forms, and the
 /// reflection forms over an instance or a type and an event name), projected and asserted at the
@@ -159,6 +154,27 @@ public abstract class FromEventPatternTests : SharedReactiveTest
                 EventArgs = new FromEventPattern.TestEventArgs { Id = 5 },
             })
         );
+    }
+
+    [TestMethod]
+    public async Task FromEventPattern_ConversionThrows()
+    {
+        var ex = new Exception();
+
+        var fe = new FromEventPattern();
+
+        var res =
+            Seq.FromEventPattern<Action<int>, FromEventPattern.TestEventArgs>(
+                h => { throw ex; },
+                h => fe.E4 += h,
+                h => fe.E4 -= h
+            );
+
+        var err = default(Exception);
+        await res.SubscribeAsync(
+            Scheduler, _ => { Assert.Fail(); }, ex_ => err = ex_, () => { Assert.Fail(); });
+
+        Assert.AreSame(ex, err);
     }
 
     [TestMethod]
@@ -322,6 +338,39 @@ public abstract class FromEventPatternTests : SharedReactiveTest
         Assert.IsTrue(lst.Count == 2, "Count");
         Assert.IsTrue(ReferenceEquals(e1, lst[0].EventArgs), "First");
         Assert.IsTrue(ReferenceEquals(e2, lst[1].EventArgs), "Second");
+    }
+
+    [TestMethod]
+    public async Task FromEventPattern_Reflection_Instance_Throws()
+    {
+        // In Rx.NET this was a breaking change from V1.x to V2.0:
+        //   We no longer throw the exception synchronously as part of
+        //   the Subscribe, so it comes out through OnError now. Also,
+        //   we now unwrap TargetInvocationException objects.
+        //
+        var exAdd = default(Exception);
+        var xs = Seq.FromEventPattern<FromEventPattern.TestEventArgs>(
+            new FromEventPattern(),
+            "AddThrows");
+        await xs.SubscribeAsync(
+            Scheduler, _ => { Assert.Fail(); }, ex => exAdd = ex, () => { Assert.Fail(); });
+        Assert.IsTrue(exAdd is InvalidOperationException);
+
+        //
+        // Notice the exception propagation behavior is asymmetric by design. Below, the Dispose
+        // call will throw synchronously, merely because we happen to use FromEventPattern from a
+        // thread with no SynchronizationContext, causing the Immediate scheduler to be used.
+        //
+        // See AddHandler in FromEvent.cs for more information on the design rationale of the
+        // asymmetry you see here.
+        //
+        var exRem = default(Exception);
+        var ys = Seq.FromEventPattern<FromEventPattern.TestEventArgs>(
+            new FromEventPattern(),
+            "RemoveThrows");
+        var d = await ys.SubscribeAsync(
+            Scheduler, _ => { Assert.Fail(); }, ex => exRem = ex, () => { Assert.Fail(); });
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await d.DisposeAsync());
     }
 
     [TestMethod]

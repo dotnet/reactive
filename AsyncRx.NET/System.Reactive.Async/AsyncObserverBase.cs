@@ -108,6 +108,11 @@ namespace System.Reactive
             }
         }
 
+        // Claims the terminal state for a failure the owner of this observer will report
+        // through OnErrorAsyncCore itself. Returns false, without throwing, when a terminal
+        // notification has already been accepted or a delivery is still in flight.
+        internal bool TryStop() => Interlocked.CompareExchange(ref _status, Done, Idle) == Idle;
+
         // Moves from Idle to the given state. Busy means a previous OnNextAsync is still being
         // delivered, which the caller has broken the grammar by overlapping; Done means a
         // terminal notification has been accepted, after which anything further is dropped.

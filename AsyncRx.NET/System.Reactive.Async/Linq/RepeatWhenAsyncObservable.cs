@@ -10,7 +10,7 @@ namespace System.Reactive.Linq
 {
     // RepeatWhen's observable: the source's completion is the signal to the handler (a null, as Rx.NET's
     // RepeatWhen signals through IObservable<object> for compatibility), its error terminates.
-    internal sealed class RepeatWhenAsyncObservable<TSource, TSignal> : AsyncObservableBase<TSource>
+    internal sealed class RepeatWhenAsyncObservable<TSource, TSignal> : OperatorAsyncObservableBase<TSource>
     {
         private readonly IAsyncObservable<TSource> _source;
         private readonly Func<IAsyncObservable<object>, IAsyncObservable<TSignal>> _handler;
