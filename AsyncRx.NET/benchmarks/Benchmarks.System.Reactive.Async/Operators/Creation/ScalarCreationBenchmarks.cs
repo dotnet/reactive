@@ -14,32 +14,27 @@ using Benchmarks.System.Reactive.Async.Infrastructure;
 namespace Benchmarks.System.Reactive.Async.Operators.Creation
 {
     /// <summary>
-    /// Per-subscription cost of the scalar sources: Return, Empty and Throw (default and explicit immediate
-    /// scheduler), and Never (subscribe, then dispose, because it never terminates). No N sweep: each row is one
-    /// subscription.
+    /// Per-subscription cost of the scalar sources: Return, Empty and Throw on the immediate scheduler, and Never
+    /// (subscribe, then dispose, because it never terminates). No N sweep: each row is one subscription.
     /// </summary>
+    /// <remarks>
+    /// The scheduler-less overloads of Return, Empty and Throw forward to the immediate scheduler, so they run the
+    /// same code as these rows and are not measured separately. The rows pass the scheduler explicitly, as the
+    /// suite's scheduler policy requires.
+    /// </remarks>
     [BenchmarkCategory("Creation")]
     public class ScalarCreationBenchmarks
     {
         private readonly Consumer _consumer = new();
 
         [Benchmark(Baseline = true)]
-        public ValueTask Return() => AsyncObservable.Return(42).SubscribeConsumeAsync(_consumer);
+        public ValueTask Return() => AsyncObservable.Return(42, ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(_consumer);
 
         [Benchmark]
-        public ValueTask Return_Scheduler() => AsyncObservable.Return(42, ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(_consumer);
+        public ValueTask Empty() => AsyncObservable.Empty<int>(ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(_consumer);
 
         [Benchmark]
-        public ValueTask Empty() => AsyncObservable.Empty<int>().SubscribeConsumeAsync(_consumer);
-
-        [Benchmark]
-        public ValueTask Empty_Scheduler() => AsyncObservable.Empty<int>(ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(_consumer);
-
-        [Benchmark]
-        public ValueTask Throw() => AsyncObservable.Throw<int>(FaultingSource.BenchmarkError).SubscribeConsumeAsync(_consumer);
-
-        [Benchmark]
-        public ValueTask Throw_Scheduler() => AsyncObservable.Throw<int>(FaultingSource.BenchmarkError, ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(_consumer);
+        public ValueTask Throw() => AsyncObservable.Throw<int>(FaultingSource.BenchmarkError, ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(_consumer);
 
         [Benchmark]
         public async ValueTask Never_SubscribeDispose()

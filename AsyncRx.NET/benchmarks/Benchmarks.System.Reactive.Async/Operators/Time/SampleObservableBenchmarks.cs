@@ -18,7 +18,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// sampler fires after every fourth element. No virtual time is needed. <c>Sample(sampler)</c> completes the
     /// output at the first sample after the source completes, as Rx's does, so the benchmark fires one final sample.
     /// </summary>
-    [BenchmarkCategory("Time")]
+    [BenchmarkCategory("Time", "Hot")]
     public class SampleObservableBenchmarks
     {
         [Params(1_000, 10_000, 100_000)]

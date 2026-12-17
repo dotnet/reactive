@@ -18,7 +18,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// <see cref="PushSource{T}"/> fires after every 16th element. The closing-selector forms resubscribe to the
     /// boundary source for every buffer or window. Windows are flattened through <c>Merge</c>.
     /// </summary>
-    [BenchmarkCategory("Time")]
+    [BenchmarkCategory("Time", "Hot")]
     public class BufferWindowBoundaryBenchmarks
     {
         [Params(1_000, 10_000, 100_000)]

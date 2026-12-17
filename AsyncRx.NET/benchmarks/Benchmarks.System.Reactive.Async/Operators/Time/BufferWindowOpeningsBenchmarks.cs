@@ -26,7 +26,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// which completes when the <i>openings</i> complete and does not complete the open windows. So the benchmark
     /// closes the last window, if it is still open, then completes the source and the openings.
     /// </remarks>
-    [BenchmarkCategory("Time")]
+    [BenchmarkCategory("Time", "Hot")]
     public class BufferWindowOpeningsBenchmarks
     {
         [Params(1_000, 10_000, 100_000)]
