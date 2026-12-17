@@ -179,6 +179,14 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 return Expect(o, 2 * N - 8, completed: true);
             });
 
+            // RepeatWhenRetryWhenBenchmarks: the second signal completes the handler's Take(2), which completes the
+            // result before a third attempt, so each row delivers 2N from two subscriptions and ends without an error.
+            await Check("RepeatWhen(signals.Take(2)) delivers 2N from two subscriptions and completes", () =>
+                Resubscribed(static source => source.RepeatWhen(static signals => signals.Take(2)), BenchmarkSources.Range(N)));
+
+            await Check("RetryWhen(errors.Take(2)) delivers 2N from two subscriptions and completes", () =>
+                Resubscribed(static source => source.RetryWhen(static errors => errors.Take(2)), FaultingSource.Faulting(N)));
+
             // RefCountAutoConnectBenchmarks.Publish_RefCount_MinObservers2: the first subscriber must not connect.
             await Check("Publish().RefCount(2) connects on the second subscriber, and both receive N", async () =>
             {
@@ -235,6 +243,19 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
             var o = new CountingAsyncObserver<int>();
             await RunHotPairCountingAsync(build(a, b), a, b, N / 2, o);
             return Expect(o, expected, completed: true);
+        }
+
+        private static async Task<string?> Resubscribed(Func<IAsyncObservable<int>, IAsyncObservable<int>> build, IAsyncObservable<int> source)
+        {
+            var subscriptions = 0;
+            var counted = AsyncObservable.Defer(() =>
+            {
+                subscriptions++;
+                return source;
+            });
+            var o = new CountingAsyncObserver<int>();
+            await build(counted).SubscribeAwaitAsync(o, o.Completion);
+            return Expect(o, 2 * N, completed: true) ?? (subscriptions == 2 ? null : $"{subscriptions} subscriptions");
         }
 
         private static async Task<string?> Recovered(IAsyncObservable<int> pipeline, long expected)
