@@ -117,6 +117,12 @@ function Load-Results([string] $folder) {
             }
 
             Write-Warning "$folder has status '$($environment.status)'$why; using its partial results (-AllowIncomplete)."
+            if ($environment.PSObject.Properties['failedCases'] -and @($environment.failedCases).Count -gt 0) {
+                $failedCases = @($environment.failedCases)
+                $listed = ($failedCases | Select-Object -First 10) -join '; '
+                $more = if ($failedCases.Count -gt 10) { " and $($failedCases.Count - 10) more" } else { '' }
+                Write-Warning "$($failedCases.Count) case(s) in $folder produced no statistics and are missing from the comparison: $listed$more. Full list: $(Join-Path $folder 'failed-cases.txt')."
+            }
         }
     }
     else {

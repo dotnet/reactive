@@ -19,7 +19,10 @@ would mix two runs under one environment.json) unless -Force is passed, which de
 first. Use -Label to keep several captures of the same commit.
 
 environment.json carries a status: "running" while the benchmarks run, then "complete" or
-"failed". compare-results.ps1 refuses a folder whose status is not "complete". It also records the
+"failed". compare-results.ps1 refuses a folder whose status is not "complete" unless -AllowIncomplete
+is passed. When the run fails, the cases that produced no statistics are listed in failed-cases.txt in
+the capture folder and in environment.json's failedCases, so that a partial capture says what it lacks.
+environment.json also records the
 machine name and, once reports exist, the hardware profile BenchmarkDotNet reports for the host
 (processor, core counts, architecture, OS, runtime), which compare-results.ps1 checks.
 
@@ -189,8 +192,27 @@ Write-Host "Capturing '$Filter' on $Framework at $sha ($branch) -> $dest"
     --filter $Filter --artifacts $dest @ExtraArgs
 if ($LASTEXITCODE -ne 0) {
     $reason = "Benchmark run failed with exit code $LASTEXITCODE"
+
+    # BenchmarkDotNet carries on after a case fails, so the other results are on disk. A case that failed
+    # appears in its class's report with no Statistics; list those so that a reader of the partial capture
+    # knows what is missing. (A case that is not in any report, for example because its build failed, is
+    # not in the list: see the logs.)
+    $failedCases = @(
+        Get-ChildItem -Path $dest -Recurse -Filter '*-report-full.json' -ErrorAction SilentlyContinue |
+            ForEach-Object { (Get-Content $_.FullName -Raw | ConvertFrom-Json).Benchmarks } |
+            Where-Object { $null -eq $_.Statistics } |
+            ForEach-Object { if ($_.PSObject.Properties['DisplayInfo']) { $_.DisplayInfo } else { $_.FullName } } |
+            Sort-Object)
+    $failedCasesFile = Join-Path $dest 'failed-cases.txt'
+    @(
+        "# Cases in the reports with no statistics ($($failedCases.Count)). Cases missing from the reports"
+        "# altogether (for example after a build error) are not listed; the *.log files name every error."
+    ) + $failedCases | Out-File -FilePath $failedCasesFile -Encoding utf8
+    $environment.failedCases = $failedCases
+    if ($failedCases.Count -gt 0) { $reason += "; $($failedCases.Count) case(s) produced no statistics, listed in failed-cases.txt" }
+
     Write-Environment 'failed' $reason
-    throw "$reason. The partial results in $dest are marked as failed."
+    throw "$reason. The partial results in $dest are marked as failed; compare-results.ps1 uses them only with -AllowIncomplete."
 }
 
 # A command line that BenchmarkDotNet rejects, or a filter that matches nothing, exits 0 with no reports.

@@ -142,7 +142,8 @@ or `gc`, for example `DOTNET_gcServer`) in `runtimeEnvironment`. Check these mat
 It refuses to stamp a dirty working tree unless `-AllowDirty` is passed. It also refuses to write into a capture
 folder that already exists, so two runs are never mixed: pass `-Label` to keep both, or `-Force` to replace the old
 one. `environment.json` has a `status` of `running`, `complete` or `failed`, so a capture that stopped part of the
-way through says so.
+way through says so. When the run fails, the cases that produced no statistics are listed in `failed-cases.txt`
+in the capture folder and in `environment.json` (`failedCases`); the other results are kept.
 
 `compare-results.ps1` matches benchmarks across the two result sets by type, method and parameter values
 (`SelectBenchmarks.Select(N: 1000)`), plus the runtime when either capture holds several runtimes. The
