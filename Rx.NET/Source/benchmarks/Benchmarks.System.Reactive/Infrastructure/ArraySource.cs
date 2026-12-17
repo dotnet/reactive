@@ -14,9 +14,9 @@ namespace Benchmarks.System.Reactive.Infrastructure
     /// loop) inside the measured region. The array is built once in <c>[GlobalSetup]</c>.
     /// </summary>
     /// <remarks>
-    /// Like <c>Observable.Range</c> on the immediate path, it runs to completion inside <c>Subscribe</c> and ignores
-    /// disposal, so it suits operators that consume the whole stream (aggregates). Not for operators that
-    /// unsubscribe early.
+    /// Like <see cref="BenchmarkSources"/>, it runs to completion inside <c>Subscribe</c> and ignores
+    /// disposal, so it suits operators that consume the whole stream . For operators
+    /// that unsubscribe early, see <see cref="PushSource{T}"/>.
     /// </remarks>
     public sealed class ArraySource<T> : IObservable<T>
     {

@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
-using System.Reactive.Linq;
 
 namespace Benchmarks.System.Reactive.Infrastructure
 {
@@ -18,16 +17,30 @@ namespace Benchmarks.System.Reactive.Infrastructure
 
         /// <summary>Emits <c>1..n</c> then terminates with <see cref="BenchmarkError"/> (<c>OnError</c>).</summary>
         public static IObservable<int> Faulting(int n) =>
-            Observable.Range(1, n).Concat(Observable.Throw<int>(BenchmarkError));
+            BenchmarkSources.RangeThenError(1, n, BenchmarkError);
 
         /// <summary>
         /// Faults the first <paramref name="faults"/> subscriptions (each emitting <c>1..n</c> first), then completes
         /// normally — so <c>Retry</c>/<c>RetryWhen</c> genuinely resubscribe that many times before succeeding.
         /// </summary>
-        public static IObservable<int> FaultThenSucceed(int n, int faults)
+        public static IObservable<int> FaultThenSucceed(int n, int faults) =>
+            new FaultThenSucceedSource(Faulting(n), BenchmarkSources.Range(1, n), faults);
+
+        private sealed class FaultThenSucceedSource : IObservable<int>
         {
-            var attempt = 0;
-            return Observable.Defer(() => attempt++ < faults ? Faulting(n) : Observable.Range(1, n));
+            private readonly IObservable<int> _faulting;
+            private readonly IObservable<int> _succeeding;
+            private int _faultsLeft;
+
+            public FaultThenSucceedSource(IObservable<int> faulting, IObservable<int> succeeding, int faults)
+            {
+                _faulting = faulting;
+                _succeeding = succeeding;
+                _faultsLeft = faults;
+            }
+
+            public IDisposable Subscribe(IObserver<int> observer) =>
+                (_faultsLeft-- > 0 ? _faulting : _succeeding).Subscribe(observer);
         }
     }
 }
