@@ -10,33 +10,52 @@ using BenchmarkDotNet.Attributes;
 
 using Benchmarks.System.Reactive.Async.Infrastructure;
 
+using Microsoft.Reactive.Testing.Async;
+
 namespace Benchmarks.System.Reactive.Async.Operators.StandardSequence
 {
     /// <summary>
-    /// The window-join operators, run in virtual time so the overlap is controlled: each element's window is a
-    /// virtual <c>Timer</c> spanning about two arrivals, so the output is about O(N) pairs rather than the O(N²)
-    /// that open-ended windows would produce. Both sources are pushed in step.
+    /// S3: the window-join operators, run in virtual time so the overlap is controlled. Both sources are pushed in
+    /// step, one value each every <c>PeriodTicks</c>. Each element's window is a virtual <c>Timer</c> of one and a
+    /// half periods, so it closes halfway between two arrivals and never on an element's tick. Every left element
+    /// pairs with the right elements at its own tick and at the ticks either side: 3N - 2 pairs in all (O(N), not
+    /// the O(N²) that open-ended windows would produce). <c>GroupJoin</c> is flattened, so it delivers the same pairs.
     /// </summary>
-    [BenchmarkCategory("StandardSequence")]
+    /// <remarks>
+    /// The Ratio column is against the inherited single-source <c>Source_Baseline</c>. Driving a second source
+    /// adds 24 B per invocation and no measurable time, so a two-source baseline would read the same. The duration
+    /// selectors capture the per-invocation scheduler: one closure and two delegates per invocation, negligible next
+    /// to the join's own allocation (about 10 KB per element).
+    /// </remarks>
+    [BenchmarkCategory("StandardSequence", "Time")]
     public class JoinGroupJoinBenchmarks : TemporalBenchmarkBase
     {
+        /// <summary>The window of every element, in virtual ticks: one and a half push periods.</summary>
+        internal const long WindowTicks = PeriodTicks * 3 / 2;
+
         [Benchmark]
         public ValueTask Join() =>
-            RunTimedPairAsync(0, static (left, right, scheduler, _) =>
-                left.Join(
-                    right,
-                    _ => AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 2), scheduler),
-                    _ => AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 2), scheduler),
-                    static (l, r) => l + r));
+            RunTimedPairAsync(0, static (left, right, scheduler, _) => JoinPipeline(left, right, scheduler));
 
         [Benchmark]
         public ValueTask GroupJoin() =>
-            RunTimedPairAsync(0, static (left, right, scheduler, _) =>
-                left.GroupJoin(
-                    right,
-                    _ => AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 2), scheduler),
-                    _ => AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 2), scheduler),
-                    static (l, rights) => rights)
-                .SelectMany(static rights => rights));
+            RunTimedPairAsync(0, static (left, right, scheduler, _) => GroupJoinPipeline(left, right, scheduler));
+
+        /// <summary>The pipeline of <see cref="Join"/>, shared with SelfCheck.</summary>
+        internal static IAsyncObservable<int> JoinPipeline(IAsyncObservable<int> left, IAsyncObservable<int> right, TestAsyncScheduler scheduler) =>
+            left.Join(
+                right,
+                _ => AsyncObservable.Timer(TimeSpan.FromTicks(WindowTicks), scheduler),
+                _ => AsyncObservable.Timer(TimeSpan.FromTicks(WindowTicks), scheduler),
+                static (l, r) => l + r);
+
+        /// <summary>The pipeline of <see cref="GroupJoin"/>, flattened, shared with SelfCheck.</summary>
+        internal static IAsyncObservable<int> GroupJoinPipeline(IAsyncObservable<int> left, IAsyncObservable<int> right, TestAsyncScheduler scheduler) =>
+            left.GroupJoin(
+                right,
+                _ => AsyncObservable.Timer(TimeSpan.FromTicks(WindowTicks), scheduler),
+                _ => AsyncObservable.Timer(TimeSpan.FromTicks(WindowTicks), scheduler),
+                static (l, rights) => rights)
+            .SelectMany(static rights => rights);
     }
 }
