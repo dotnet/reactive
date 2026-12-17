@@ -16,7 +16,8 @@ namespace Benchmarks.System.Reactive.Operators.Time
     /// timeline (spaced <c>PeriodTicks</c> apart) and run to completion under a <see cref="HistoricalScheduler"/>;
     /// <c>Start()</c> drains the whole timeline synchronously, so even a huge <c>Dense</c> window costs
     /// microseconds of wall-clock. The <c>Density</c> knob varies the window-vs-arrival relationship that
-    /// drives Throttle's hot path (dense arrivals → constant cancel+reschedule).
+    /// drives Throttle's hot path (dense arrivals → constant cancel+reschedule). Over this uniform source the
+    /// <c>Boundary</c> rows behave exactly like <c>Sparse</c> (every element passes); see <see cref="Regime"/>.
     /// </summary>
     [BenchmarkCategory("Time")]
     public class ThrottleBenchmarks : RateWindowBenchmarkBase
