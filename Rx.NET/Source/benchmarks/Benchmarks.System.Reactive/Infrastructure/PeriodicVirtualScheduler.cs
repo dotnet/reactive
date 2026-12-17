@@ -33,7 +33,7 @@ namespace Benchmarks.System.Reactive.Infrastructure
     /// the cancelled item stays in the queue until it reaches the head, where it is discarded without running.
     /// </para>
     /// </remarks>
-    public sealed class PeriodicVirtualScheduler : HistoricalScheduler, ISchedulerPeriodic
+    public sealed class PeriodicVirtualScheduler : ReusableHistoricalScheduler, ISchedulerPeriodic
     {
         protected override object GetService(Type serviceType) =>
             serviceType == typeof(ISchedulerPeriodic) ? this : base.GetService(serviceType);

@@ -43,8 +43,12 @@ Every benchmark class follows one of four shapes:
   zero timing noise. Operators with a periodic path (`Interval`, `Timer`, `Sample`, `Buffer(time)`,
   `Window(time)`) use `PeriodicVirtualScheduler`, a benchmark-owned scheduler that implements
   `ISchedulerPeriodic`, so the rows measure the operator's `ISchedulerPeriodic` path rather than the
-  stopwatch-emulated fallback. It rejects a period of zero or less. Every temporal class
-  inherits a `Source_Baseline` benchmark (the shared virtual-time source on a fresh
+  stopwatch-emulated fallback. It rejects a period of zero or less. Each benchmark instance reuses
+  one scheduler of each kind (`ReuseScheduler()` / `ReusePeriodicScheduler()` in `BenchmarkBase`)
+  rather than constructing one per invocation: a new scheduler allocates about 16.5 KB, which would
+  dominate the small-N rows. The clock is not reset between invocations; each one drains the
+  scheduler with `Start()`, and the next throws if any work was left queued. Every temporal class
+  inherits a `Source_Baseline` benchmark (the shared virtual-time source on the reused
   `HistoricalScheduler`, no operator) as its baseline, so the Ratio column reads as operator cost over
   source + scheduler cost at the same N — e.g. 1.3 means the operator adds ~30% on top of driving the
   timeline. In the `Density`-swept classes the baseline repeats per density with the same result.

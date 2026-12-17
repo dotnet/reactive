@@ -17,10 +17,16 @@ namespace Benchmarks.System.Reactive.Infrastructure
     /// <remarks>
     /// <para>
     /// Every derived class inherits <see cref="Source_Baseline"/>, which runs only the shared virtual-time source
-    /// (<see cref="VirtualTimeSource.Timed(IScheduler, int, TimeSpan)"/> on a fresh <see cref="HistoricalScheduler"/>)
-    /// into the consumer. It is the class baseline, so the Ratio column reads as "operator pipeline cost relative
-    /// to source + scheduler cost" at the same N: a ratio near 1 means the operator adds little over driving the
-    /// timeline itself. Derived classes must not declare their own <c>Baseline = true</c> method.
+    /// (<see cref="VirtualTimeSource.Timed(IScheduler, int, TimeSpan)"/> on the instance's reused
+    /// <see cref="HistoricalScheduler"/>) into the consumer. It is the class baseline, so the Ratio column reads as
+    /// "operator pipeline cost relative to source + scheduler cost" at the same N: a ratio near 1 means the operator
+    /// adds little over driving the timeline itself. Derived classes must not declare their own
+    /// <c>Baseline = true</c> method.
+    /// </para>
+    /// <para>
+    /// Rows get their scheduler from <see cref="BenchmarkBase.ReuseScheduler"/> or
+    /// <see cref="BenchmarkBase.ReusePeriodicScheduler"/>, never by constructing one in the measured method: a new
+    /// scheduler allocates about 16.5 KB, which would swamp the small-N rows.
     /// </para>
     /// <para>
     /// Operators whose hot path depends on the window-vs-arrival relationship (Throttle, Sample, Buffer(time),
@@ -45,13 +51,13 @@ namespace Benchmarks.System.Reactive.Infrastructure
         public int N;
 
         /// <summary>
-        /// The source alone: N elements <see cref="PeriodTicks"/> apart on a fresh <see cref="HistoricalScheduler"/>,
+        /// The source alone: N elements <see cref="PeriodTicks"/> apart on the reused <see cref="HistoricalScheduler"/>,
         /// drained by <c>Start()</c> with no operator in between.
         /// </summary>
         [Benchmark(Baseline = true)]
         public void Source_Baseline()
         {
-            var scheduler = new HistoricalScheduler();
+            var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
 
