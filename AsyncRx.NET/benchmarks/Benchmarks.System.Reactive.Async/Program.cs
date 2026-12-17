@@ -5,6 +5,8 @@
 using System;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Reflection;
+using System.Runtime.Versioning;
 using System.Threading.Tasks;
 
 using BenchmarkDotNet.Running;
@@ -17,7 +19,13 @@ namespace Benchmarks.System.Reactive.Async
     {
         private static async Task<int> Main(string[] args)
         {
-            Console.WriteLine("Effective AsyncRx-version: " + typeof(AsyncObservable).Assembly.GetName().Version);
+            var library = typeof(AsyncObservable).Assembly;
+            Console.WriteLine("Effective AsyncRx-version: " + library.GetName().Version);
+
+            // System.Reactive.Async ships a net11.0 build and netstandard builds: net11.0 runs the former and net10.0
+            // the netstandard2.1 one. Say which, so a run records which product build it measured. This is the host
+            // process's build: with --runtimes, each benchmark process loads the build for its own runtime.
+            Console.WriteLine("AsyncRx build: " + (library.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName ?? "unknown"));
 
             if (args.Contains("--verify"))
             {
