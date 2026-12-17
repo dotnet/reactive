@@ -38,7 +38,9 @@ The exit code is 0 by default. -FailOnRegression makes it 1 when any row is a ti
 
 Each folder must be a capture that capture-baseline.ps1 completed: a folder whose environment.json
 status is "running" or "failed" is refused, unless -AllowIncomplete is passed. A folder without
-environment.json (not made by capture-baseline.ps1) gives a warning.
+environment.json (not made by capture-baseline.ps1) gives a warning. So do two captures whose machine
+name (from environment.json) or host processor, core counts, architecture, OS or runtime version (from
+the reports' HostEnvironmentInfo) differ.
 
 Writes a markdown report (worst regression first) and prints a summary.
 
@@ -99,9 +101,14 @@ function ConvertTo-RuntimeName([string] $runtime) {
 function Load-Results([string] $folder) {
     if (-not (Test-Path $folder)) { throw "Folder not found: $folder" }
 
+    # What the capture ran on: the machine name from environment.json, and the hardware, OS and runtime that
+    # BenchmarkDotNet records in each report's HostEnvironmentInfo (taken from the first report).
+    $machine = [ordered]@{ Machine = $null }
+
     $environmentFile = Join-Path $folder 'environment.json'
     if (Test-Path $environmentFile) {
         $environment = Get-Content $environmentFile -Raw | ConvertFrom-Json
+        if ($environment.PSObject.Properties['machine']) { $machine.Machine = $environment.machine }
         # Captures made before the status field existed have no status; they are treated as complete.
         if ($environment.PSObject.Properties['status'] -and $environment.status -ne 'complete') {
             $why = if ($environment.PSObject.Properties['failure']) { ": $($environment.failure)" } else { '' }
@@ -122,6 +129,12 @@ function Load-Results([string] $folder) {
     $rows = [System.Collections.Generic.List[object]]::new()
     foreach ($file in $files) {
         $doc = Get-Content $file.FullName -Raw | ConvertFrom-Json
+        if ($machine.Count -eq 1 -and $doc.PSObject.Properties['HostEnvironmentInfo'] -and $null -ne $doc.HostEnvironmentInfo) {
+            foreach ($name in 'ProcessorName', 'PhysicalCoreCount', 'LogicalCoreCount', 'Architecture', 'OsVersion', 'RuntimeVersion') {
+                $machine[$name] = if ($doc.HostEnvironmentInfo.PSObject.Properties[$name]) { $doc.HostEnvironmentInfo.$name } else { $null }
+            }
+        }
+
         $hostRuntime = $null
         if ($doc.PSObject.Properties['HostEnvironmentInfo'] -and $doc.HostEnvironmentInfo.PSObject.Properties['RuntimeVersion']) {
             $hostRuntime = ConvertTo-RuntimeName $doc.HostEnvironmentInfo.RuntimeVersion
@@ -193,7 +206,7 @@ function Load-Results([string] $folder) {
         }
     }
 
-    return , $rows
+    return [pscustomobject]@{ Rows = $rows; Machine = $machine }
 }
 
 # Builds the two lookups used for matching. The key is 'Type.Method(params)', plus ' @ <runtime>' when either
@@ -242,8 +255,24 @@ function Format-Num([object] $value, [string] $format = 'N1') {
     return ([double]$value).ToString($format, $inv)
 }
 
-$baseRows = Load-Results $Baseline
-$candRows = Load-Results $Candidate
+$baseLoad = Load-Results $Baseline
+$candLoad = Load-Results $Candidate
+$baseRows = $baseLoad.Rows
+$candRows = $candLoad.Rows
+
+# Timings from two machines, or from one machine whose hardware or OS changed, are not an A/B comparison.
+# A field missing on either side (an older capture) is not reported as a difference.
+$machineDifferences = [System.Collections.Generic.List[string]]::new()
+foreach ($name in $baseLoad.Machine.Keys) {
+    $baseValue = $baseLoad.Machine[$name]
+    $candValue = if ($candLoad.Machine.Contains($name)) { $candLoad.Machine[$name] } else { $null }
+    if ($null -ne $baseValue -and $null -ne $candValue -and "$baseValue" -ne "$candValue") {
+        $machineDifferences.Add("$name '$baseValue' vs '$candValue'")
+    }
+}
+if ($machineDifferences.Count -gt 0) {
+    Write-Warning "The captures come from different machines or environments: $($machineDifferences -join '; '). Timing differences include the environment, not only the code."
+}
 $baseRuntimes = @($baseRows | ForEach-Object { $_.Runtime } | Sort-Object -Unique)
 $candRuntimes = @($candRows | ForEach-Object { $_.Runtime } | Sort-Object -Unique)
 
@@ -350,6 +379,9 @@ $report.Add('# Benchmark comparison')
 $report.Add('')
 $report.Add("- **Baseline:** $Baseline")
 $report.Add("- **Candidate:** $Candidate")
+if ($machineDifferences.Count -gt 0) {
+    $report.Add("- **Different environments:** $($machineDifferences -join '; ')")
+}
 $report.Add("- **Runtimes:** baseline $($baseRuntimes -join ', '); candidate $($candRuntimes -join ', ')$(if ($matchOnRuntime) { ' (rows match on runtime)' })")
 $report.Add("- **Threshold:** $ThresholdPercent% (plus confidence-interval overlap check)")
 $report.Add("- **Allocation tolerance:** more than $AllocToleranceBytes B and more than $AllocTolerancePercent% of the baseline")

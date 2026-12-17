@@ -39,7 +39,12 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$shared = Join-Path $PSScriptRoot '..\..\..\Rx.NET\Source\benchmarks\tools\compare-results.ps1'
+# Built one segment at a time so the path uses the platform's separator. (Windows PowerShell 5.1's
+# Join-Path takes one child path only.)
+$shared = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+foreach ($segment in 'Rx.NET', 'Source', 'benchmarks', 'tools', 'compare-results.ps1') {
+    $shared = Join-Path $shared $segment
+}
 
 & $shared @PSBoundParameters
 exit $LASTEXITCODE

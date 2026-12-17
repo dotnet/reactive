@@ -19,7 +19,9 @@ would mix two runs under one environment.json) unless -Force is passed, which de
 first. Use -Label to keep several captures of the same commit.
 
 environment.json carries a status: "running" while the benchmarks run, then "complete" or
-"failed". compare-results.ps1 refuses a folder whose status is not "complete".
+"failed". compare-results.ps1 refuses a folder whose status is not "complete". It also records the
+machine name and, once reports exist, the hardware profile BenchmarkDotNet reports for the host
+(processor, core counts, architecture, OS, runtime), which compare-results.ps1 checks.
 
 For an A/B comparison, capture both sides with -ExtraArgs @('--launchCount','3'). BenchmarkDotNet's
 confidence interval covers the measurements it took, and by default they all come from one process,
@@ -135,15 +137,44 @@ $environment = [ordered]@{
     filter    = $Filter
     extraArgs = $ExtraArgs
     dirty     = [bool]$dirty
-    machine   = $env:COMPUTERNAME
+    # [Environment]::MachineName works on every OS; $env:COMPUTERNAME is Windows-only.
+    machine   = [Environment]::MachineName
     os        = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
     powerPlan = $powerPlan
     runtimeEnvironment = $runtimeKnobs
+    # Filled in after the run from the HostEnvironmentInfo that BenchmarkDotNet writes into each report.
+    hardware  = $null
+}
+
+# The hardware profile BenchmarkDotNet reports for the host, taken from the first full-JSON report under
+# the capture. Null when there is no report yet. Best effort: a metadata probe must never abort the capture.
+function Get-HostHardware {
+    try {
+        $report = Get-ChildItem -Path $dest -Recurse -Filter '*-report-full.json' -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if (-not $report) { return $null }
+
+        $hostInfo = (Get-Content $report.FullName -Raw | ConvertFrom-Json).HostEnvironmentInfo
+        if ($null -eq $hostInfo) { return $null }
+
+        $hardware = [ordered]@{}
+        foreach ($name in 'ProcessorName', 'PhysicalProcessorCount', 'PhysicalCoreCount', 'LogicalCoreCount',
+                          'Architecture', 'OsVersion', 'RuntimeVersion', 'BenchmarkDotNetVersion') {
+            if ($hostInfo.PSObject.Properties[$name]) {
+                $hardware[$name.Substring(0, 1).ToLowerInvariant() + $name.Substring(1)] = $hostInfo.$name
+            }
+        }
+        return $hardware
+    }
+    catch {
+        return $null
+    }
 }
 
 function Write-Environment([string] $status, [string] $reason) {
     $environment.status = $status
     if ($reason) { $environment.failure = $reason }
+    if ($status -ne 'running') { $environment.hardware = Get-HostHardware }
     $environment | ConvertTo-Json | Out-File -FilePath $environmentFile -Encoding utf8
 }
 

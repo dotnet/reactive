@@ -133,8 +133,10 @@ the change touches.
 
 `capture-baseline.ps1` runs the suite, stamps results into `baselines/<date>-<shortsha>[-label]/results/`
 (full JSON + GitHub markdown + CSV per class), and records the environment (commit, branch,
-`dotnet --info`) alongside. `environment.json` also records the active Windows power plan
-(`powerPlan`, null off Windows or if `powercfg` fails) and any runtime settings that change tiering, PGO,
+`dotnet --info`) alongside. `environment.json` records the machine name (`machine`) and, after the run, the
+hardware profile BenchmarkDotNet reports for the host (`hardware`: processor, core counts, architecture, OS,
+runtime); `compare-results.ps1` warns when two captures differ in any of these. It also records the active
+Windows power plan (`powerPlan`, null off Windows or if `powercfg` fails) and any runtime settings that change tiering, PGO,
 ReadyToRun use or the GC (`DOTNET_` or `COMPlus_` followed by `Tiered`, `TC_`, `ReadyToRun`, `OSR`, `JitEnable`
 or `gc`, for example `DOTNET_gcServer`) in `runtimeEnvironment`. Check these match before trusting a comparison.
 It refuses to stamp a dirty working tree unless `-AllowDirty` is passed. It also refuses to write into a capture
