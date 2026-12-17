@@ -41,12 +41,15 @@ namespace Benchmarks.System.Reactive.Operators.Creation
             _observableTask = Task.FromResult(Observable.Range(1, N));
         }
 
+        // Each delegate reads N and the cached tasks from fields inside its body, so it captures only 'this' and
+        // no display class is allocated per invocation (the same pattern as CreateBenchmarks).
+
         [Benchmark]
         public void Create_Task()
         {
-            var n = N;
             Observable.Create<int>(observer =>
             {
+                var n = N;
                 for (var i = 0; i < n; i++)
                 {
                     observer.OnNext(i);
@@ -60,43 +63,37 @@ namespace Benchmarks.System.Reactive.Operators.Creation
         [Benchmark]
         public void Create_Task_Disposable()
         {
-            var n = N;
-            var result = _disposableTask;
             Observable.Create<int>(observer =>
             {
+                var n = N;
                 for (var i = 0; i < n; i++)
                 {
                     observer.OnNext(i);
                 }
 
                 observer.OnCompleted();
-                return result;
+                return _disposableTask;
             }).SubscribeConsume(Consumer);
         }
 
         [Benchmark]
         public void Create_Task_Action()
         {
-            var n = N;
-            var result = _actionTask;
             Observable.Create<int>(observer =>
             {
+                var n = N;
                 for (var i = 0; i < n; i++)
                 {
                     observer.OnNext(i);
                 }
 
                 observer.OnCompleted();
-                return result;
+                return _actionTask;
             }).SubscribeConsume(Consumer);
         }
 
         [Benchmark]
-        public void Using_Async()
-        {
-            var resource = _resourceTask;
-            var observable = _observableTask;
-            Observable.Using(_ => resource, (_, _) => observable).SubscribeConsume(Consumer);
-        }
+        public void Using_Async() =>
+            Observable.Using(_ => _resourceTask, (_, _) => _observableTask).SubscribeConsume(Consumer);
     }
 }
