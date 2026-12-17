@@ -17,9 +17,13 @@ namespace Benchmarks.System.Reactive.Async.Operators.Aggregates
     /// The predicates match only the last element (<c>v == N</c>), so every row scans the whole source.
     /// </summary>
     /// <remarks>
-    /// The First rows terminate on the last element, just before the cold source completes. The source's
-    /// completion then reaches an observer that has already terminated and is dropped, so every row uses the cold
-    /// <c>Range</c> shape.
+    /// The First rows terminate on the last element, just before the source completes, so they are driven by
+    /// <see cref="Pump.RunUntilDoneAsync{TState, TResult}"/>, which stops once the sink has terminated and never sends
+    /// the source's completion. In the cold <c>Range</c> form, that completion reaches a <c>First</c> observer that
+    /// has already terminated. The operator keeps no record of having terminated, so it throws and catches an
+    /// <c>InvalidOperationException</c> on every call: about 1.5 to 1.8 µs and 216 B, most of the row at N = 1.
+    /// <c>FirstOrDefault</c> does not throw, but uses the same driver so that the First rows stay like for like. The
+    /// Last and Single rows need the source's completion, so they use the cold <c>Range</c> shape.
     /// </remarks>
     [BenchmarkCategory("Aggregates")]
     public class FirstLastPredicateBenchmarks : OperatorVariantBenchmarkBase
@@ -40,19 +44,19 @@ namespace Benchmarks.System.Reactive.Async.Operators.Aggregates
         [Benchmark]
         public ValueTask First_Predicate()
         {
-            return BenchmarkSources.Range(N).First(_isLast).SubscribeConsumeAsync(Consumer);
+            return Pump.RunUntilDoneAsync(N, Consumer, _isLast, static (s, predicate) => s.First(predicate));
         }
 
         [Benchmark]
         public ValueTask First_Predicate_Async()
         {
-            return BenchmarkSources.Range(N).First(_isLastAsync).SubscribeConsumeAsync(Consumer);
+            return Pump.RunUntilDoneAsync(N, Consumer, _isLastAsync, static (s, predicate) => s.First(predicate));
         }
 
         [Benchmark]
         public ValueTask FirstOrDefault_Predicate()
         {
-            return BenchmarkSources.Range(N).FirstOrDefault(_isLast).SubscribeConsumeAsync(Consumer);
+            return Pump.RunUntilDoneAsync(N, Consumer, _isLast, static (s, predicate) => s.FirstOrDefault(predicate));
         }
 
         [Benchmark]

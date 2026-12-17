@@ -358,7 +358,9 @@ Design notes (not bugs):
   when the operator terminates, so it cannot be cancelled. It pushes its remaining elements into the
   terminated observer, which drops them, so the work would grow with N instead of with the operator's
   needs. Operators that end on the last element (`ElementAt`, `ElementAtOrDefault`, `First(predicate)`,
-  `FirstOrDefault(predicate)`) use the cold `Range(N)`.
+  `FirstOrDefault(predicate)`) use the same driver. Over the cold `Range(N)`, the source's completion
+  would reach an `ElementAt` or `First` observer that has already terminated, and the operator would
+  throw and catch an exception on every call.
 - **Infinite `Repeat` cannot be cancelled on the immediate scheduler.** `Repeat(value, scheduler)` runs
   its push loop inside `SubscribeAsync`, so `Take(N)` never receives a subscription to dispose, and
   `source.Repeat()` over a cold source that completes synchronously loops for the same reason.
