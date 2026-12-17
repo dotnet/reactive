@@ -19,7 +19,8 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
     /// What remains of the historic broad comparison grid (predates the per-operator suite): a raw <c>for</c> loop
     /// (the class baseline) and LINQ-to-Objects alongside the Rx pipelines that have no identical counterpart in a
     /// dedicated class — chained operators (<c>SelectSelect</c>, <c>WhereWhere</c>), the over-sized-source variants
-    /// (<c>Where</c> over 2N, <c>TakeLast</c> over 2N, <c>Concat</c> of N + N/2), the <c>SelectMany</c> cross-map,
+    /// (<c>Where</c> over 2N, <c>WhereWhere</c> over 4N, <c>TakeLast</c> over 2N, <c>Concat</c> of N + N/2), the
+    /// <c>SelectMany</c> cross-map,
     /// subject push, <c>Amb</c> with the winner second, <c>Timeout</c>, <c>TakeUntil(Never)</c>,
     /// <c>CurrentThreadScheduler</c> recursion and <c>Repeat().ToList()</c>. They are kept for baseline continuity and
     /// so the Ratio column shows Rx overhead against the raw loop in one table. Nothing here is the sole coverage of
@@ -28,9 +29,30 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
     /// <c>AmbBenchmarks</c>, <c>Collect</c> to <c>CollectBenchmarks</c>). <c>SelectManyCrossMap</c> pins total work at
     /// ~1M elements, so for it N reads as fan-out width, not element count.
     /// </summary>
+    /// <remarks>
+    /// The <c>ns/N</c> and <c>B/N</c> columns divide by N, which is not the source size in every row. <c>Where</c>
+    /// and <c>TakeLast</c> read 2N source elements and <c>WhereWhere</c> reads 4N; each delivers N to the consumer,
+    /// as the baseline does, so for these rows the columns are per <i>output</i> element and include the cost of
+    /// the source elements that are filtered out or dropped. <c>Concat</c> reads and delivers N + N/2 (rounded
+    /// up), so its columns are 1.5 times its per-element cost. The Ratio column compares equal output counts for
+    /// all rows except <c>Concat</c>. The sizes are kept so the numbers stay comparable with the historic grid.
+    /// </remarks>
     [BenchmarkCategory("Overhead")]
     public class ComparisonBenchmarks : OperatorBenchmarkBase
     {
+        // The scheduled action reads the Consumer field, so it captures this. Built once here, it keeps the
+        // CurrentThreadSchedulerRepeated row from allocating a delegate per scheduled item.
+        private readonly Func<IScheduler, int, IDisposable> _consumeScheduled;
+
+        public ComparisonBenchmarks()
+        {
+            _consumeScheduled = (_, v) =>
+            {
+                Consumer.Consume(v);
+                return Disposable.Empty;
+            };
+        }
+
         [Benchmark(Baseline = true)]
         public void ForLoopBaseLine()
         {
@@ -148,13 +170,10 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
         {
             var n = N;
             var scheduler = CurrentThreadScheduler.Instance;
+            var action = _consumeScheduled;
             for (var i = 0; i < n; i++)
             {
-                scheduler.Schedule(i, (_, v) =>
-                {
-                    Consumer.Consume(v);
-                    return Disposable.Empty;
-                });
+                scheduler.Schedule(i, action);
             }
         }
 
