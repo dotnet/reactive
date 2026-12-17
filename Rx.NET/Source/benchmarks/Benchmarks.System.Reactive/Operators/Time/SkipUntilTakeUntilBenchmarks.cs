@@ -15,12 +15,13 @@ namespace Benchmarks.System.Reactive.Operators.Time
     /// <summary>
     /// S3: the absolute-time <c>SkipUntil</c> / <c>TakeUntil</c> (<c>DateTimeOffset</c>) overloads. The boundary is
     /// the midpoint of the stream. The virtual <see cref="HistoricalScheduler"/> is keyed on <c>DateTimeOffset</c>,
-    /// so the boundary is expressed relative to its <c>MinValue</c> start clock.
+    /// so the boundary is an absolute time, taken from the clock at the start of each invocation: the scheduler is reused
+    /// and its clock is never reset.
     /// </summary>
     [BenchmarkCategory("Time")]
     public class SkipUntilTakeUntilBenchmarks : TemporalBenchmarkBase
     {
-        private DateTimeOffset Midpoint => DateTimeOffset.MinValue + TimeSpan.FromTicks(MidpointTicks(N));
+        private DateTimeOffset Midpoint(HistoricalScheduler scheduler) => scheduler.Now + TimeSpan.FromTicks(MidpointTicks(N));
 
         [Benchmark]
         public void SkipUntil_Time()
@@ -28,7 +29,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
             var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
-            var boundary = Midpoint;
+            var boundary = Midpoint(scheduler);
 
             VirtualTimeSource.Timed(scheduler, n, period)
                 .SkipUntil(boundary, scheduler)
@@ -43,7 +44,7 @@ namespace Benchmarks.System.Reactive.Operators.Time
             var scheduler = ReuseScheduler();
             var n = N;
             var period = TimeSpan.FromTicks(PeriodTicks);
-            var boundary = Midpoint;
+            var boundary = Midpoint(scheduler);
 
             VirtualTimeSource.Timed(scheduler, n, period)
                 .TakeUntil(boundary, scheduler)
