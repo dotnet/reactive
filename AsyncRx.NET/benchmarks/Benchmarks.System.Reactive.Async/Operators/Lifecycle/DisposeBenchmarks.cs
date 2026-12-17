@@ -17,10 +17,24 @@ namespace Benchmarks.System.Reactive.Async.Operators.Lifecycle
 {
     /// <summary>
     /// Lifecycle: tears down a <b>still-live</b> subscription mid-stream. The hot <see cref="PushSource{T}"/>
-    /// sources never complete, so <c>DisposeAsync</c> lands on an active subscription after <c>N</c> pushes. This
+    /// sources never complete, so <c>DisposeAsync</c> lands on an active subscription after the pushes. This
     /// exercises the unsubscribe and cleanup path of operators with non-trivial disposal, which cold-source
     /// benchmarks miss.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Every row pushes N/2 elements per source: the two-source rows (<c>Merge_Dispose</c>,
+    /// <c>CombineLatest_Dispose</c>) push N in total, and the single-source rows push N/2. The per-element columns
+    /// divide by N, so for the single-source rows they show half the cost per push. <c>Window_Dispose</c> emits
+    /// about N elements, because <c>Window(16, 8)</c> puts each element in two windows.
+    /// </para>
+    /// <para>
+    /// <c>Throttle_Dispose</c> is not comparable with the other rows. It runs on the virtual-time driver, so it
+    /// carries the scheduler's cost per push, and every push cancels the previous push's timer, which throws two
+    /// <c>TaskCanceledException</c>s inside the library (1,000 at N = 1,000, which is 500 pushes). Those
+    /// exceptions are most of the row's cost. Read it against its own history.
+    /// </para>
+    /// </remarks>
     [BenchmarkCategory("Lifecycle")]
     public class DisposeBenchmarks
     {

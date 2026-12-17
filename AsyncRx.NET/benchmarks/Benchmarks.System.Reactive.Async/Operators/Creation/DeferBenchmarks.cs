@@ -16,6 +16,12 @@ namespace Benchmarks.System.Reactive.Async.Operators.Creation
     /// S1 (variant sweep): <c>Defer</c> with the synchronous, <c>ValueTask</c> and <c>CancellationToken</c>
     /// factories, each returning a source of N built in <c>[GlobalSetup]</c>.
     /// </summary>
+    /// <remarks>
+    /// <c>Defer_CancellationToken</c> measures more than <c>Defer</c>: the library builds it as
+    /// <c>Defer(() =&gt; StartAsync(factory).Merge())</c>, so every subscription also runs the factory through
+    /// <c>StartAsync</c> and merges the resulting one-element sequence. <c>StartAsync</c> uses the immediate
+    /// scheduler, so the row stays on the calling thread.
+    /// </remarks>
     [BenchmarkCategory("Creation")]
     public class DeferBenchmarks : OperatorVariantBenchmarkBase
     {

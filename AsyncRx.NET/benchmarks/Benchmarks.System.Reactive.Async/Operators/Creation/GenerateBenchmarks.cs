@@ -15,8 +15,10 @@ namespace Benchmarks.System.Reactive.Async.Operators.Creation
 {
     /// <summary>
     /// S1: <c>Generate</c> on the immediate scheduler with synchronous and <c>ValueTask</c> callbacks. The
-    /// synchronous overload wraps each callback in a <c>ValueTask</c> internally. The condition captures N, so one
-    /// closure is allocated per invocation.
+    /// conditions are built once in <c>[GlobalSetup]</c>, so the per-invocation allocations are the library's:
+    /// <c>Generate</c> allocates a closure and delegate for its <c>CreateAsyncObservable.From</c> wrapper on every
+    /// call, and the synchronous overload also wraps its three callbacks in <c>ValueTask</c> lambdas (one closure
+    /// and three delegates per subscription).
     /// </summary>
     [BenchmarkCategory("Creation")]
     public class GenerateBenchmarks : OperatorBenchmarkBase

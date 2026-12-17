@@ -18,6 +18,12 @@ namespace Benchmarks.System.Reactive.Async.Operators.Creation
     /// <see cref="IAsyncDisposable"/>. Each wraps a source of N built in <c>[GlobalSetup]</c>, so the rows show the
     /// per-subscription resource cost on top of the source.
     /// </summary>
+    /// <remarks>
+    /// The two asynchronous-factory forms, <c>UsingAsync</c> and <c>UsingAwaitAsync</c>, are built by the library as
+    /// <c>FromAsync(resourceFactory).SelectMany(r =&gt; Using(() =&gt; r, ... FromAsync(observableFactory).Merge()))</c>,
+    /// so their rows also include two <c>FromAsync</c> sequences, a <c>SelectMany</c> and a <c>Merge</c> per
+    /// subscription. Compare them with each other, not with the synchronous-factory rows.
+    /// </remarks>
     [BenchmarkCategory("Creation")]
     public class UsingBenchmarks : OperatorVariantBenchmarkBase
     {

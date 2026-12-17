@@ -16,8 +16,10 @@ namespace Benchmarks.System.Reactive.Async.Operators.Creation
     /// <summary>
     /// S1: a hand-written source through <c>AsyncObservable.Create</c> with an inline awaited push loop, against
     /// <see cref="ArrayAsyncSource{T}"/> (a raw <c>IAsyncObservable</c> implementation with no AsyncRx wrapper) as
-    /// the baseline. The difference is the <c>Create</c> wrapper: the auto-detach observer, which checks state on
-    /// every call.
+    /// the baseline. The difference is the <c>Create</c> wrapper. Per element, it is the auto-detach observer, which
+    /// checks state on every call. Per subscription, <c>CallbackAsyncObservable</c> also allocates a
+    /// <c>CancellationTokenSource</c>, a <c>SingleAssignmentAsyncDisposable</c>, an <c>AsyncDisposable.Create</c>
+    /// closure and a <c>StableCompositeAsyncDisposable</c>, which dominate at small N.
     /// </summary>
     [BenchmarkCategory("Creation")]
     public class CreateBenchmarks : OperatorBenchmarkBase
