@@ -15,8 +15,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
 {
     /// <summary>
     /// Hot: <c>Sample(sampler)</c> where both the source and the sampler are <see cref="PushSource{T}"/>s; the
-    /// sampler fires after every fourth element. No virtual time is needed. AsyncRx completes the output at the
-    /// first sample after the source completes, so the benchmark fires one final sample.
+    /// sampler fires after every fourth element. No virtual time is needed. <c>Sample(sampler)</c> completes the
+    /// output at the first sample after the source completes, as Rx's does, so the benchmark fires one final sample.
     /// </summary>
     [BenchmarkCategory("Time")]
     public class SampleObservableBenchmarks
@@ -60,8 +60,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
                 }
             }
 
-            // AsyncRx Sample(sampler) completes at the next sample after the source completes (unlike Rx, where
-            // source completion ends the output), so one final tick is needed.
+            // Sample(sampler) completes at the next sample after the source completes (Rx's Sample(sampler) does the
+            // same), so one final tick is needed.
             await source.OnCompletedAsync().ConfigureAwait(false);
             if (!done.IsSet)
             {

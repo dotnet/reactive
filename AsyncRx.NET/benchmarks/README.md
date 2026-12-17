@@ -318,8 +318,8 @@ API quirks that shape the benchmarks (not bugs):
 - `Cast` and `OfType` have a two-type-argument form (`Cast<object, int>()`), which the rows measure, and
   a `Cast<TResult>()` / `OfType<TResult>()` form over `IAsyncObservable<object>` that forwards to it.
 - `Sum()` over `int`/`int?` is checked, so those rows use small pre-built values.
-- `Sample(sampler)` completes at the first sample after the source completes (Rx completes with the
-  source), so the benchmark fires one final sample.
+- `Sample(sampler)` completes at the first sample after the source completes (as Rx's `Sample(sampler)`
+  does), so the benchmark fires one final sample.
 - `IAsyncObservable<T>` is not declared task-like, so `async IAsyncObservable<T>` methods name
   `AsyncObservableMethodBuilder<>` with a method-level `[AsyncMethodBuilder]`.
 - `GroupJoin`-based `Buffer` / `Window` with openings complete only when the openings complete, so

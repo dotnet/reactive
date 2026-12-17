@@ -22,7 +22,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// subscription by half a period.</item>
     /// <item><c>Timeout_DateTimeOffset_NeverFires</c> has an absolute deadline after the last element.
     /// <c>Timeout_DateTimeOffset_Other</c> has a deadline half way through the timeline, half a period off the
-    /// pushes, and then switches to a one-element fallback; the remaining pushes are dropped.</item>
+    /// pushes, and then switches to a one-element fallback. The switch disposes the source subscription, so the
+    /// remaining pushes reach no observer: the row is N/2 deliveries, a switch and N/2 driver steps.</item>
     /// <item><c>Timeout_Selector_NeverFires</c> and <c>Timeout_FirstTimeout_Selector_Other</c> restart a
     /// per-element timeout observable (a one-shot timer of 100 periods) on every element, so neither fires.</item>
     /// </list>

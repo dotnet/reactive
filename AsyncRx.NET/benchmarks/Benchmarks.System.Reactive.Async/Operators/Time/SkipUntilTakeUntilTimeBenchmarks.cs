@@ -16,6 +16,10 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// S3: the absolute-time gates. <c>SkipUntil(endTime)</c> starts and <c>TakeUntil(endTime)</c> stops half a
     /// period after the middle of the virtual timeline, so each timer fires mid-run.
     /// </summary>
+    /// <remarks>
+    /// When <c>TakeUntil</c>'s timer completes the sequence, auto-detach disposes the source subscription, so the
+    /// remaining pushes reach no observer: <c>TakeUntil_Time</c> is N driver steps plus N/2 deliveries.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class SkipUntilTakeUntilTimeBenchmarks : TemporalBenchmarkBase
     {

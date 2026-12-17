@@ -19,8 +19,9 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// the last quarter of the timeline.
     /// </summary>
     /// <remarks>
-    /// After <c>Take</c>'s timer completes the sequence, the source keeps pushing; the operator drops those
-    /// elements under its gate.
+    /// After <c>Take</c>'s timer completes the sequence, auto-detach disposes the source subscription, so the
+    /// remaining pushes reach no observer: <c>Take_Duration</c> is N driver steps plus N/2 deliveries, and the
+    /// operator never sees the second half. <c>Skip_Duration</c>'s operator sees every push.
     /// </remarks>
     [BenchmarkCategory("Time")]
     public class SkipTakeTimeBenchmarks : TemporalBenchmarkBase
