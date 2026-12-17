@@ -70,6 +70,12 @@ pulls are done). `Next` only sees values that arrive while a pull is blocked, so
 producer would observe anywhere from 0 to N values. Each pull is a cross-thread wake-up, so this class
 uses a fixed Monitoring job (3 launches × 20 iterations); expect more variance than elsewhere.
 
+`RxBenchmarkConfig` pins the GC mode for every job, whichever `--job` is chosen: workstation GC with
+background GC off (`Server=False`, `Concurrent=False`, shown in the summary's `Job=` line and recorded in
+the exported job characteristics). Single-launch confidence intervals leave out launch-to-launch variance,
+so for A/B captures you can pass `--job AB` instead of adding `--launchCount 3` by hand: it is the default
+auto-tuned job with 3 launches, and the other command-line options still apply on top of it.
+
 Reading the per-element columns:
 
 - Small-N rows are dominated by fixed subscription/setup cost, so `ns/N` and `B/N` only converge
