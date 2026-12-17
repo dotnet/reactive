@@ -280,6 +280,11 @@ Notes:
   therefore includes the library build and, for the rows in
   [Exceptions on the measured path](#exceptions-on-the-measured-path), the cost of exception handling,
   whose counts also differ between the two builds.
+- `AsyncRxBenchmarkConfig` pins the GC mode for every job, whichever `--job` is chosen: workstation GC
+  with background GC off (`Server=False`, `Concurrent=False`), as the Rx suite does. Captures made before
+  the mode was pinned used the runtime defaults, so timings of allocation-heavy rows may differ from them.
+- `--job AB` is the default auto-tuned job with 3 launches, for before/after captures. It is the same as
+  adding `--launchCount 3`, and the other command-line options still apply on top of it.
 - Run `--verify` on each TFM you measure (`-f net10.0` as well as `-f net11.0`). Each TFM loads a
   different build of the library, and the checks pin counts that a build difference could change.
 

@@ -34,10 +34,12 @@ namespace Benchmarks.System.Reactive.Async
 
             // Auto-discover every public, non-abstract class with [Benchmark] methods in this assembly.
             // Profiling / runtime selection is driven by CLI args (e.g. --filter, -f/--runtimes,
-            // --profiler ETW|EP, --disasm, --threading), layered on top of the shared AsyncRxBenchmarkConfig.
+            // --profiler ETW|EP, --disasm, --threading), layered on top of the shared AsyncRxBenchmarkConfig. --job AB
+            // is the suite's own job name, so it is taken out here before BenchmarkDotNet parses the rest.
+            var benchmarkArgs = AsyncRxBenchmarkConfig.TakeAbJobSwitch(args, out var abJob);
             var summaries = BenchmarkSwitcher
                 .FromAssembly(typeof(Program).Assembly)
-                .Run(args, AsyncRxBenchmarkConfig.Create());
+                .Run(benchmarkArgs, AsyncRxBenchmarkConfig.Create(abJob));
 
             // A non-zero exit code lets tools/capture-baseline.ps1 reject a run in which a benchmark failed
             // validation, did not build, or threw, rather than keep a baseline with missing rows.
