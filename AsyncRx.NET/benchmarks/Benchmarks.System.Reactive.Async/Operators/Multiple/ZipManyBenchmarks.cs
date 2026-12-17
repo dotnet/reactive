@@ -17,8 +17,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// 2 and 8 cold sources of N.
     /// </summary>
     /// <remarks>
-    /// <c>Zip(params)</c> completes as soon as one source has completed and drained, which happens on the last
-    /// source's last element. Later notifications reach a terminated observer and are dropped.
+    /// <c>Zip(params)</c> completes only once every source is done. The last source's last element is paired as
+    /// usual, and the last source's own completion then completes the result. Nothing is dropped.
     /// </remarks>
     [BenchmarkCategory("Multiple")]
     public class ZipManyBenchmarks : GatedOperatorBenchmarkBase

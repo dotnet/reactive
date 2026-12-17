@@ -19,9 +19,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// element.
     /// </summary>
     /// <remarks>
-    /// Zip completes when the first source has completed and its queue is empty, which happens on the second
-    /// source's last element. The second source's own completion then reaches a terminated observer and is
-    /// dropped.
+    /// Zip completes only once every source is done. The second source's last element is paired as usual, and
+    /// the second source's own completion then completes the result. Nothing is dropped.
     /// </remarks>
     [BenchmarkCategory("Multiple")]
     public class ZipBenchmarks : GatedOperatorBenchmarkBase

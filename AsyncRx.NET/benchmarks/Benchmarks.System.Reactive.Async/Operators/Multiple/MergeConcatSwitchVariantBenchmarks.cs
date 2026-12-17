@@ -19,8 +19,16 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// forms, which all forward to <c>ToAsyncObservable(scheduler).Merge()</c>). <c>Merge_MaxConcurrent</c> merges
     /// eight cold sources of N, two at a time. <c>Concat_Observable</c> concatenates four cold sources of N. The
     /// <c>_Tasks</c> rows flatten an outer of N already-completed tasks (one shared <c>Task.FromResult(42)</c>), so
-    /// they measure the per-task bookkeeping, not task allocation.
+    /// no task is allocated in the measured region.
     /// </summary>
+    /// <remarks>
+    /// The three <c>_Tasks</c> rows take different paths. <c>Merge_Tasks</c> handles each task directly: about
+    /// 0.8 B per task. <c>Concat_Tasks</c> and <c>Switch_Tasks</c> first turn each task into an observable
+    /// (<c>Select(task =&gt; task.ToAsyncObservable())</c>), which costs an observable, a closure and an
+    /// immediate-scheduler <c>ScheduleAsync</c> per task: about 610 B per task, and about four times the time of
+    /// <c>Merge_Tasks</c> at N = 1,000. <c>Concat_Tasks</c> then runs <c>Merge(1)</c> over those observables. So
+    /// the rows are not like for like: the two slower ones measure the conversion as much as the flattening.
+    /// </remarks>
     [BenchmarkCategory("Multiple")]
     public class MergeConcatSwitchVariantBenchmarks : OperatorVariantBenchmarkBase
     {
