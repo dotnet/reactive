@@ -39,6 +39,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Async
         // private static async IAsyncObservable<int> ReturnAsync(int value) => value;
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask AsyncMethod_Yield() => YieldAsync(42).SubscribeConsumeAsync(_consumer);
 
         [AsyncMethodBuilder(typeof(AsyncObservableMethodBuilder<>))]

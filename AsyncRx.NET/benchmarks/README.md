@@ -7,7 +7,7 @@ before/after comparisons during performance work. It mirrors the Rx.NET suite in
 
 | Folder | Purpose |
 |---|---|
-| `Benchmarks.System.Reactive.Async/` | The BenchmarkDotNet microbenchmark suite (153 benchmark classes and 550 benchmarks under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the Rx suite's categories, plus `Threading` (the AsyncRx locking primitives). |
+| `Benchmarks.System.Reactive.Async/` | The BenchmarkDotNet microbenchmark suite (153 benchmark classes and 550 benchmarks under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the Rx suite's categories, plus `Threading` (the AsyncRx locking primitives). Rows that hop threads also carry `CrossThread` (see "Before/after workflow"). |
 | `AsyncRx.WorkloadHarness/` | A long-running console host for system-level telemetry (`dotnet-counters` / `dotnet-trace` / `dotnet-monitor`): steady-state GC and, above all, thread-pool load, which microbenchmarks under-report. |
 | `tools/` | `capture-baseline.ps1` and `compare-results.ps1`: thin wrappers over the Rx suite's scripts (see below). |
 | `baselines/`, `traces/` | Local run outputs. **Gitignored**: keep them locally or publish them as CI artifacts. |
@@ -222,10 +222,18 @@ Both scripts forward to the Rx suite's `tools` scripts; `capture-baseline.ps1` p
 captures land in `AsyncRx.NET/benchmarks/baselines/<date>-<shortsha>[-label]/` with the same
 `environment.json` and `dotnet-info.txt`. See the Rx suite README for what they record and how
 comparisons are classified. Most rows run inline on the calling thread, and the Rx suite's 2% threshold
-suits them. Some rows run on the task pool: the `_TaskPool` and `_DefaultScheduler` rows, `ObserveOn`
-and `SubscribeOn` on the task pool, the synchronization-context rows and the task-pool scheduler rows.
-Their timings include thread-pool scheduling variance, so the example above uses 5%. On those rows,
-give allocation changes more weight than timing changes.
+suits them. Some rows hop threads: the `_TaskPool` and `_DefaultScheduler` rows, `ObserveOn`
+and `SubscribeOn` on the task pool, the synchronization-context rows, the task-pool scheduler rows and
+the rows whose consumer or method yields. These rows carry the `CrossThread` category in addition to
+their folder category, so `--anyCategories CrossThread` selects them for a separate capture. Their
+timings include thread-pool scheduling variance, so the example above uses 5%. On those rows, give
+allocation changes more weight than timing changes.
+
+Each of these rows also pays one thread-pool hop in the sink: `CompletionSignal` resumes a waiter that
+is pending when the pipeline completes through the pool, so that the waiter's `Reset` for the next
+invocation can never run inside `Set`. That is a fixed cost per invocation, of the order of a
+microsecond: large next to an N = 1 row, negligible at large N. Rows that complete inside
+`SubscribeAsync` never wait, so they do not pay it.
 
 ## Workload harness (steady-state telemetry)
 

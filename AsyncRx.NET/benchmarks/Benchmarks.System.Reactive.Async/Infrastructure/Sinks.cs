@@ -28,6 +28,12 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// unaffected: they set the signal before anyone waits, and <see cref="WaitAsync"/> returns a completed
     /// <see cref="ValueTask"/>.
     /// </para>
+    /// <para>
+    /// The cost of that choice: a row whose pipeline completes after <c>SubscribeAsync</c> has returned (the
+    /// task-pool, default-scheduler and yielding rows, tagged <c>CrossThread</c>) resumes the benchmark through
+    /// one thread-pool hop in the sink, on top of whatever hops the pipeline makes. That is a fixed cost per
+    /// invocation, of the order of a microsecond: large next to an N = 1 row, negligible at large N.
+    /// </para>
     /// </remarks>
     public sealed class CompletionSignal : IValueTaskSource
     {

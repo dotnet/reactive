@@ -32,6 +32,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Conversions
             _rx.ToAsyncObservable(ImmediateAsyncScheduler.Instance, ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(Consumer);
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask ToAsyncObservable_DefaultScheduler() =>
             _rx.ToAsyncObservable().SubscribeConsumeAsync(Consumer);
     }

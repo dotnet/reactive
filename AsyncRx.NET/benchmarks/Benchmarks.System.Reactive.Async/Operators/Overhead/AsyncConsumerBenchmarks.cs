@@ -38,6 +38,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Overhead
             BenchmarkSources.Range(N).Select(static v => v + 1).SubscribeConsumeAsync(Consumer);
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask YieldingConsumer()
         {
             _yielding.Completion.Reset();

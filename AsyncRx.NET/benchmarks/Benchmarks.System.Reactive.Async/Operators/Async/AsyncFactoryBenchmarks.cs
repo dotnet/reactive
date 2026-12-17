@@ -36,6 +36,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Async
             AsyncObservable.Start(static () => 42, ImmediateAsyncScheduler.Instance).SubscribeConsumeAsync(_consumer);
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public ValueTask Start_Func_DefaultScheduler() =>
             AsyncObservable.Start(static () => 42).SubscribeConsumeAsync(_consumer);
 
