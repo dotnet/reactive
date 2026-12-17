@@ -16,22 +16,23 @@ namespace Benchmarks.System.Reactive.Async.Operators.Binding
     /// subscribes and receives the full replay plus completion. The subjects are filled once in
     /// <c>[GlobalSetup]</c>; replay does not consume them.
     /// </summary>
+    /// <remarks>
+    /// A subject with a bounded buffer replays the same number of elements whatever N is, so that row is in
+    /// <see cref="LateSubscriberBoundedBenchmarks"/>, which has no N sweep.
+    /// </remarks>
     [BenchmarkCategory("Binding")]
     public class LateSubscriberBenchmarks : GatedOperatorBenchmarkBase
     {
         private SequentialReplayAsyncSubject<int> _sequential = default!;
         private ConcurrentReplayAsyncSubject<int> _concurrent = default!;
-        private SequentialReplayAsyncSubject<int> _bounded = default!;
 
         [GlobalSetup]
         public void Setup()
         {
             _sequential = new SequentialReplayAsyncSubject<int>();
             _concurrent = new ConcurrentReplayAsyncSubject<int>();
-            _bounded = new SequentialReplayAsyncSubject<int>(16);
             Fill(_sequential).AsTask().GetAwaiter().GetResult();
             Fill(_concurrent).AsTask().GetAwaiter().GetResult();
-            Fill(_bounded).AsTask().GetAwaiter().GetResult();
         }
 
         [Benchmark]
@@ -39,9 +40,6 @@ namespace Benchmarks.System.Reactive.Async.Operators.Binding
 
         [Benchmark]
         public ValueTask ConcurrentReplay_LateSubscribe() => _concurrent.SubscribeConsumeAsync(Consumer);
-
-        [Benchmark]
-        public ValueTask SequentialReplayBounded_LateSubscribe() => _bounded.SubscribeConsumeAsync(Consumer);
 
         private ValueTask Fill(IAsyncSubject<int> subject) => subject.PushAndCompleteAsync(N);
     }

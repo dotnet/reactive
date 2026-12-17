@@ -49,6 +49,9 @@ Read this before reading any numbers.
   `N` = 1…1,000,000 (`OperatorBenchmarkBase`). Overload-variant classes use `OperatorVariantBenchmarkBase`
   (N = 1, 1,000, 1,000,000). Gated operators use `GatedOperatorBenchmarkBase`, with the same 7-point
   sweep as `OperatorBenchmarkBase`. The capped classes listed above sweep N = 1, 100, 10,000.
+  Rows whose work does not grow with the source (`First`, `FirstOrDefault`, `Any()`, `IsEmpty`,
+  `Single` / `SingleOrDefault`, and the bounded late replay) are in `EarlyTerminationBenchmarks` and
+  `LateSubscriberBoundedBenchmarks`, which have no N sweep.
   `ArrayAsyncSource<T>` pushes a pre-built array where an overload needs a pre-typed source (typed
   aggregates, boxed objects, strings, inner observables). Benchmark methods return `ValueTask`; rows
   named `_Async` use the `ValueTask`-returning selector/predicate overload with a synchronously
