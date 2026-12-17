@@ -22,7 +22,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Hot
     /// </summary>
     /// <remarks>
     /// A replay subject with a scheduler delivers through scheduled observers; only the immediate scheduler is used,
-    /// so delivery stays on the pushing thread.
+    /// so delivery stays on the pushing thread. As in <see cref="SubjectBenchmarks"/>, the <c>M</c> subscribers are
+    /// distinct observers built in <c>[GlobalSetup]</c>, and <c>M</c> = 0 is a push into a subject with no observers.
     /// </remarks>
     [BenchmarkCategory("Hot")]
     public class ReplaySubjectVariantBenchmarks
@@ -36,6 +37,10 @@ namespace Benchmarks.System.Reactive.Async.Operators.Hot
         public int M;
 
         private readonly Consumer _consumer = new();
+        private IAsyncObserver<int>[] _observers = default!;
+
+        [GlobalSetup]
+        public void Setup() => _observers = SubjectBenchmarks.CreateObservers(M, _consumer);
 
         [Benchmark]
         public ValueTask SequentialReplayOne_Push() => PushAsync(new SequentialReplayAsyncSubject<int>(1));
@@ -51,6 +56,6 @@ namespace Benchmarks.System.Reactive.Async.Operators.Hot
         public ValueTask SequentialReplayWindow_Scheduler_Push() =>
             PushAsync(new SequentialReplayAsyncSubject<int>(Window, ImmediateAsyncScheduler.Instance));
 
-        private ValueTask PushAsync(IAsyncSubject<int> subject) => Pump.PushToSubscribersAsync(subject, M, N, _consumer);
+        private ValueTask PushAsync(IAsyncSubject<int> subject) => SubjectBenchmarks.PushToObserversAsync(subject, _observers, N);
     }
 }

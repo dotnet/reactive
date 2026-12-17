@@ -22,6 +22,11 @@ namespace Benchmarks.System.Reactive.Async.Operators.Hot
     /// <remarks>
     /// The simple subjects copy their observer list per <c>OnNextAsync</c>. The Behavior and Replay subjects take
     /// an <c>AsyncGate</c> per call, so their rows include an uncontended gate acquisition per element.
+    /// <para>
+    /// The <c>M</c> subscribers are distinct observers built in <c>[GlobalSetup]</c>, so a subject that treated a
+    /// repeated observer differently could not skew the fan-out rows. <c>M</c> = 0 measures a push into a subject
+    /// with no observers, as the Rx suite's subject rows do.
+    /// </para>
     /// </remarks>
     [BenchmarkCategory("Hot")]
     public class SubjectBenchmarks
@@ -33,6 +38,10 @@ namespace Benchmarks.System.Reactive.Async.Operators.Hot
         public int M;
 
         private readonly Consumer _consumer = new();
+        private IAsyncObserver<int>[] _observers = default!;
+
+        [GlobalSetup]
+        public void Setup() => _observers = CreateObservers(M, _consumer);
 
         [Benchmark]
         public ValueTask SequentialSimple_Push() => PushAsync(new SequentialSimpleAsyncSubject<int>());
@@ -61,6 +70,38 @@ namespace Benchmarks.System.Reactive.Async.Operators.Hot
         [Benchmark]
         public ValueTask ConcurrentReplay_Push() => PushAsync(new ConcurrentReplayAsyncSubject<int>());
 
-        private ValueTask PushAsync(IAsyncSubject<int> subject) => Pump.PushToSubscribersAsync(subject, M, N, _consumer);
+        private ValueTask PushAsync(IAsyncSubject<int> subject) => PushToObserversAsync(subject, _observers, N);
+
+        /// <summary><paramref name="count"/> distinct stateless consuming observers over <paramref name="consumer"/>.</summary>
+        internal static IAsyncObserver<int>[] CreateObservers(int count, Consumer consumer)
+        {
+            var observers = new IAsyncObserver<int>[count];
+            for (var i = 0; i < count; i++)
+            {
+                observers[i] = new ConsumeOnlyAsyncObserver<int>(consumer);
+            }
+
+            return observers;
+        }
+
+        /// <summary>
+        /// Subscribes each of <paramref name="observers"/> to <paramref name="subject"/>, pushes 0..n-1 and completes
+        /// the subject, then disposes the subscriptions.
+        /// </summary>
+        internal static async ValueTask PushToObserversAsync(IAsyncSubject<int> subject, IAsyncObserver<int>[] observers, int n)
+        {
+            var subscriptions = new IAsyncDisposable[observers.Length];
+            for (var i = 0; i < observers.Length; i++)
+            {
+                subscriptions[i] = await subject.SubscribeAsync(observers[i]).ConfigureAwait(false);
+            }
+
+            await subject.PushAndCompleteAsync(n).ConfigureAwait(false);
+
+            for (var i = 0; i < subscriptions.Length; i++)
+            {
+                await subscriptions[i].DisposeAsync().ConfigureAwait(false);
+            }
+        }
     }
 }
