@@ -47,6 +47,9 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
         public bool IsSet => Volatile.Read(ref _state) == Signalled;
 
+        /// <summary>True from <see cref="Reset"/> until a <see cref="Set"/> or <see cref="Fail"/> begins.</summary>
+        internal bool IsArmed => Volatile.Read(ref _state) == Armed;
+
         public void Reset()
         {
             var spinner = new SpinWait();
@@ -142,6 +145,9 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
         /// <summary>When true, any error is consumed. Set by <see cref="Sinks.For{T}"/> for each subscription.</summary>
         public bool AllowErrors { get; set; }
+
+        /// <summary>True once <see cref="Sinks.For{T}"/> has handed this observer out.</summary>
+        internal bool Issued { get; set; }
 
         public ValueTask OnNextAsync(T value)
         {
@@ -302,6 +308,9 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
         /// Only use this for subscriptions that are awaited to termination. A pipeline abandoned before it
         /// terminates could complete the shared observer during a later invocation; use
         /// <see cref="SinkExtensions.SubscribeNoWaitAsync{T}"/> (which uses the stateless observer) for those.
+        /// To catch that misuse, this method throws <see cref="InvalidOperationException"/> when the previous
+        /// observer it handed out for <typeparamref name="T"/> was never signalled. It drops that observer from the
+        /// cache first, so the abandoned pipeline keeps it and the next call starts clean.
         /// The unsynchronised cache read/write is a benign race, as in the Rx suite's <c>ObserverCache</c>.
         /// </remarks>
         /// <param name="consumer">The consumer that receives every value.</param>
@@ -318,9 +327,17 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 observer = new ConsumingAsyncObserver<T>(consumer);
                 Cache<T>.Last = observer;
             }
+            else if (observer.Issued && observer.Completion.IsArmed)
+            {
+                Cache<T>.Last = null;
+                throw new InvalidOperationException(
+                    $"The previous subscription to the cached ConsumingAsyncObserver<{typeof(T).Name}> never terminated. Sinks.For supports one " +
+                    "subscription at a time, awaited to termination; use SubscribeNoWaitAsync for a subscription that is disposed or abandoned before it terminates.");
+            }
 
             observer.Completion.Reset();
             observer.AllowErrors = allowErrors;
+            observer.Issued = true;
             return observer;
         }
 

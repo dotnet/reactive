@@ -138,6 +138,36 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                     return null;
                 }
             });
+
+            // An abandoned pipeline that terminated later would otherwise complete the next invocation's sink.
+            await Check("Sinks.For throws when the previous subscription never terminated, then recovers", async () =>
+            {
+                var consumer = new BenchmarkDotNet.Engines.Consumer();
+                var abandoned = new PushSource<int>();
+                await abandoned.Select(static v => v).SubscribeAsync(Sinks.For<int>(consumer));
+                try
+                {
+                    Sinks.For<int>(consumer);
+                    return "Sinks.For handed out the sink again while its previous subscription was live";
+                }
+                catch (InvalidOperationException)
+                {
+                }
+
+                var live = new PushSource<int>();
+                var sink = Sinks.For<int>(consumer);
+                await live.Select(static v => v).SubscribeAsync(sink);
+                await abandoned.OnCompletedAsync(); // completes the dropped observer, not the new one
+                if (sink.Completion.IsSet)
+                {
+                    return "the abandoned pipeline's late completion reached the new sink";
+                }
+
+                await live.OnCompletedAsync();
+                await sink.Completion.WaitAsync();
+                await BenchmarkSources.Range(N).SubscribeConsumeAsync(consumer);
+                return null;
+            });
         }
 
         /// <summary>Forwards to a source and counts the calls to <see cref="SubscribeAsync"/>.</summary>
