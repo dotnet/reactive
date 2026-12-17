@@ -14,14 +14,16 @@ using Benchmarks.System.Reactive.Infrastructure;
 namespace Benchmarks.System.Reactive.Operators.Concurrency
 {
     /// <summary>
-    /// Concurrency (async S4): the scalar factories (<c>Return</c>, <c>Throw</c>) and <c>Prepend</c> with an explicit
-    /// scheduler that runs the work on another thread. Each invocation schedules one work item, so the rows measure the
-    /// cost of one <c>Schedule</c> call on each scheduler plus the hand-off back to the waiting thread.
+    /// Concurrency (async S4): the scalar factories (<c>Return</c>, <c>Throw</c>) and a single <c>Prepend</c> /
+    /// <c>Append</c>, with an explicit scheduler that runs the work on another thread. Each invocation schedules one
+    /// work item, so the rows measure the cost of one <c>Schedule</c> call on each scheduler plus the hand-off back to
+    /// the waiting thread.
     /// </summary>
     /// <remarks>
     /// <para>
     /// It replaces the earlier <c>ScalarScheduleBenchmark</c>. <see cref="Creation.ScalarCreationBenchmarks"/> covers the
-    /// same factories on their default (immediate) scheduler.
+    /// same factories on their default (immediate) scheduler, and
+    /// <see cref="ScalarSchedulerInlineBenchmarks"/> covers the same rows on the schedulers that run the work inline.
     /// </para>
     /// <para>
     /// Each invocation blocks until the sequence terminates (<c>SubscribeBlocking</c>), which adds one
@@ -64,5 +66,8 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
 
         [Benchmark]
         public void Prepend() => Observable.Return(1, _scheduler).Prepend(0, _scheduler).SubscribeBlocking(_consumer);
+
+        [Benchmark]
+        public void Append() => Observable.Return(1, _scheduler).Append(0, _scheduler).SubscribeBlocking(_consumer);
     }
 }
