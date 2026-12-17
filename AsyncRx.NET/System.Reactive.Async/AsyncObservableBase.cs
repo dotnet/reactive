@@ -167,18 +167,20 @@ namespace System.Reactive
 
             protected override async ValueTask OnCompletedAsyncCore()
             {
-                lock (_gate)
-                {
-                    if (_disposing)
-                    {
-                        return;
-                    }
-
-                    _task = _observer.OnCompletedAsync();
-                }
-
+                // The call is inside the try because the observer may throw from it directly
+                // and not through the task it returns. The subscription is released either way.
                 try
                 {
+                    lock (_gate)
+                    {
+                        if (_disposing)
+                        {
+                            return;
+                        }
+
+                        _task = _observer.OnCompletedAsync();
+                    }
+
                     await _task.ConfigureAwait(false);
                 }
                 finally
@@ -189,18 +191,20 @@ namespace System.Reactive
 
             protected override async ValueTask OnErrorAsyncCore(Exception error)
             {
-                lock (_gate)
-                {
-                    if (_disposing)
-                    {
-                        return;
-                    }
-
-                    _task = _observer.OnErrorAsync(error);
-                }
-
+                // The call is inside the try because the observer may throw from it directly
+                // and not through the task it returns. The subscription is released either way.
                 try
                 {
+                    lock (_gate)
+                    {
+                        if (_disposing)
+                        {
+                            return;
+                        }
+
+                        _task = _observer.OnErrorAsync(error);
+                    }
+
                     await _task.ConfigureAwait(false);
                 }
                 finally
@@ -211,31 +215,27 @@ namespace System.Reactive
 
             protected override async ValueTask OnNextAsyncCore(T value)
             {
-                lock (_gate)
-                {
-                    if (_disposing)
-                    {
-                        return;
-                    }
-
-                    try
-                    {
-                        _task = _observer.OnNextAsync(value);
-                    }
-                    catch
-                    {
-                        _observerThrew = true;
-                        throw;
-                    }
-                }
-
                 try
                 {
+                    lock (_gate)
+                    {
+                        if (_disposing)
+                        {
+                            return;
+                        }
+
+                        _task = _observer.OnNextAsync(value);
+                    }
+
                     await _task.ConfigureAwait(false);
                 }
                 catch
                 {
+                    // The observer failed, either by throwing from the call or through the
+                    // task it returned. It gets no further notifications, so the subscription
+                    // is released.
                     _observerThrew = true;
+                    await FinishAsync().ConfigureAwait(false);
                     throw;
                 }
                 finally
