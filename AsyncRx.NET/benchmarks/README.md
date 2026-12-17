@@ -280,10 +280,10 @@ Notes:
 
 ```powershell
 # 1. On the baseline commit:
-tools\capture-baseline.ps1 -Filter * -Framework net11.0
+tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net11.0 -ExtraArgs @('--launchCount','3')
 
 # 2. Check out the candidate commit (or apply your change), then:
-tools\capture-baseline.ps1 -Filter * -Framework net11.0
+tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net11.0 -ExtraArgs @('--launchCount','3')
 
 # 3. Compare the two stamped folders:
 tools\compare-results.ps1 -Baseline baselines\2026-07-01-abc1234 -Candidate baselines\2026-07-02-def5678 -ThresholdPercent 5
@@ -292,7 +292,8 @@ tools\compare-results.ps1 -Baseline baselines\2026-07-01-abc1234 -Candidate base
 Both scripts forward to the Rx suite's `tools` scripts; `capture-baseline.ps1` passes `-ProjectDir` so
 captures land in `AsyncRx.NET/benchmarks/baselines/<date>-<shortsha>[-label]/` with the same
 `environment.json` and `dotnet-info.txt`. See the Rx suite README for what they record and how
-comparisons are classified. Most rows run inline on the calling thread, and the Rx suite's 2% threshold
+comparisons are classified. As there, capture both sides with `--launchCount 3`: with one launch, the
+confidence interval leaves out the variance between processes. Most rows run inline on the calling thread, and the Rx suite's 2% threshold
 suits them. Some rows hop threads: the `_TaskPool` and `_DefaultScheduler` rows, `ObserveOn`
 and `SubscribeOn` on the task pool, the synchronization-context rows, the task-pool scheduler rows and
 the rows whose consumer or method yields. These rows carry the `CrossThread` category in addition to

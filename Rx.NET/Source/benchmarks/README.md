@@ -114,14 +114,22 @@ same-TFM before/after comparison, which is what the tools below provide.
 
 ```powershell
 # 1. On the baseline commit:
-tools\capture-baseline.ps1 -Filter * -Framework net10.0
+tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net10.0 -ExtraArgs @('--launchCount','3')
 
 # 2. Check out the candidate commit (or apply your change), then:
-tools\capture-baseline.ps1 -Filter * -Framework net10.0
+tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net10.0 -ExtraArgs @('--launchCount','3')
 
 # 3. Compare the two stamped folders:
 tools\compare-results.ps1 -Baseline baselines\2026-07-01-abc1234 -Candidate baselines\2026-07-02-def5678
 ```
+
+Use `--launchCount 3` (as above) for A/B captures, and the same arguments on both sides. BenchmarkDotNet's
+confidence interval covers the measurements it took, and with the default single launch they all come from one
+process. The interval therefore leaves out the variance between processes (code layout, tiered JIT timing), and
+two single-launch captures of the same commit can differ by more than it allows: in one such pair of
+`TakeSkipBenchmarks.Take` captures, `compare-results.ps1` reported 5 of 7 rows as regressions. With three launches
+the interval is computed over all of them. Three launches triple the run time, so narrow `-Filter` to the classes
+the change touches.
 
 `capture-baseline.ps1` runs the suite, stamps results into `baselines/<date>-<shortsha>[-label]/results/`
 (full JSON + GitHub markdown + CSV per class), and records the environment (commit, branch,

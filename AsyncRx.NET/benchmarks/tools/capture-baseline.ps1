@@ -9,8 +9,14 @@ together with the environment they were measured on. See that script for the det
 
 Refuses to run with uncommitted changes unless -AllowDirty is passed.
 
+For an A/B comparison, capture both sides with -ExtraArgs @('--launchCount','3'), so that the
+confidence interval includes the variance between processes; that script explains why.
+
 .EXAMPLE
 tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net11.0
+
+.EXAMPLE
+tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Label before -ExtraArgs @('--launchCount','3')
 
 .EXAMPLE
 tools\capture-baseline.ps1 -Filter * -Label pre-spike -ExtraArgs @('--runtimes','net10.0','net11.0')

@@ -22,6 +22,11 @@ BenchmarkDotNet leaves the confidence interval empty when a case has too few mea
 with --job Dry or a single iteration. A row with no interval on either side is classified on the
 threshold alone, and is marked "missing" in the CI column of the report, with a count in the summary.
 
+The confidence intervals are BenchmarkDotNet's. With the default single launch they describe the noise
+within one process only, not the variance between processes, so two captures of one commit can differ by
+more than the intervals suggest. Capture both sides with -ExtraArgs @('--launchCount','3') (see
+capture-baseline.ps1), and treat the timing classification as advisory.
+
 Allocation changes (BytesAllocatedPerOperation) are reported separately, as increases and decreases.
 Allocations are near-deterministic, so a change there is signal even when timing is noisy. Rows that
 use the thread pool, timers or Task.Yield vary by a few bytes from run to run, so a change is reported

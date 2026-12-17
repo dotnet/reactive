@@ -21,8 +21,18 @@ first. Use -Label to keep several captures of the same commit.
 environment.json carries a status: "running" while the benchmarks run, then "complete" or
 "failed". compare-results.ps1 refuses a folder whose status is not "complete".
 
+For an A/B comparison, capture both sides with -ExtraArgs @('--launchCount','3'). BenchmarkDotNet's
+confidence interval covers the measurements it took, and by default they all come from one process,
+so the interval leaves out the variance between processes (code layout, tiered JIT timing). Two
+single-launch captures of the same commit can then differ by more than their intervals allow: in one
+such pair, compare-results.ps1 reported 5 of 7 rows as regressions. With three launches the interval
+is computed over all of them. Use the same arguments for both captures.
+
 .EXAMPLE
 tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net10.0
+
+.EXAMPLE
+tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Label before -ExtraArgs @('--launchCount','3')
 
 .EXAMPLE
 tools\capture-baseline.ps1 -Filter * -Label pre-spike -ExtraArgs @('--runtimes','net10.0','net11.0')
