@@ -80,8 +80,12 @@ namespace Benchmarks.System.Reactive.Operators.Lifecycle
             return scd;
         }
 
-        // The StableCompositeDisposable.CreateTrusted is inaccessible and
-        // adding the InternalsVisibleTo attribute doesn't work (needs signed assemblies?)
+        // StableCompositeDisposable.CreateTrusted is internal to System.Reactive, and the library's
+        // InternalsVisibleTo list does not include this benchmark assembly. So this is a copy of the
+        // library's private NAryTrustedArray, and it must be kept in step with
+        // System.Reactive/Disposables/StableCompositeDisposable.cs by hand. Both assemblies are signed
+        // with the same key, so an InternalsVisibleTo entry in the library would let the benchmark call
+        // the real implementation instead.
         internal static ICancelable CreateTrusted(params IDisposable[] disposables)
         {
             return new NAryTrustedArray(disposables);
