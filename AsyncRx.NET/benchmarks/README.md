@@ -127,6 +127,11 @@ context capture, and (for timed work) a `TaskCompletionSource` and a timer entry
 temporal row, `Source_Baseline` included, so compare operator rows against the baseline rather than
 reading their absolute allocations.
 
+`Source_Baseline` is measured many times. Every temporal class inherits it, and the four rate/window classes
+run it once per `Density` value although it does not depend on `Density`: 17 classes and 75 runs of the
+same case across the suite. That is deliberate: the baseline gives each class its own Ratio column, and
+each run costs only a few seconds.
+
 ### Exceptions on the measured path
 
 The library cancels timers and scheduled work by throwing, and the rows measure that cost as it is: it is
