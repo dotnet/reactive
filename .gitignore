@@ -179,6 +179,7 @@ BundleArtifacts/
 Package.StoreAssociation.xml
 _pkginfo.txt
 *.appx
+*.lutconfig
 
 # BenchmarkDotNet artifacts (extensionless files included; benchmarks/baselines is covered by benchmarks/.gitignore)
 Rx.NET/Source/BenchmarkDotNet.Artifacts/

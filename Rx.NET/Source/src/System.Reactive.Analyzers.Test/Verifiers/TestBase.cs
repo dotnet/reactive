@@ -61,7 +61,7 @@ namespace System.Reactive.Analyzers.Test.Verifiers
             //     Path.GetDirectoryName(typeof(AddUiFrameworkPackageAnalyzerVerifier).Assembly.Location),
             //     "NuGet.Config");
             // ReferenceAssemblies = ReferenceAssemblies
-            //     .AddPackages([new PackageIdentity("System.Reactive", "7.0.0")])
+            //     .AddPackages([new PackageIdentity("System.Reactive", "8.0.0")])
             //     .WithNuGetConfigFilePath(nugetConfigPath);
         }
 

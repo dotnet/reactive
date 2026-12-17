@@ -96,6 +96,24 @@ namespace System.Reactive.Linq
 
         public IEnumerable<IAsyncObservable<TSource>> GetSources() => _sources;
 
+#if NET11_0_OR_GREATER
+        // TEMPORARY WORKAROUND for https://github.com/dotnet/runtime/issues/137356
+        //
+        // The net11.0 target is built with runtime-async. In .NET 11.0.0 the JIT's unoptimized
+        // (Tier0) code for a runtime-async method can omit a local from the continuation, so the
+        // local reads as null after the await. This method was observed to be hit: 'sink' was
+        // lost, so the method returned null instead of the subscription. That surfaced as a
+        // NullReferenceException in AutoDetachAsyncObserver.AssignAsync, or as a subscription
+        // that could never be disposed.
+        //
+        // AggressiveOptimization makes the JIT skip Tier0 for this method, which avoids the
+        // defect here. It is not a general fix: the JIT bug can affect any runtime-async method
+        // compiled at Tier0, and this covers only the methods we have seen fail.
+        //
+        // Remove this once the runtime fix (https://github.com/dotnet/runtime/pull/138681, with
+        // a backport to .NET 11 intended) is in the oldest .NET 11 servicing release we support.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
+#endif
         protected override async ValueTask<IAsyncDisposable> SubscribeAsyncCore(IAsyncObserver<TSource> observer)
         {
             var sink = new CatchSink<TSource>(observer);
