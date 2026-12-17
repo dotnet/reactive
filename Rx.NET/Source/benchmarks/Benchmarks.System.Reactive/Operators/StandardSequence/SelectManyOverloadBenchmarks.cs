@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
 using System.Reactive.Linq;
 
 using BenchmarkDotNet.Attributes;
@@ -19,24 +20,27 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
     /// selector (<c>EnumerableSelector</c>, which enumerates inline rather than subscribing). All are cross-mapped like
     /// <see cref="SelectManyBenchmarks"/>: N outer elements each project to an inner sequence of <c>1,000,000 / N</c>,
     /// so total emitted work is ~constant and N reads as the inner-subscription count. The inner size and the inner
-    /// array for the enumerable case are built in <c>[GlobalSetup]</c>.
+    /// array for the enumerable case are built in <c>[GlobalSetup]</c>. So is the enumerable case's selector: that row
+    /// allocates so little at N = 1 that a delegate per call would show. The other rows allocate at least 64 MB per call.
     /// </summary>
     [BenchmarkCategory("StandardSequence")]
     public class SelectManyOverloadBenchmarks : OperatorVariantBenchmarkBase
     {
         private int _innerSize;
-        private int[] _inner;
+        private Func<int, IEnumerable<int>> _enumerableSelector;
         private IObservable<int> _empty;
 
         [GlobalSetup]
         public void Setup()
         {
             _innerSize = 1_000_000 / N;
-            _inner = new int[_innerSize];
-            for (var i = 0; i < _inner.Length; i++)
+            var inner = new int[_innerSize];
+            for (var i = 0; i < inner.Length; i++)
             {
-                _inner[i] = i;
+                inner[i] = i;
             }
+
+            _enumerableSelector = _ => inner;
 
             _empty = Observable.Empty<int>();
         }
@@ -61,6 +65,6 @@ namespace Benchmarks.System.Reactive.Operators.StandardSequence
 
         [Benchmark]
         public void SelectMany_Enumerable() =>
-            Observable.Range(1, N).SelectMany(_ => _inner).SubscribeConsume(Consumer);
+            Observable.Range(1, N).SelectMany(_enumerableSelector).SubscribeConsume(Consumer);
     }
 }
