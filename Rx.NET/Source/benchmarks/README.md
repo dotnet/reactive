@@ -174,7 +174,8 @@ capture whose status is not `complete` unless `-AllowIncomplete` is passed.
 
 The script exits with code 0 by default, whatever it finds. To use it as a gate, pass `-FailOnAllocIncrease`
 (exit code 1 when any row allocates more) and/or `-FailOnRegression` (exit code 1 when any row is a timing
-regression). Allocation is near-deterministic, so `-FailOnAllocIncrease` is the dependable gate; treat the timing
+regression). A gate that had nothing to compare, for example because no benchmark names match, also exits with
+code 1. Allocation is near-deterministic, so `-FailOnAllocIncrease` is the dependable gate; treat the timing
 classification as advisory.
 
 ## Workload harness (steady-state telemetry)

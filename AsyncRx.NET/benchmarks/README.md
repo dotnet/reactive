@@ -322,7 +322,8 @@ microsecond: large next to an N = 1 row, negligible at large N. Rows that comple
 The scripts run under PowerShell 7 (`pwsh`) and Windows PowerShell 5.1, as the Rx suite's do.
 
 `compare-results.ps1` exits with code 0 by default. Pass `-FailOnAllocIncrease` and/or `-FailOnRegression` to get
-exit code 1 when any row allocates more or is a timing regression; the wrapper passes the exit code on.
+exit code 1 when any row allocates more or is a timing regression; a gate that had nothing to compare also exits with
+code 1. The wrapper passes the exit code on.
 
 ## Workload harness (steady-state telemetry)
 

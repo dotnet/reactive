@@ -35,6 +35,8 @@ only when it is larger than both -AllocToleranceBytes (default 4) and -AllocTole
 
 The exit code is 0 by default. -FailOnRegression makes it 1 when any row is a timing regression, and
 -FailOnAllocIncrease makes it 1 when any row is an allocation increase; the report is written either way.
+A gate with nothing to check does not pass: the exit code is also 1 when -FailOnRegression finds no row whose
+time can be compared, or -FailOnAllocIncrease finds no row with an allocation figure on both sides.
 
 Each folder must be a capture that capture-baseline.ps1 completed: a folder whose environment.json
 status is "running" or "failed" is refused, unless -AllowIncomplete is passed. A folder without
@@ -62,9 +64,10 @@ param(
     [double] $AllocToleranceBytes = 4,
     [double] $AllocTolerancePercent = 0.5,
     [switch] $AllowIncomplete,
-    # Exit with code 1 when any row is classified as a timing regression.
+    # Exit with code 1 when any row is classified as a timing regression, or when no row's time can be compared.
     [switch] $FailOnRegression,
-    # Exit with code 1 when any row allocates more than the allocation tolerance allows.
+    # Exit with code 1 when any row allocates more than the allocation tolerance allows, or when no row's
+    # allocation can be compared.
     [switch] $FailOnAllocIncrease
 )
 
@@ -300,10 +303,12 @@ $improvements = [System.Collections.Generic.List[object]]::new()
 $unchanged = [System.Collections.Generic.List[object]]::new()
 $allocIncreases = [System.Collections.Generic.List[object]]::new()
 $allocDecreases = [System.Collections.Generic.List[object]]::new()
-# Matched rows whose baseline Mean is missing or not positive: no ratio can be computed, so they are listed apart.
+# Matched rows where either Mean is missing, or the baseline Mean is not positive: no ratio can be computed, so they are listed apart.
 $notComparable = [System.Collections.Generic.List[string]]::new()
 # Matched rows where either side has no confidence interval, so the threshold alone classified them.
 $noInterval = 0
+# Matched rows with an allocation figure on both sides.
+$allocCompared = 0
 
 foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
     $b = $baseMap[$name]
@@ -330,6 +335,7 @@ foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
     # Allocation does not depend on the timing, so it is checked for every matched row, including those
     # whose time cannot be compared.
     if ($null -ne $b.Allocated -and $null -ne $c.Allocated) {
+        $allocCompared++
         $allocDelta = [double]$c.Allocated - [double]$b.Allocated
         $allocLimit = [math]::Max($AllocToleranceBytes, [double]$b.Allocated * $AllocTolerancePercent / 100.0)
         if ($allocDelta -gt $allocLimit) {
@@ -428,7 +434,7 @@ $report.Add('')
 if ($notComparable.Count -gt 0) {
     $report.Add("## Not comparable ($($notComparable.Count))")
     $report.Add('')
-    $report.Add('The baseline Mean of these rows is missing or not positive, so no ratio is computed. Their allocations are still checked.')
+    $report.Add('One Mean of these rows is missing, or the baseline Mean is not positive, so no ratio is computed. Their allocations are still checked.')
     $report.Add('')
     foreach ($name in ($notComparable | Sort-Object)) { $report.Add("- $name") }
     $report.Add('')
@@ -456,8 +462,11 @@ Write-Host ("Matched {0} benchmarks: {1} regressions, {2} improvements, {3} unch
     ($regressions.Count + $improvements.Count + $unchanged.Count + $notComparable.Count),
     $regressions.Count, $improvements.Count, $unchanged.Count, $notComparable.Count,
     $allocIncreases.Count, $allocDecreases.Count, $onlyBase.Count, $onlyCand.Count)
+if ($regressions.Count + $improvements.Count + $unchanged.Count + $notComparable.Count -eq 0) {
+    Write-Warning 'No benchmark is in both captures, so nothing was compared. Check that both used the same filter and that no class was renamed.'
+}
 if ($notComparable.Count -gt 0) {
-    Write-Warning "$($notComparable.Count) matched benchmark(s) have a missing or non-positive baseline Mean and are listed under 'Not comparable' in the report."
+    Write-Warning "$($notComparable.Count) matched benchmark(s) have a missing Mean, or a baseline Mean that is not positive, and are listed under 'Not comparable' in the report."
 }
 if ($noInterval -gt 0) {
     Write-Warning "$noInterval matched benchmark(s) have no confidence interval (for example from --job Dry), so the $ThresholdPercent% threshold alone classified them."
@@ -491,13 +500,20 @@ if ($allocIncreases.Count -gt 0) {
 }
 
 # The exit code is 0 unless a -FailOn switch is given and its condition is met, so the script can gate a
-# pipeline step. Both conditions are checked before exiting, so the console names every reason.
+# pipeline step. A gate that had nothing to check fails too: a wrong filter or a renamed class must not look
+# like a pass. Both conditions are checked before exiting, so the console names every reason.
 $failures = [System.Collections.Generic.List[string]]::new()
 if ($FailOnRegression -and $regressions.Count -gt 0) {
     $failures.Add("$($regressions.Count) timing regression(s)")
 }
+if ($FailOnRegression -and ($regressions.Count + $improvements.Count + $unchanged.Count) -eq 0) {
+    $failures.Add('no benchmark time could be compared')
+}
 if ($FailOnAllocIncrease -and $allocIncreases.Count -gt 0) {
     $failures.Add("$($allocIncreases.Count) allocation increase(s)")
+}
+if ($FailOnAllocIncrease -and $allocCompared -eq 0) {
+    $failures.Add('no benchmark allocation could be compared')
 }
 if ($failures.Count -gt 0) {
     Write-Host ''
