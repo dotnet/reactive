@@ -23,7 +23,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Binding
     /// its gate and the disposal of the connection are measured too. <c>--verify</c> checks that the timeline ends one
     /// delay after the last push.
     /// </remarks>
-    [BenchmarkCategory("Binding")]
+    [BenchmarkCategory("Binding", "Time")]
     public class RefCountDelayBenchmarks : TemporalBenchmarkBase
     {
         [Benchmark]

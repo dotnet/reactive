@@ -17,8 +17,9 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// Hot: the combining operators with two <see cref="PushSource{T}"/>s pushed alternately (left, right, left,
     /// ...), N/2 pushes each. Cold sources run one after the other, so they never exercise the interleaved path
     /// (Zip pairing immediately, CombineLatest emitting on both sides). Each push is awaited, so the interleaving
-    /// is deterministic without virtual time. <c>Zip</c> is disposed instead of completed, so its row measures
-    /// the interleaved pairing path alone (<see cref="ZipBenchmarks"/> measures the cold, completing shape).
+    /// is deterministic without virtual time. Every row uses the same driver,
+    /// <see cref="Pump.RunHotPairAsync{TResult}"/>: the pushes, then both sources complete. <see cref="ZipBenchmarks"/>
+    /// measures Zip's cold shape, in which the pairing queue grows to N.
     /// </summary>
     [BenchmarkCategory("Multiple")]
     public class InterleavedCombiningBenchmarks
@@ -31,8 +32,9 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
         [Benchmark]
         public ValueTask Zip()
         {
-            var s = Pump.Sources(2);
-            return s[0].Zip(s[1], static (x, y) => x + y).PushAllAndDisposeAsync(s, N / 2, interleaved: true, _consumer);
+            var a = new PushSource<int>();
+            var b = new PushSource<int>();
+            return RunAsync(a.Zip(b, static (x, y) => x + y), a, b);
         }
 
         [Benchmark]
