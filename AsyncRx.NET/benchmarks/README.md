@@ -265,13 +265,17 @@ Notes:
 - The project targets `net10.0;net11.0`. Building it needs the .NET 11 SDK, as the AsyncRx CI
   pipeline already uses.
 - `System.Reactive.Async` targets `net11.0`, `netstandard2.0` and `netstandard2.1`. `net11.0` (the
-  default in these commands and the capture script) measures the `net11.0` build. `net10.0` runs the
-  `netstandard2.1` build, so a net10 vs net11 comparison mixes a different product build with the
-  runtime difference; use it as a reference point, not as a JIT-only comparison.
-- The `net11.0` library build is compiled with runtime-async; this project, its virtual-time driver
-  and `Microsoft.Reactive.Testing.Async` (which has no `net11.0` build) are not. So a net10 vs net11
-  delta on an S3 row includes the library build, and for the rows in
-  [Exceptions on the measured path](#exceptions-on-the-measured-path) the cost of exception handling,
+  default in these commands and the capture script) measures the `net11.0` build, which is compiled
+  with runtime async (`<Features>runtime-async=on</Features>`), so its `async` methods are run by the
+  runtime rather than by compiler-generated state machines. `net10.0` runs the `netstandard2.1` build,
+  so a net10 vs net11 comparison mixes a different product build with the runtime difference; use it as
+  a reference point, not as a JIT-only comparison.
+- The benchmark project itself and `Microsoft.Reactive.Testing.Async` are not compiled with runtime
+  async. `Microsoft.Reactive.Testing.Async` targets `netstandard2.0` and `net10.0` only, so the S3
+  (virtual-time) rows use its `net10.0` build on both TFMs: the `TestAsyncScheduler` harness is the
+  same code on both, and only the library under test changes. A net10 vs net11 delta on an S3 row
+  therefore includes the library build and, for the rows in
+  [Exceptions on the measured path](#exceptions-on-the-measured-path), the cost of exception handling,
   whose counts also differ between the two builds.
 - Run `--verify` on each TFM you measure (`-f net10.0` as well as `-f net11.0`). Each TFM loads a
   different build of the library, and the checks pin counts that a build difference could change.
