@@ -73,7 +73,7 @@ dotnet run -c Release -f net10.0 -- --filter *SelectBenchmarks*
 dotnet run -c Release -f net10.0 -- --anyCategories Time
 
 # Cross-runtime comparison in one table
-dotnet run -c Release -f net10.0 -- --filter *SelectBenchmarks* --runtimes net472 net8.0 net10.0
+dotnet run -c Release -f net10.0 -- --filter *SelectBenchmarks* --runtimes net472 net10.0 net11.0
 
 # Fast sanity pass (no statistics — just checks benchmarks execute)
 dotnet run -c Release -f net10.0 -- --filter * --job Dry
@@ -87,8 +87,9 @@ dotnet run -c Release -f net10.0 -- --filter *Merge* --profiler EP     # cross-p
 dotnet run -c Release -f net10.0 -- --filter *Select* --disasm         # JIT disassembly
 ```
 
-Note: `System.Reactive` currently tops out at `net8.0`, so net9/net10 runs execute the net8-compiled
-assembly on the newer runtime — they show JIT/runtime gains only. Product code-path changes need a
+Note: the project targets `net472;net10.0;net11.0`, matching `System.Reactive`. Its highest TFM is
+`net10.0`, so net11 runs execute the net10-compiled assembly on the newer runtime: they show
+JIT/runtime gains only. Building needs the .NET 11 SDK. Product code-path changes need a
 same-TFM before/after comparison, which is what the tools below provide.
 
 ## Before/after workflow (A/B)

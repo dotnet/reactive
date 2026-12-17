@@ -10,15 +10,15 @@ together with the environment they were measured on. See that script for the det
 Refuses to run with uncommitted changes unless -AllowDirty is passed.
 
 .EXAMPLE
-tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net10.0
+tools\capture-baseline.ps1 -Filter *SelectBenchmarks* -Framework net11.0
 
 .EXAMPLE
-tools\capture-baseline.ps1 -Filter * -Label pre-spike -ExtraArgs @('--runtimes','net8.0','net10.0')
+tools\capture-baseline.ps1 -Filter * -Label pre-spike -ExtraArgs @('--runtimes','net10.0','net11.0')
 #>
 [CmdletBinding()]
 param(
     [string] $Filter = '*',
-    [string] $Framework = 'net10.0',
+    [string] $Framework = 'net11.0',
     [string] $Label,
     [string[]] $ExtraArgs = @(),
     [switch] $AllowDirty,

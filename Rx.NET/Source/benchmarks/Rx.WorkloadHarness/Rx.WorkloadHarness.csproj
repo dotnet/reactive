@@ -3,13 +3,13 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <!-- Modern runtimes only: the diagnostics tooling (dotnet-counters/trace/monitor) targets .NET Core+. -->
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <PropertyGroup>
-    <AnalysisLevelNaming>7.0-none</AnalysisLevelNaming>
-    <AnalysisLevelPerformance>7.0-none</AnalysisLevelPerformance>
+    <AnalysisLevelNaming>11.0-none</AnalysisLevelNaming>
+    <AnalysisLevelPerformance>11.0-none</AnalysisLevelPerformance>
     <NoWarn>$(NoWarn);IDE1006</NoWarn>
   </PropertyGroup>
 

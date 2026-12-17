@@ -92,7 +92,7 @@ function Load-Results([string] $folder) {
             }
 
             # FullName does not identify the job. A run with several jobs (for example
-            # '--runtimes net8.0 net10.0') has one row per job with the same FullName, so the key
+            # '--runtimes net10.0 net11.0') has one row per job with the same FullName, so the key
             # also carries the job, taken from DisplayInfo ('Type.Method: <job> [params]'). The random
             # 'Job-XXXXXX' id is dropped so that the same job matches across two runs. A single
             # default job keeps the bare FullName, so existing baselines still match.

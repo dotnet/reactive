@@ -20,7 +20,7 @@ namespace AsyncRx.WorkloadHarness
     /// Microbenchmarks under-report that system-level cost. Prints its PID and runs until Ctrl+C.
     /// </summary>
     /// <remarks>
-    /// Usage: <c>dotnet run -c Release -f net10.0 -- [buffer|select|merge|groupby] [--rate-ms N] [--seconds N]</c>.
+    /// Usage: <c>dotnet run -c Release -f net11.0 -- [buffer|select|merge|groupby] [--rate-ms N] [--seconds N]</c>.
     /// <c>--seconds 0</c> (the default) runs until Ctrl+C.
     /// <c>--rate-ms 0</c> (the default) runs a free-running producer that awaits each <c>OnNextAsync</c> into a
     /// subject, so the pipeline runs as fast as its backpressure allows. <c>--rate-ms N</c> (N &gt;= 1) uses

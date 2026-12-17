@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net472;net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net472;net10.0;net11.0</TargetFrameworks>
     <Optimize>true</Optimize>
     <IsPackable>false</IsPackable>
 
@@ -28,19 +28,29 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <!--
       EtwProfiler + hardware counters (Windows). The EventPipe / Disassembly / Threading diagnosers
       ship in the core BenchmarkDotNet package. Together they enable the opt-in profiler and disasm
       CLI switches used by the profiling / telemetry feedback loop.
     -->
-    <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.15.8" />
+    <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.16.0-preview.2" />
+  </ItemGroup>
+
+  <!--
+    On net472, BenchmarkDotNet 0.16.0-preview.2 brings in System.Text.Json 10.0.11, which has
+    known high-severity advisories (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). Pin a patched
+    version. Not needed on net10.0/net11.0, which use the framework's own copy.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
   <!--
     Reference the product projects directly (not via the test project), so the benchmark graph no
-    longer drags in MSTest / xUnit / the whole test assembly. System.Reactive (max net8.0) resolves
-    to its net472 output for the net472 TFM and its net8.0 output for net8/net9/net10.
+    longer drags in MSTest / xUnit / the whole test assembly. The TFMs match the product's: net472 resolves
+    to System.Reactive's net472 build, and net10.0/net11.0 both resolve to its net10.0 build (the product's
+    highest TFM), so a net10 vs net11 run differs only in the runtime.
   -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\System.Reactive\System.Reactive.csproj" />

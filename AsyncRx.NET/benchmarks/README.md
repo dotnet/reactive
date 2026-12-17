@@ -171,42 +171,44 @@ disposed, and the disconnect runs one delay later. `--verify` checks that the di
 cd Benchmarks.System.Reactive.Async
 
 # Check the benchmark infrastructure first: sources, sinks and the virtual-time pump
-dotnet run -c Release -f net10.0 -- --verify
+dotnet run -c Release -f net11.0 -- --verify
 
-# Everything (long!) on .NET 10
-dotnet run -c Release -f net10.0 -- --filter *
+# Everything (long!) on .NET 11
+dotnet run -c Release -f net11.0 -- --filter *
 
 # One class / one category
-dotnet run -c Release -f net10.0 -- --filter *SelectBenchmarks*
-dotnet run -c Release -f net10.0 -- --anyCategories Time
+dotnet run -c Release -f net11.0 -- --filter *SelectBenchmarks*
+dotnet run -c Release -f net11.0 -- --anyCategories Time
 
 # Cross-runtime comparison in one table
-dotnet run -c Release -f net10.0 -- --filter *SelectBenchmarks* --runtimes net8.0 net9.0 net10.0
+dotnet run -c Release -f net11.0 -- --filter *SelectBenchmarks* --runtimes net10.0 net11.0
 
 # Fast sanity pass (no statistics: just checks benchmarks execute)
-dotnet run -c Release -f net10.0 -- --filter * --job Dry
+dotnet run -c Release -f net11.0 -- --filter * --job Dry
 
 # Count thread-pool work items and lock contentions (useful for the task-pool rows)
-dotnet run -c Release -f net10.0 -- --filter *ObserveOnBenchmarks* --threading
+dotnet run -c Release -f net11.0 -- --filter *ObserveOnBenchmarks* --threading
 ```
 
 Opt-in profiling works as in the Rx suite (`--profiler ETW`, `--profiler EP`, `--disasm`).
 
 Notes:
 
-- The project targets `net8.0;net9.0;net10.0`. Building it needs the .NET 10 SDK, as the AsyncRx CI
+- The project targets `net10.0;net11.0`. Building it needs the .NET 11 SDK, as the AsyncRx CI
   pipeline already uses.
-- `System.Reactive.Async` targets `netstandard2.0` and `netstandard2.1`; every runtime here executes
-  the `netstandard2.1` build, so cross-runtime runs show JIT/runtime gains only.
+- `System.Reactive.Async` targets `net11.0`, `netstandard2.0` and `netstandard2.1`. `net11.0` (the
+  default in these commands and the capture script) measures the `net11.0` build. `net10.0` runs the
+  `netstandard2.1` build, so a net10 vs net11 comparison mixes a different product build with the
+  runtime difference; use it as a reference point, not as a JIT-only comparison.
 
 ## Before/after workflow (A/B)
 
 ```powershell
 # 1. On the baseline commit:
-tools\capture-baseline.ps1 -Filter * -Framework net10.0
+tools\capture-baseline.ps1 -Filter * -Framework net11.0
 
 # 2. Check out the candidate commit (or apply your change), then:
-tools\capture-baseline.ps1 -Filter * -Framework net10.0
+tools\capture-baseline.ps1 -Filter * -Framework net11.0
 
 # 3. Compare the two stamped folders:
 tools\compare-results.ps1 -Baseline baselines\2026-07-01-abc1234 -Candidate baselines\2026-07-02-def5678 -ThresholdPercent 5
@@ -225,7 +227,7 @@ give allocation changes more weight than timing changes.
 
 ```powershell
 cd AsyncRx.WorkloadHarness
-dotnet run -c Release -f net10.0 -- merge                       # runs until Ctrl+C, prints its PID
+dotnet run -c Release -f net11.0 -- merge                       # runs until Ctrl+C, prints its PID
 dotnet-counters monitor -p <pid> System.Runtime                 # from a second terminal
 ```
 
