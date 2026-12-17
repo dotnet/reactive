@@ -12,8 +12,10 @@ using Benchmarks.System.Reactive.Async.Infrastructure;
 namespace Benchmarks.System.Reactive.Async.Operators.StandardSequence
 {
     /// <summary>
-    /// S1 (gated sweep): <c>GroupByUntil</c> partitions into 8 keyed groups whose duration never fires, so it
-    /// measures the per-element routing and duration bookkeeping. <c>_Flattened</c> subscribes every group.
+    /// S1 (gated sweep): <c>GroupByUntil</c> partitions into 8 keyed groups whose duration never fires. The
+    /// per-element cost is the routing: a dictionary lookup and the group's queue-lock observer. The duration is set
+    /// up once per group (the selector call and its subscription), 8 times per invocation, never per element.
+    /// <c>_Flattened</c> subscribes every group.
     /// </summary>
     [BenchmarkCategory("StandardSequence")]
     public class GroupByUntilBenchmarks : GatedOperatorBenchmarkBase
