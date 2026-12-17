@@ -17,47 +17,22 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// Sanity checks for the benchmark infrastructure, run with <c>--verify</c>. It checks that the sources, sinks and <see cref="Microsoft.Reactive.Testing.Async.TestAsyncScheduler"/> deliver what the
     /// benchmarks assume before any time is spent measuring them.
     /// </summary>
-    public static class SelfCheck
+    /// <remarks>
+    /// The class is partial so that each group of checks can live in its own file next to this one: a group adds a
+    /// <c>private static async Task Run...ChecksAsync()</c> method that calls <see cref="Check"/>, and one call to it in
+    /// <see cref="RunAsync"/>.
+    /// </remarks>
+    public static partial class SelfCheck
     {
         private const int N = 1_000;
         private const long PeriodTicks = 10;
         private static readonly TimeSpan Guard = TimeSpan.FromSeconds(30);
 
+        private static int _failures;
+
         public static async Task<int> RunAsync()
         {
-            var failures = 0;
-
-            async Task Check(string name, Func<Task<string?>> check)
-            {
-                var stopwatch = Stopwatch.StartNew();
-                string? problem;
-                try
-                {
-                    // On a pool thread, so that a pipeline that hangs synchronously (in the TestAsyncScheduler pump or on
-                    // ImmediateAsyncScheduler) cannot block the guard below.
-                    var run = Task.Run(check);
-                    var finished = await Task.WhenAny(run, Task.Delay(Guard)).ConfigureAwait(false);
-                    problem = finished == run ? await run.ConfigureAwait(false) : $"did not finish within {Guard.TotalSeconds} s";
-                }
-                catch (Exception ex)
-                {
-                    problem = ex.GetType().Name + ": " + ex.Message;
-                    if (Environment.GetEnvironmentVariable("ASYNCRX_BENCH_VERBOSE") == "1")
-                    {
-                        problem += Environment.NewLine + ex;
-                    }
-                }
-
-                if (problem == null)
-                {
-                    Console.WriteLine($"  PASS  {name} ({stopwatch.ElapsedMilliseconds} ms)");
-                }
-                else
-                {
-                    failures++;
-                    Console.WriteLine($"  FAIL  {name}: {problem}");
-                }
-            }
+            _failures = 0;
 
             Console.WriteLine("AsyncRx benchmark self-check (N = " + N + "):");
 
@@ -400,8 +375,40 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                     : $"{Describe(o)}, timeline ended at tick {scheduler.Clock} (expected {expectedEnd})");
             });
 
-            Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
-            return failures == 0 ? 0 : 1;
+            Console.WriteLine(_failures == 0 ? "All checks passed." : $"{_failures} check(s) failed.");
+            return _failures == 0 ? 0 : 1;
+        }
+
+        private static async Task Check(string name, Func<Task<string?>> check)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            string? problem;
+            try
+            {
+                // On a pool thread, so that a pipeline that hangs synchronously (in the TestAsyncScheduler pump or on
+                // ImmediateAsyncScheduler) cannot block the guard below.
+                var run = Task.Run(check);
+                var finished = await Task.WhenAny(run, Task.Delay(Guard)).ConfigureAwait(false);
+                problem = finished == run ? await run.ConfigureAwait(false) : $"did not finish within {Guard.TotalSeconds} s";
+            }
+            catch (Exception ex)
+            {
+                problem = ex.GetType().Name + ": " + ex.Message;
+                if (Environment.GetEnvironmentVariable("ASYNCRX_BENCH_VERBOSE") == "1")
+                {
+                    problem += Environment.NewLine + ex;
+                }
+            }
+
+            if (problem == null)
+            {
+                Console.WriteLine($"  PASS  {name} ({stopwatch.ElapsedMilliseconds} ms)");
+            }
+            else
+            {
+                _failures++;
+                Console.WriteLine($"  FAIL  {name}: {problem}");
+            }
         }
 
         private static async Task<string?> Timed<TResult>(
