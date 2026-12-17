@@ -13,7 +13,7 @@ using Benchmarks.System.Reactive.Infrastructure;
 namespace Benchmarks.System.Reactive.Operators.Binding
 {
     /// <summary>
-    /// S2: multicast overloads with a distinct sink or subject from those in <see cref="PublishBenchmarks"/>,
+    /// S1: multicast overloads with a distinct sink or subject from those in <see cref="PublishBenchmarks"/>,
     /// <see cref="ReplayBenchmarks"/> and <see cref="RefCountBenchmarks"/>, each with one subscriber:
     /// <list type="bullet">
     /// <item><c>Publish_Selector</c> — <c>Publish(selector)</c>, the self-connecting <c>Multicast&lt;TSource,
@@ -39,12 +39,12 @@ namespace Benchmarks.System.Reactive.Operators.Binding
 
         [Benchmark]
         public void Publish_Selector() =>
-            Observable.Range(1, N).Publish(static xs => xs).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Publish(static xs => xs).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Publish_InitialValue()
         {
-            var connectable = Observable.Range(1, N).Publish(0);
+            var connectable = BenchmarkSources.Range(1, N).Publish(0);
             var subscription = connectable.SubscribeConsume(Consumer);
 
             using (connectable.Connect())
@@ -55,13 +55,13 @@ namespace Benchmarks.System.Reactive.Operators.Binding
 
         [Benchmark]
         public void Replay_Selector() =>
-            Observable.Range(1, N).Replay(static xs => xs).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Replay(static xs => xs).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Replay_BufferSize_Window()
         {
             var scheduler = ReuseScheduler();
-            var connectable = Observable.Range(1, N).Replay(64, ReplayWindow, scheduler);
+            var connectable = BenchmarkSources.Range(1, N).Replay(64, ReplayWindow, scheduler);
             var subscription = connectable.SubscribeConsume(Consumer);
 
             using (connectable.Connect())
@@ -76,7 +76,7 @@ namespace Benchmarks.System.Reactive.Operators.Binding
         {
             var scheduler = ReuseScheduler();
 
-            Observable.Range(1, N).Publish().RefCount(DisconnectDelay, scheduler).SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Publish().RefCount(DisconnectDelay, scheduler).SubscribeConsume(Consumer);
 
             scheduler.Start();
         }

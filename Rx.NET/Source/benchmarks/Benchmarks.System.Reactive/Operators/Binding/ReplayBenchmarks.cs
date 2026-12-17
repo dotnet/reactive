@@ -13,7 +13,7 @@ using Benchmarks.System.Reactive.Infrastructure;
 namespace Benchmarks.System.Reactive.Operators.Binding
 {
     /// <summary>
-    /// S2 multicast with replay: <c>Replay</c> buffers past elements for late subscribers. A prime allocation
+    /// S1 multicast with replay: <c>Replay</c> buffers past elements for late subscribers. A prime allocation
     /// candidate (the replay buffer). <c>BufferSize == 0</c> replays the entire stream; otherwise a bounded window.
     /// </summary>
     [BenchmarkCategory("Binding")]
@@ -33,7 +33,7 @@ namespace Benchmarks.System.Reactive.Operators.Binding
         [Benchmark]
         public void Replay()
         {
-            var source = Observable.Range(1, N);
+            var source = BenchmarkSources.Range(1, N);
             var connectable = BufferSize == 0 ? source.Replay() : source.Replay(BufferSize);
 
             var subscriptions = new IDisposable[Subscribers];

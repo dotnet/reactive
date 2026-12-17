@@ -13,7 +13,7 @@ using Benchmarks.System.Reactive.Infrastructure;
 namespace Benchmarks.System.Reactive.Operators.Binding
 {
     /// <summary>
-    /// S2: <c>Multicast</c> shares a source through an explicit subject; <c>AutoConnect</c> connects a published
+    /// S1: <c>Multicast</c> shares a source through an explicit subject; <c>AutoConnect</c> connects a published
     /// source automatically once the required number of subscribers attach.
     /// </summary>
     [BenchmarkCategory("Binding")]
@@ -22,7 +22,7 @@ namespace Benchmarks.System.Reactive.Operators.Binding
         [Benchmark]
         public void Multicast()
         {
-            var connectable = Observable.Range(1, N).Multicast(new Subject<int>());
+            var connectable = BenchmarkSources.Range(1, N).Multicast(new Subject<int>());
             using (connectable.SubscribeConsume(Consumer))
             using (connectable.Connect())
             {
@@ -30,6 +30,6 @@ namespace Benchmarks.System.Reactive.Operators.Binding
         }
 
         [Benchmark]
-        public void AutoConnect() => Observable.Range(1, N).Publish().AutoConnect(1).SubscribeConsume(Consumer);
+        public void AutoConnect() => BenchmarkSources.Range(1, N).Publish().AutoConnect(1).SubscribeConsume(Consumer);
     }
 }

@@ -13,7 +13,7 @@ using Benchmarks.System.Reactive.Infrastructure;
 namespace Benchmarks.System.Reactive.Operators.Binding
 {
     /// <summary>
-    /// Multicast-category exemplar (S2): <c>Publish</c> fans a single cold source out to M subscribers via
+    /// Multicast-category exemplar (S1): <c>Publish</c> fans a single cold source out to M subscribers via
     /// <c>Connect()</c>. Sweeps subscriber count to expose the multicast dispatch cost.
     /// </summary>
     [BenchmarkCategory("Binding")]
@@ -30,7 +30,7 @@ namespace Benchmarks.System.Reactive.Operators.Binding
         [Benchmark]
         public void Publish()
         {
-            var connectable = Observable.Range(1, N).Publish();
+            var connectable = BenchmarkSources.Range(1, N).Publish();
 
             var subscriptions = new IDisposable[Subscribers];
             for (var i = 0; i < Subscribers; i++)

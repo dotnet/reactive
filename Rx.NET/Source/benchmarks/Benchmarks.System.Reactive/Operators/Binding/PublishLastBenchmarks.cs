@@ -10,14 +10,14 @@ using Benchmarks.System.Reactive.Infrastructure;
 
 namespace Benchmarks.System.Reactive.Operators.Binding
 {
-    /// <summary>S2: <c>PublishLast</c> (AsyncSubject-backed) multicasts only the final element on completion.</summary>
+    /// <summary>S1: <c>PublishLast</c> (AsyncSubject-backed) multicasts only the final element on completion.</summary>
     [BenchmarkCategory("Binding")]
     public class PublishLastBenchmarks : OperatorBenchmarkBase
     {
         [Benchmark]
         public void PublishLast()
         {
-            var connectable = Observable.Range(1, N).PublishLast();
+            var connectable = BenchmarkSources.Range(1, N).PublishLast();
             using (connectable.SubscribeConsume(Consumer))
             using (connectable.Connect())
             {
