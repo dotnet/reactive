@@ -18,6 +18,13 @@ namespace Benchmarks.System.Reactive.Async.Operators.Conversions
     /// <c>Task</c> and <c>Task&lt;T&gt;</c>, a pending <c>Task&lt;T&gt;</c> completed after subscription, and the
     /// lower-level <c>AcceptAsync</c> that pushes a completed task's result straight into an observer.
     /// </summary>
+    /// <remarks>
+    /// <c>TaskOfT_Pending</c> uses a <see cref="TaskCompletionSource{TResult}"/> with default options, so
+    /// <c>SetResult</c> runs the library's continuation (registered with
+    /// <c>TaskContinuationOptions.ExecuteSynchronously</c>) inline: the value and completion reach the sink before
+    /// <c>SetResult</c> returns, and the row stays on the benchmark thread. It measures the library's pending-task
+    /// path, with no thread-pool hop of the benchmark's own.
+    /// </remarks>
     [BenchmarkCategory("Conversions")]
     public class TaskToAsyncObservableBenchmarks
     {
@@ -40,7 +47,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Conversions
         [Benchmark]
         public async ValueTask TaskOfT_Pending()
         {
-            var tcs = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var tcs = new TaskCompletionSource<int>();
             var sink = Sinks.For<int>(_consumer);
             await tcs.Task.ToAsyncObservable().SubscribeAsync(sink).ConfigureAwait(false);
             tcs.SetResult(42);
