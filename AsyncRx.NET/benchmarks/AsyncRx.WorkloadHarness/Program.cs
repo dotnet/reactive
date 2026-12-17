@@ -24,8 +24,10 @@ namespace AsyncRx.WorkloadHarness
     /// <c>--seconds 0</c> (the default) runs until Ctrl+C.
     /// <c>--rate-ms 0</c> (the default) runs a free-running producer that awaits each <c>OnNextAsync</c> into a
     /// subject, so the pipeline runs as fast as its backpressure allows. <c>--rate-ms N</c> (N &gt;= 1) uses
-    /// <c>AsyncObservable.Interval</c> instead; on Windows, timer resolution makes intervals under ~15 ms
-    /// inaccurate. Then, in another shell: <c>dotnet-counters monitor -p &lt;pid&gt; System.Runtime</c>.
+    /// <c>AsyncObservable.Interval</c> instead, shared through <c>Publish().RefCount()</c> so that a workload that
+    /// subscribes the source more than once (<c>merge</c>) still runs one timer, as the subject mode runs one
+    /// producer. On Windows, timer resolution makes intervals under ~15 ms inaccurate. Then, in another shell:
+    /// <c>dotnet-counters monitor -p &lt;pid&gt; System.Runtime</c>.
     /// </remarks>
     internal static class Program
     {
@@ -83,7 +85,9 @@ namespace AsyncRx.WorkloadHarness
 
             var observed = 0L;
             var subject = rateMs == 0 ? new SequentialSimpleAsyncSubject<long>() : null;
-            IAsyncObservable<long> source = subject ?? AsyncObservable.Interval(TimeSpan.FromMilliseconds(rateMs));
+            // Interval is cold: each subscription starts its own timer. Share one, so "merge" (which subscribes the
+            // source three times) has one producer in both modes.
+            IAsyncObservable<long> source = subject ?? AsyncObservable.Interval(TimeSpan.FromMilliseconds(rateMs)).Publish().RefCount();
             var subscription = await BuildPipeline(workload, source)
                 .SubscribeAsync(_ => Interlocked.Increment(ref observed))
                 .ConfigureAwait(false);

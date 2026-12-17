@@ -254,7 +254,8 @@ Workloads: `buffer` (default; allocates a list per batch as a visible GC signal)
 `merge` and `groupby` (a gate per element; the gate completes inline, so `ThreadPool Completed Work Item
 Count` should not grow with the element rate). By default a
 free-running producer awaits each `OnNextAsync` into a subject (`--rate-ms 0`); `--rate-ms N` uses
-`AsyncObservable.Interval` instead (timer resolution makes small intervals inaccurate on Windows). Use
+one shared `AsyncObservable.Interval` instead, so `merge`'s three branches see one timer in both modes
+(timer resolution makes small intervals inaccurate on Windows). Use
 `--seconds N` for a bounded run.
 
 ## Known gaps
