@@ -4,7 +4,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reactive.Concurrency;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Threading.Tasks;
 
 using Benchmarks.System.Reactive.Async.Operators.StandardSequence;
@@ -200,6 +202,82 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 await subscription.DisposeAsync();
                 return beforeSecond == 0 ? Expect(first, N, completed: true) ?? Expect(second, N, completed: true) : $"{beforeSecond} values before the second subscription";
             });
+
+            await Check("Early termination: Any and IsEmpty over a hot source take 1 push", async () =>
+            {
+                var (any, anyPushes) = await RunUntilDoneCountingAsync(N, static s => s.Any());
+                var (empty, emptyPushes) = await RunUntilDoneCountingAsync(N, static s => s.IsEmpty());
+                return Expect(any, 1, completed: true) ?? Expect(empty, 1, completed: true)
+                    ?? (anyPushes == 1 && emptyPushes == 1 ? null : $"{anyPushes} and {emptyPushes} pushes");
+            });
+
+            // TakeSkipBenchmarks.Take.
+            await Check("Early termination: Take(N/2) over a hot source delivers N/2 and stops after N/2 pushes", async () =>
+            {
+                var (o, pushes) = await RunUntilDoneCountingAsync(N, static s => s.Take(N / 2));
+                return Expect(o, N / 2, completed: true) ?? (pushes == N / 2 ? null : $"{pushes} pushes");
+            });
+
+            // SkipUntilTakeUntilObservableBenchmarks.
+            await Check("Hot: SkipUntil(other) triggered halfway delivers N/2", () =>
+                TriggeredHalfway(static (source, trigger) => source.SkipUntil(trigger)));
+
+            await Check("Hot: TakeUntil(other) triggered halfway delivers N/2", () =>
+                TriggeredHalfway(static (source, trigger) => source.TakeUntil(trigger)));
+
+            // ReplayBenchmarks, ReplayTimeBenchmarks and PublishReplayVariantBenchmarks: the live subscriber receives
+            // every element, whatever the buffer, and everything runs inside ConnectAsync.
+            await Check("Replay(16) delivers N inside ConnectAsync", () =>
+                Connected(BenchmarkSources.Range(N).Replay(16)));
+
+            await Check("Replay(16, scheduler) on the immediate scheduler delivers N inside ConnectAsync", () =>
+                Connected(BenchmarkSources.Range(N).Replay(16, ImmediateAsyncScheduler.Instance)));
+
+            await Check("Replay(window) delivers N inside ConnectAsync", () =>
+                Connected(BenchmarkSources.Range(N).Replay(TimeSpan.FromDays(1))));
+
+            await Check("Replay(16, window) delivers N inside ConnectAsync", () =>
+                Connected(BenchmarkSources.Range(N).Replay(16, TimeSpan.FromDays(1))));
+
+            // LateSubscriberBenchmarks and LateSubscriberBoundedBenchmarks.
+            await Check("A late subscriber to a completed replay subject receives N", () =>
+                LateSubscriber(new SequentialReplayAsyncSubject<int>(), N));
+
+            await Check("A late subscriber to a completed replay subject with a buffer of 16 receives 16", () =>
+                LateSubscriber(new SequentialReplayAsyncSubject<int>(16), 16));
+        }
+
+        // Pushes N/2 elements, fires the trigger, pushes the other N/2, then completes the source.
+        private static async Task<string?> TriggeredHalfway(Func<PushSource<int>, PushSource<int>, IAsyncObservable<int>> build)
+        {
+            var source = new PushSource<int>();
+            var trigger = new PushSource<int>();
+            var o = new CountingAsyncObserver<int>();
+            await build(source, trigger).SubscribeAsync(o);
+            await source.PushAsync(0, N / 2);
+            await trigger.OnNextAsync(0);
+            await source.PushAsync(N / 2, N - N / 2);
+            await source.OnCompletedAsync();
+            return o.Completion.IsSet ? Expect(o, N / 2, completed: true) : "did not complete synchronously";
+        }
+
+        private static async Task<string?> Connected(IConnectableAsyncObservable<int> source)
+        {
+            var o = new CountingAsyncObserver<int>();
+            await source.SubscribeAsync(o);
+            var connection = await source.ConnectAsync();
+            var synchronous = o.Completion.IsSet;
+            await o.Completion.WaitAsync();
+            await connection.DisposeAsync();
+            return synchronous ? Expect(o, N, completed: true) : "did not complete inside ConnectAsync";
+        }
+
+        private static async Task<string?> LateSubscriber(SequentialReplayAsyncSubject<int> subject, long expected)
+        {
+            await subject.PushAndCompleteAsync(N);
+            var o = new CountingAsyncObserver<int>();
+            await subject.SubscribeAwaitAsync(o, o.Completion);
+            return Expect(o, expected, completed: true);
         }
 
         // Pump.RunUntilDoneAsync with a counting observer: pushes 1..n into a hot source, stopping once the observer
