@@ -26,9 +26,9 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
     /// <see cref="ScalarSchedulerInlineBenchmarks"/> covers the same rows on the schedulers that run the work inline.
     /// </para>
     /// <para>
-    /// Each invocation blocks until the sequence terminates (<c>SubscribeBlocking</c>), which adds one
-    /// <c>ManualResetEventSlim</c> per call. That cost is the same on every scheduler, so compare the rows of this class
-    /// with each other. <c>NewThread</c> starts a thread for each work item, so expect it to be much slower.
+    /// Each invocation blocks until the sequence terminates (<c>SubscribeBlocking</c>), which adds one small blocking
+    /// observer per call and a wait on a reused <c>ManualResetEventSlim</c>. That cost is the same on every scheduler, so
+    /// compare the rows of this class with each other. <c>NewThread</c> starts a thread for each work item, so expect it to be much slower.
     /// </para>
     /// </remarks>
     [BenchmarkCategory("Concurrency", "CrossThread")]

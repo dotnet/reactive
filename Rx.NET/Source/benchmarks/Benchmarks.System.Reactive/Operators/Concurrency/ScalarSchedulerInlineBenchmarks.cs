@@ -22,8 +22,8 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
     /// <remarks>
     /// <para>
     /// These are the inline counterparts of <see cref="ScalarSchedulerBenchmarks"/>, which covers the schedulers that
-    /// run the work on another thread. They use the same blocking sink (<c>SubscribeBlocking</c>, one
-    /// <c>ManualResetEventSlim</c> per call) so the two classes' rows can be compared directly. Here the sequence
+    /// run the work on another thread. They use the same blocking sink (<c>SubscribeBlocking</c>, one blocking
+    /// observer per call over a reused wait handle) so the two classes' rows can be compared directly. Here the sequence
     /// has already terminated when <c>Subscribe</c> returns, so the wait never blocks.
     /// </para>
     /// <para>

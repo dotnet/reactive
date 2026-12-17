@@ -70,25 +70,34 @@ namespace Benchmarks.System.Reactive.Infrastructure
     /// unexpected error is thrown from <see cref="Wait"/>, on the benchmark thread.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// <see cref="Wait"/> gives up after <see cref="WaitTimeout"/> and throws a <see cref="TimeoutException"/>. A
     /// pipeline that never terminates (for example one that loses its <c>OnCompleted</c>) then fails its benchmark
     /// with a clear message, instead of hanging the whole run. The limit is far longer than any single invocation of
     /// the rows that block, so it never cuts short a real measurement.
+    /// </para>
+    /// <para>
+    /// The observer does not own its wait handle: the caller passes in a reset <see cref="ManualResetEventSlim"/>.
+    /// <see cref="SinkExtensions.SubscribeBlocking{T}"/> reuses one per thread, so a blocking row's Allocated column
+    /// shows the pipeline and this small observer, not a new wait handle (and, when the wait blocks, its kernel
+    /// event) on every call.
+    /// </para>
     /// </remarks>
-    public sealed class BlockingObserver<T> : IObserver<T>, IDisposable
+    public sealed class BlockingObserver<T> : IObserver<T>
     {
         /// <summary>How long <see cref="Wait"/> blocks before it treats the pipeline as hung.</summary>
         public static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(60);
 
         private readonly Consumer _consumer;
         private readonly bool _allowErrors;
-        private readonly ManualResetEventSlim _done = new(false);
+        private readonly ManualResetEventSlim _done;
         private Exception _unexpected;
 
-        public BlockingObserver(Consumer consumer, bool allowErrors = false)
+        public BlockingObserver(Consumer consumer, bool allowErrors, ManualResetEventSlim done)
         {
             _consumer = consumer;
             _allowErrors = allowErrors;
+            _done = done;
         }
 
         public void OnNext(T value) => _consumer.Consume(value);
@@ -121,8 +130,6 @@ namespace Benchmarks.System.Reactive.Infrastructure
                 throw new UnexpectedBenchmarkErrorException(_unexpected);
             }
         }
-
-        public void Dispose() => _done.Dispose();
     }
 
     public static class SinkExtensions
@@ -160,8 +167,9 @@ namespace Benchmarks.System.Reactive.Infrastructure
         /// The unsynchronised read/write is a benign race: reference reads and writes are atomic, the field is read
         /// once per call, and the returned observer is always checked to wrap the caller's consumer. If two consumers
         /// alternate (e.g. concurrent benchmarks in one process) each call simply falls back to allocating a new
-        /// observer — still correct, just not allocation-free. <see cref="BlockingObserver{T}"/> is stateful (it owns
-        /// a wait handle) and is deliberately not cached.
+        /// observer — still correct, just not allocation-free. <see cref="BlockingObserver{T}"/> is stateful (it
+        /// records the terminal event) and is deliberately not cached; <see cref="SubscribeBlocking{T}"/> reuses only
+        /// its wait handle.
         /// </remarks>
         private static class ObserverCache<T>
         {
@@ -190,14 +198,30 @@ namespace Benchmarks.System.Reactive.Infrastructure
             }
         }
 
+        // The wait handle SubscribeBlocking reuses on this thread. It is taken out while a call uses it, and put back
+        // only after that call's pipeline has terminated, so no pipeline can set it during a later call.
+        [ThreadStatic]
+        private static ManualResetEventSlim t_blockingDone;
+
         /// <summary>Subscribes, consumes every value, and blocks until the sequence terminates. For async pipelines.</summary>
+        /// <remarks>
+        /// The wait handle is reused across calls on the same thread. If the wait fails (the pipeline hung, or ended in
+        /// an unexpected error), the handle is abandoned rather than reused or disposed: a hung pipeline may still set
+        /// it later, and that must not complete a later call early or throw on a disposed handle.
+        /// </remarks>
         public static void SubscribeBlocking<T>(this IObservable<T> source, Consumer consumer, bool allowErrors = false)
         {
-            using var observer = new BlockingObserver<T>(consumer, allowErrors);
+            var done = t_blockingDone ?? new ManualResetEventSlim(false);
+            t_blockingDone = null;
+            done.Reset();
+
+            var observer = new BlockingObserver<T>(consumer, allowErrors, done);
             using (source.Subscribe(observer))
             {
                 observer.Wait();
             }
+
+            t_blockingDone = done;
         }
     }
 }
