@@ -24,8 +24,10 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// <c>Timeout_DateTimeOffset_Other</c> has a deadline half way through the timeline, half a period off the
     /// pushes, and then switches to a one-element fallback. The switch disposes the source subscription, so the
     /// remaining pushes reach no observer: the row is N/2 deliveries, a switch and N/2 driver steps.</item>
-    /// <item><c>Timeout_Selector_NeverFires</c> and <c>Timeout_FirstTimeout_Selector_Other</c> restart a
-    /// per-element timeout observable (a one-shot timer of 100 periods) on every element, so neither fires.</item>
+    /// <item><c>Timeout_Selector_NeverFires</c> and <c>Timeout_FirstTimeout_Selector_Other_NeverFires</c> restart a
+    /// per-element timeout observable (a one-shot timer of 100 periods) on every element, so neither fires. The
+    /// second row measures the overload with a first timeout and a fallback (<c>_Other</c>); the fallback never
+    /// runs.</item>
     /// </list>
     /// The duration timers are built once per run, inside the build lambda, on the run's scheduler. The selector
     /// rows capture them, so they allocate one closure per run.
@@ -71,7 +73,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
             });
 
         [Benchmark]
-        public ValueTask Timeout_FirstTimeout_Selector_Other() =>
+        public ValueTask Timeout_FirstTimeout_Selector_Other_NeverFires() =>
             RunTimedAsync(0, static (source, scheduler, _) =>
             {
                 var timeout = AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 100), scheduler);
