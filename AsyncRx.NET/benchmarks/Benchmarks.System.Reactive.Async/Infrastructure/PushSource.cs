@@ -17,6 +17,7 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// The library subjects copy their observer list on every <c>OnNextAsync</c> (<c>SimpleAsyncSubject</c>) or
     /// take an <c>AsyncGate</c> (Behavior/Replay). Pushing through this type keeps that cost out of operator
     /// benchmarks; <c>SubjectBenchmarks</c> measures the subjects themselves.
+    /// </para>
     /// <para>
     /// It supports one live subscription at a time: <see cref="SubscribeAsync"/> throws while an observer is
     /// subscribed, and disposing the subscription detaches it so the source can be subscribed again (as
