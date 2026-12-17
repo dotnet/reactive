@@ -13,7 +13,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Aggregates
 {
     /// <summary>
     /// S1 (variant sweep): the <c>double?</c> Sum, Min, Max and Average overloads over a pre-typed source in
-    /// which every eighth element is null and the values are small (<c>i &amp; 63</c>).
+    /// which every eighth element (index 7, 15, ...) is null and the values are small (<c>i &amp; 63</c>). The first
+    /// element is a value, so at N = 1 the rows take the non-null path.
     /// </summary>
     [BenchmarkCategory("Aggregates")]
     public class TypedAggregatesNullableDoubleBenchmarks : OperatorVariantBenchmarkBase
@@ -26,7 +27,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Aggregates
             var items = new double?[N];
             for (var i = 0; i < items.Length; i++)
             {
-                items[i] = (i & 7) == 0 ? null : i & 63;
+                items[i] = (i & 7) == 7 ? null : i & 63;
             }
 
             _source = new ArrayAsyncSource<double?>(items);
