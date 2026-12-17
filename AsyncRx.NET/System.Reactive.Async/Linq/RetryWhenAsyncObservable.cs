@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace System.Reactive.Linq
 {
     // RetryWhen's observable: the source's error is the signal to the handler, its completion terminates.
-    internal sealed class RetryWhenAsyncObservable<TSource, TSignal> : AsyncObservableBase<TSource>
+    internal sealed class RetryWhenAsyncObservable<TSource, TSignal> : OperatorAsyncObservableBase<TSource>
     {
         private readonly IAsyncObservable<TSource> _source;
         private readonly Func<IAsyncObservable<Exception>, IAsyncObservable<TSignal>> _handler;
