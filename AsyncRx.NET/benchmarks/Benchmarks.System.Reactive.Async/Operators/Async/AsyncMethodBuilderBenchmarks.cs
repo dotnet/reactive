@@ -23,20 +23,17 @@ namespace Benchmarks.System.Reactive.Async.Operators.Async
     /// <remarks>
     /// KNOWN GAP: when the method completes synchronously (no await, or awaiting an already-completed task), the
     /// builder's <c>TaskObservable</c> emits the value but never calls <c>OnCompletedAsync</c>, so a subscriber
-    /// waiting for termination hangs. That path is not measured; restore the commented-out row when the library
-    /// is fixed.
+    /// waiting for termination hangs. That path is not measured. The builder is tracked in
+    /// https://github.com/dotnet/reactive/issues/2369.
     /// </remarks>
     [BenchmarkCategory("Async")]
     public class AsyncMethodBuilderBenchmarks
     {
         private readonly Consumer _consumer = new();
 
-        // KNOWN GAP (see remarks): hangs, because the synchronous-completion path never completes.
-        // [Benchmark]
-        // public ValueTask AsyncMethod_Synchronous() => ReturnAsync(42).SubscribeConsumeAsync(_consumer);
-        //
-        // [AsyncMethodBuilder(typeof(AsyncObservableMethodBuilder<>))]
-        // private static async IAsyncObservable<int> ReturnAsync(int value) => value;
+        // KNOWN GAP (see remarks): no AsyncMethod_Synchronous row. An async method that returns without awaiting
+        // emits its value and never completes, so the row would hang
+        // (https://github.com/dotnet/reactive/issues/2369).
 
         [Benchmark]
         [BenchmarkCategory("CrossThread")]

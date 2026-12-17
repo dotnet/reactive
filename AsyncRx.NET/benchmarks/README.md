@@ -260,12 +260,12 @@ free-running producer awaits each `OnNextAsync` into a subject (`--rate-ms 0`); 
 ## Known gaps
 
 AsyncRx is alpha. Where a library bug stops an operator from being measured the way the Rx suite
-measures it, the benchmark comments the row out, marked `// KNOWN GAP:` in the source.
+measures it, the benchmark leaves the row out and says why in a `// KNOWN GAP:` comment in the source.
 `System.Reactive.Async` itself is not changed. Restore the original shape when the library is fixed.
 
 | Operator | Bug | What the suite does instead |
 |---|---|---|
-| `async IAsyncObservable<T>` methods (`AsyncObservableMethodBuilder<T>`) | When the method completes synchronously, the builder's `TaskObservable` emits the value but never calls `OnCompletedAsync`, so a subscriber waiting for termination hangs. | Synchronous row commented out; the method awaits `Task.Yield()` so it completes through the builder's async subject. |
+| `async IAsyncObservable<T>` methods (`AsyncObservableMethodBuilder<T>`, [dotnet/reactive#2369](https://github.com/dotnet/reactive/issues/2369)) | When the method completes synchronously, the builder's `TaskObservable` emits the value but never calls `OnCompletedAsync`, so a subscriber waiting for termination hangs. | No synchronous row; the measured method awaits `Task.Yield()` so it completes through the builder's async subject. |
 
 Earlier gaps are fixed in the library and their rows are measured again: early termination over a cold
 source, `Skip` / `Take(duration, scheduler)` and `SkipUntil(startTime, scheduler)` (now in virtual time),
