@@ -17,7 +17,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Imperative
     /// S1 (variant sweep): the imperative combinators, each running a source of N once: <c>While</c> (condition
     /// true for one pass), <c>DoWhile</c> (condition false), <c>For</c> over a one-element sequence and
     /// <c>Case</c> selecting from a one-entry dictionary, each with synchronous and <c>ValueTask</c> callbacks.
-    /// The loop conditions keep a counter, so they allocate one closure per invocation.
+    /// The <c>While</c> conditions keep a counter, and the <c>For</c> selectors capture the source, so those rows
+    /// allocate one closure per invocation.
     /// </summary>
     [BenchmarkCategory("Imperative")]
     public class ImperativeBenchmarks : OperatorVariantBenchmarkBase

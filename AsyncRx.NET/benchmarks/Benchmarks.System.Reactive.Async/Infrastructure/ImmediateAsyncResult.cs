@@ -9,8 +9,13 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 {
     /// <summary>
     /// An <see cref="IAsyncResult"/> that is complete when it is created: the synchronous APM shim used by the
-    /// <c>FromAsyncPattern</c> benchmarks, so only the AsyncRx wrapper is measured.
+    /// <c>FromAsyncPattern</c> benchmarks, so no real asynchronous operation is measured.
     /// </summary>
+    /// <remarks>
+    /// The shim is not free: every call allocates one result object, and the arity-2 rows also call through a
+    /// forwarding lambda to <see cref="BeginSynchronously"/>. Both are in every <c>FromAsyncPattern</c> row, as
+    /// they would be for a real <c>Begin</c> method.
+    /// </remarks>
     public sealed class ImmediateAsyncResult : IAsyncResult
     {
         private ManualResetEvent? _handle;

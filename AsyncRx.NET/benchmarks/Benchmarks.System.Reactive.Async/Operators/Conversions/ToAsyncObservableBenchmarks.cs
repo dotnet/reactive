@@ -16,7 +16,7 @@ namespace Benchmarks.System.Reactive.Async.Operators.Conversions
     /// <summary>
     /// S1 (variant sweep): bridging a synchronous Rx <c>IObservable&lt;T&gt;</c> into AsyncRx with
     /// <c>ToAsyncObservable</c>, on the immediate schedulers and on the default task-pool schedulers. The Rx source
-    /// comes from the System.Reactive 6.0.0 package that System.Reactive.Async depends on, not from the in-repo Rx
+    /// comes from the System.Reactive package that System.Reactive.Async references, not from the in-repo Rx
     /// sources.
     /// </summary>
     [BenchmarkCategory("Conversions")]

@@ -185,8 +185,9 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// </summary>
     /// <remarks>
     /// No row that uses it expects an error, so any error other than <see cref="FaultingSource.BenchmarkError"/>
-    /// throws <see cref="UnexpectedBenchmarkErrorException"/> to the operator that sent it, and from there to the
-    /// code that pushed the element.
+    /// throws <see cref="UnexpectedBenchmarkErrorException"/> to the operator that sent it. On the synchronous push
+    /// paths the no-wait helpers use, that normally reaches the code that pushed the element, and so the
+    /// benchmark; an operator that discards the <see cref="ValueTask"/> from <c>OnErrorAsync</c> would lose it.
     /// </remarks>
     public sealed class ConsumeOnlyAsyncObserver<T> : IAsyncObserver<T>
     {

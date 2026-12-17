@@ -109,7 +109,9 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// timeline runs out, and <see cref="Drain"/> throws if the sink never terminated. The drivers then return
     /// <c>done.WaitAsync()</c>, which is already complete, so a sink that failed its signal on an unexpected error
     /// (<see cref="CompletionSignal.Fail"/>) makes the benchmark throw. A pipeline that stops or fails therefore
-    /// fails the benchmark instead of hanging it or reporting a short run.
+    /// fails the benchmark instead of hanging it or reporting a short run. The exception is a pipeline that
+    /// leaves a periodic timer running (an <c>Interval</c> that nothing disposes): it keeps scheduling work at
+    /// later ticks, so <c>Start</c> advances virtual time without end.
     /// </para>
     /// </remarks>
     public static class VirtualTimeDriver

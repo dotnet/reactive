@@ -7,7 +7,7 @@ before/after comparisons during performance work. It mirrors the Rx.NET suite in
 
 | Folder | Purpose |
 |---|---|
-| `Benchmarks.System.Reactive.Async/` | The BenchmarkDotNet microbenchmark suite (153 benchmark classes and 550 benchmarks under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the Rx suite's categories, plus `Threading` (the AsyncRx locking primitives). Rows that hop threads also carry `CrossThread` (see "Before/after workflow"). |
+| `Benchmarks.System.Reactive.Async/` | The BenchmarkDotNet microbenchmark suite (benchmark classes under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the Rx suite's categories, plus `Threading` (the AsyncRx locking primitives). Rows that hop threads also carry `CrossThread` (see "Before/after workflow"). |
 | `AsyncRx.WorkloadHarness/` | A long-running console host for system-level telemetry (`dotnet-counters` / `dotnet-trace` / `dotnet-monitor`): steady-state GC and, above all, thread-pool load, which microbenchmarks under-report. |
 | `tools/` | `capture-baseline.ps1` and `compare-results.ps1`: thin wrappers over the Rx suite's scripts (see below). |
 | `baselines/`, `traces/` | Local run outputs. **Gitignored**: keep them locally or publish them as CI artifacts. |
@@ -39,9 +39,9 @@ Read this before reading any numbers.
   (Behavior/Replay), so they are measured on their own in `Hot/SubjectBenchmarks` and kept out of the
   operator benchmarks.
 - **No Rx-vs-AsyncRx comparison.** The semantics differ (awaited backpressure), and the Rx assembly
-  available to this project is the System.Reactive 6.0.0 package rather than the in-repo sources, so a
-  cross-library ratio is not an A/B signal. `Overhead/OverheadBenchmarks` anchors AsyncRx against plain
-  loops instead.
+  available to this project is the System.Reactive package that System.Reactive.Async references
+  rather than the in-repo sources, so a cross-library ratio is not an A/B signal.
+  `Overhead/OverheadBenchmarks` anchors AsyncRx against plain loops instead.
 
 ## Scenario archetypes
 
@@ -70,8 +70,12 @@ completion signal (`CompletionSignal`) otherwise. The signal reports `IsSet` onl
 set, and `Reset` waits for a `Set` in progress, so a pipeline that completes on another thread cannot
 race the next invocation. The sinks consume only expected errors: the shared
 `FaultingSource.BenchmarkError`, or any error in a row that passes `allowErrors: true` (the `Single` rows
-that fault on purpose). Any other error makes the benchmark throw `UnexpectedBenchmarkErrorException`, so a
-library change that made a pipeline fail early shows as a failed run, not as a speed-up. `MemoryDiagnoser` is applied globally,
+that fault on purpose, and `Timeout_Error`). Any other error makes the benchmark throw `UnexpectedBenchmarkErrorException`, so a
+library change that made a pipeline fail early shows as a failed run, not as a speed-up.
+`SubscribeConsumeAsync` does not dispose the subscription: a row ends at the terminal notification, and
+operators built on `AsyncObservableBase` tear their chain down through auto-detach on that notification,
+inside the measured region. An explicit `DisposeAsync` after termination, normally a no-op, is measured
+only in `Lifecycle/DisposeBenchmarks` and the rows that use `SubscribeConsumeDisposeAsync`. `MemoryDiagnoser` is applied globally,
 with per-element `ns/N` and `B/N` columns as in the Rx suite (read large-N rows for per-element cost,
 small-N rows for per-subscription cost; for the pinned-work fan-out classes N is the inner-subscription
 count).
@@ -100,6 +104,9 @@ Failures fail the benchmark instead of hanging it:
   timers), or is still outstanding when the timeline runs out.
 - `Start` also throws if 100,000 items run at one tick without time advancing.
 - The driver throws if the sink never received `OnCompleted` or `OnError`.
+- One case still runs without end: a pipeline that leaves a periodic timer running (an `Interval` that
+  nothing disposes) keeps scheduling work at later ticks, so the pump never runs out of work. No row
+  does this; it would take a library bug that leaks a timer.
 - The driver returns the sink's completion signal, so a pipeline that ends with an error the row does
   not expect throws `UnexpectedBenchmarkErrorException`, as an S1 row does. A row that measures an
   error the operator sends passes `allowErrors: true` to `RunTimedAsync`, `RunTimedPairAsync` or

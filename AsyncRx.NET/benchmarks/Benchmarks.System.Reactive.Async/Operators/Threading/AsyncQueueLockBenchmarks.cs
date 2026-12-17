@@ -12,7 +12,8 @@ namespace Benchmarks.System.Reactive.Async.Operators.Threading
 {
     /// <summary>
     /// <c>AsyncQueueLock.WaitAsync</c>: the queue-based serialiser used by the <c>AsyncQueueLockAsyncObserver</c>.
-    /// Each call runs the action under the lock and drains any actions queued meanwhile.
+    /// Each call is awaited before the next and the action does not re-enter the lock, so nothing is ever queued
+    /// behind it: the row measures the uncontended path, not the branch that queues and drains actions.
     /// </summary>
     [BenchmarkCategory("Threading")]
     public class AsyncQueueLockBenchmarks

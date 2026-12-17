@@ -46,7 +46,7 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
             Period = TimeSpan.FromTicks(PeriodTicks);
             Window = Density switch
             {
-                Regime.Sparse => TimeSpan.FromTicks(PeriodTicks / 2),   // window < period → every element passes
+                Regime.Sparse => TimeSpan.FromTicks(PeriodTicks / 2),   // window = period / 2 (Throttle: every element passes)
                 Regime.Boundary => TimeSpan.FromTicks(PeriodTicks),     // window ≈ period
                 Regime.Dense => TimeSpan.FromTicks(PeriodTicks * N),    // window ≫ period → arrives far faster than the window
                 _ => TimeSpan.FromTicks(PeriodTicks),
