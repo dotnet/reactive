@@ -11,15 +11,15 @@ using Benchmarks.System.Reactive.Infrastructure;
 namespace Benchmarks.System.Reactive.Operators.Multiple
 {
     /// <summary>
-    /// S1: <c>Switch</c> over N single-element inners, <c>Range(1, N).Select(Observable.Return).Switch()</c>. Each
+    /// S1: <c>Switch</c> over N single-element inners. Each
     /// inner is a <c>Return</c> on its default scheduler, <c>ImmediateScheduler</c>, so it emits and completes inside
     /// the outer <c>OnNext</c> before the next switch. N is both the number of inners and the number of elements, so
     /// <c>ns/N</c> and <c>B/N</c> read as the cost of one inner subscription, switch and completion.
     /// </summary>
     /// <remarks>
-    /// <see cref="SwitchBenchmarks"/> uses <c>Range</c> inners with total work held near 1,000,000, so inner count and
+    /// <see cref="SwitchBenchmarks"/> uses plain-loop inners with total work held near 1,000,000, so inner count and
     /// inner size trade off across its sweep. Here every inner is a <c>Return</c>, which goes through Rx's scalar
-    /// <c>Return</c> producer rather than <c>Range</c>. <c>InterleavedCombiningBenchmarks</c> covers an inner
+    /// <c>Return</c> producer. <c>InterleavedCombiningBenchmarks</c> covers an inner
     /// cancelled mid-flight.
     /// </remarks>
     [BenchmarkCategory("Multiple")]
@@ -27,6 +27,6 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
     {
         [Benchmark]
         public void Switch_ReturnInners() =>
-            Observable.Range(1, N).Select(static v => Observable.Return(v)).Switch().SubscribeConsume(Consumer);
+            BenchmarkSources.Range(1, N).Select(static v => Observable.Return(v)).Switch().SubscribeConsume(Consumer);
     }
 }

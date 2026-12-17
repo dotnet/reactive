@@ -17,20 +17,11 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
     /// work is held ~constant: each source emits <c>1,000,000 / Sources</c> elements.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// The two rows differ only in the source. In <c>Merge</c> the sources are cold <c>Range</c>s on the default
-    /// <c>CurrentThreadScheduler</c>. Each <c>Range</c> step reschedules itself on the shared trampoline, so all
-    /// k sources stay live and interleave, and the trampoline queue holds about one item per source. That queue
-    /// is a binary heap, so every element costs O(log k) queue work, and with many sources that cost dominates
-    /// the row (about 82 ms at 2 sources against 273 ms at 1,000, for the same 1M elements). The row measures
-    /// <c>Merge</c> plus trampoline fan-in, not <c>Merge</c>'s per-source bookkeeping.
-    /// </para>
-    /// <para>
-    /// <c>Merge_ArraySource</c> uses <see cref="ArraySource{T}"/> inputs, which push their whole array inside
-    /// <c>Subscribe</c> with no scheduler, so the sources run one after another. The row shows <c>Merge</c>'s
-    /// own cost: about 15–22 ms per 1M elements whatever the source count, with the per-source bookkeeping
-    /// visible in the Allocated column (about 127 B per source).
-    /// </para>
+    /// The two rows differ only in the source. The <c>Merge</c> sources each push all their elements inside
+    /// <c>Subscribe</c>, one source after another, so the row shows <c>Merge</c>'s own cost. The <c>Merge_Trampoline</c>
+    /// sources are <c>Observable.Range</c>s on the default <c>CurrentThreadScheduler</c>: each step reschedules itself, so
+    /// all the sources stay live and interleave, and the trampoline queue, a binary heap, holds about one item per source.
+    /// Every element then costs O(log k) queue work, which dominates the row when there are many sources.
     /// </remarks>
     [BenchmarkCategory("Multiple")]
     public class MergeBenchmarks
@@ -40,25 +31,18 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
 
         private readonly Consumer _consumer = new();
         private IObservable<int>[] _sources = default!;
-        private IObservable<int>[] _arraySources = default!;
+        private IObservable<int>[] _trampolineSources = default!;
 
         [GlobalSetup]
         public void Setup()
         {
             var per = 1_000_000 / Sources;
             _sources = new IObservable<int>[Sources];
-            _arraySources = new IObservable<int>[Sources];
+            _trampolineSources = new IObservable<int>[Sources];
             for (var i = 0; i < Sources; i++)
             {
-                _sources[i] = Observable.Range(i * per, per);
-
-                var items = new int[per];
-                for (var j = 0; j < per; j++)
-                {
-                    items[j] = i * per + j;
-                }
-
-                _arraySources[i] = new ArraySource<int>(items);
+                _sources[i] = BenchmarkSources.Range(i * per, per);
+                _trampolineSources[i] = Observable.Range(i * per, per);
             }
         }
 
@@ -66,6 +50,6 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
         public void Merge() => Observable.Merge(_sources).SubscribeConsume(_consumer);
 
         [Benchmark]
-        public void Merge_ArraySource() => Observable.Merge(_arraySources).SubscribeConsume(_consumer);
+        public void Merge_Trampoline() => Observable.Merge(_trampolineSources).SubscribeConsume(_consumer);
     }
 }

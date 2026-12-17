@@ -16,6 +16,8 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
     /// <see cref="ConcatBenchmarks"/> and the array <c>Merge</c> in <see cref="MergeBenchmarks"/>. Cross-mapped so
     /// total emitted work stays ~constant across N (inner size <c>1,000,000 / N</c>, precomputed in
     /// <c>[GlobalSetup]</c> to avoid a per-invocation closure), so N reads as the inner-subscription count.
+    /// Each inner sequence emits all its elements inside the outer <c>OnNext</c>, so one is live at a time and none is
+    /// queued; <see cref="MergeMaxConcurrencyBenchmarks"/> covers queued inner sequences.
     /// (Moved here from the legacy <c>ComparisonBenchmarks</c> grid, where they were <c>ConcatCrossMap</c> and
     /// <c>MergeCrossMap</c>.)
     /// </summary>
@@ -29,10 +31,10 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
 
         [Benchmark]
         public void Concat_Nested() =>
-            Observable.Concat(Observable.Range(1, N).Select(v => Observable.Range(v, _innerSize))).SubscribeConsume(Consumer);
+            Observable.Concat(BenchmarkSources.Range(1, N).Select(v => BenchmarkSources.Range(v, _innerSize))).SubscribeConsume(Consumer);
 
         [Benchmark]
         public void Merge_Nested() =>
-            Observable.Merge(Observable.Range(1, N).Select(v => Observable.Range(v, _innerSize))).SubscribeConsume(Consumer);
+            Observable.Merge(BenchmarkSources.Range(1, N).Select(v => BenchmarkSources.Range(v, _innerSize))).SubscribeConsume(Consumer);
     }
 }
