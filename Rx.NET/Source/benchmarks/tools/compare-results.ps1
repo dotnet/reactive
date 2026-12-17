@@ -4,8 +4,15 @@ Compares two benchmark result sets (BenchmarkDotNet full-JSON exports) and repor
 regressions and improvements.
 
 .DESCRIPTION
-Matches benchmarks across the two folders by FullName plus job (FullName includes parameter values,
-e.g. 'SelectBenchmarks.Select(N: 1000)'). Each match is classified on mean time:
+Matches benchmarks across the two folders by type, method and parameter values, for example
+'SelectBenchmarks.Select(N: 1000)'. The namespace is not part of the match, and neither is the job,
+apart from its runtime: two captures made with different launch, warmup or iteration counts still
+match. When either capture holds several runtimes (from '--runtimes'), rows match only on the same
+runtime and the report names it ('SelectBenchmarks.Select(N: 1000) @ .NET 10.0'); a job with no
+runtime of its own counts as the host runtime. Two single-runtime captures match by name even when
+their runtimes differ, with a warning. Rows that match nothing are listed in the report and printed.
+
+Each match is classified on mean time:
 
   - Unchanged    : |ratio - 1| <= threshold, or the two confidence intervals overlap
   - Regression   : candidate slower beyond the threshold and outside the noise
@@ -63,6 +70,17 @@ function ConvertTo-OptionalDouble([object] $value) {
     return $number
 }
 
+# Reduces a runtime description to the part that identifies it for matching. A job made by '--runtimes'
+# names '.NET 10.0'; the host reports '.NET 10.0.16 (10.0.16, 10.0.1626.57010)'. Both become '.NET 10.0'.
+# Only one .NET Framework can be installed, so every .NET Framework version becomes '.NET Framework'.
+function ConvertTo-RuntimeName([string] $runtime) {
+    if (-not $runtime) { return $null }
+    $runtime = $runtime.Trim()
+    if ($runtime -match '^\.NET Framework\b') { return '.NET Framework' }
+    if ($runtime -match '^(?<name>\.NET( Core)? \d+\.\d+)') { return $Matches['name'] }
+    return $runtime
+}
+
 function Load-Results([string] $folder) {
     if (-not (Test-Path $folder)) { throw "Folder not found: $folder" }
 
@@ -86,9 +104,14 @@ function Load-Results([string] $folder) {
     $files = Get-ChildItem -Path $folder -Recurse -Filter '*-report-full.json'
     if (-not $files) { throw "No *-report-full.json files under $folder" }
 
-    $map = @{}
+    $rows = [System.Collections.Generic.List[object]]::new()
     foreach ($file in $files) {
         $doc = Get-Content $file.FullName -Raw | ConvertFrom-Json
+        $hostRuntime = $null
+        if ($doc.PSObject.Properties['HostEnvironmentInfo'] -and $doc.HostEnvironmentInfo.PSObject.Properties['RuntimeVersion']) {
+            $hostRuntime = ConvertTo-RuntimeName $doc.HostEnvironmentInfo.RuntimeVersion
+        }
+
         foreach ($b in $doc.Benchmarks) {
             $n = $null
             if ($b.Parameters) {
@@ -110,19 +133,28 @@ function Load-Results([string] $folder) {
                 $allocated = $b.Memory.BytesAllocatedPerOperation
             }
 
-            # FullName does not identify the job. A run with several jobs (for example
-            # '--runtimes net10.0 net11.0') has one row per job with the same FullName, so the key
-            # also carries the job, taken from DisplayInfo ('Type.Method: <job> [params]'). The random
-            # 'Job-XXXXXX' id is dropped so that the same job matches across two runs. A single
-            # default job keeps the bare FullName, so existing baselines still match.
-            $key = $b.FullName
-            if ($b.PSObject.Properties['DisplayInfo'] -and $b.DisplayInfo -match '^[^:]+:\s*(?<job>.+?)(\s*\[[^\]]*\])?$') {
-                $job = ($Matches['job'] -replace '^Job-[A-Z]+', '').Trim()
-                if ($job -and $job -ne 'DefaultJob') { $key = '{0} @ {1}' -f $b.FullName, $job }
+            # The name is FullName without the namespace: 'Type.Method(params)'. Moving a class to
+            # another namespace or folder therefore does not break matching.
+            $fullName = [string]$b.FullName
+            $name = $fullName
+            if ($b.PSObject.Properties['Namespace'] -and $b.Namespace -and $name.StartsWith("$($b.Namespace).", [StringComparison]::Ordinal)) {
+                $name = $name.Substring(([string]$b.Namespace).Length + 1)
             }
 
-            if ($map.ContainsKey($key)) {
-                Write-Warning "Duplicate benchmark key '$key' in $folder; keeping the last result."
+            # Of the job, only the runtime takes part in matching. The rest of the job (launch, warmup
+            # and iteration counts, run strategy, the random 'Job-XXXXXX' id) describes how a case was
+            # measured, not what was measured. A job made by '--runtimes' names its runtime in
+            # DisplayInfo ('Type.Method: <job>(Runtime=.NET 10.0, ...) [params]'); any other job runs on
+            # the host runtime. The job settings, without the random id, are kept for the rare rows that
+            # would otherwise share a key (see ConvertTo-ResultMaps).
+            $runtime = $hostRuntime
+            $jobSettings = ''
+            if ($b.PSObject.Properties['DisplayInfo'] -and $b.DisplayInfo -match '^[^:]+:\s*(?<job>.+?)(\s*\[[^\]]*\])?$') {
+                $job = $Matches['job']
+                $jobSettings = ($job -replace '^Job-[A-Z0-9]+', '').Trim()
+                if ($job -match 'Runtime=(?<runtime>[^,)]+)') {
+                    $runtime = ConvertTo-RuntimeName $Matches['runtime']
+                }
             }
 
             $ciLower = $null
@@ -132,18 +164,62 @@ function Load-Results([string] $folder) {
                 $ciUpper = ConvertTo-OptionalDouble $stats.ConfidenceInterval.Upper
             }
 
-            $map[$key] = [pscustomobject]@{
-                FullName  = $key
+            $rows.Add([pscustomobject]@{
+                Name      = $name
+                Qualified = $fullName
+                Runtime   = $runtime
+                Job       = $jobSettings
                 Mean      = ConvertTo-OptionalDouble $stats.Mean
                 CiLower   = $ciLower
                 CiUpper   = $ciUpper
                 Allocated = $allocated
                 N         = $n
-            }
+            })
         }
     }
 
-    return $map
+    return , $rows
+}
+
+# Builds the two lookups used for matching. The key is 'Type.Method(params)', plus ' @ <runtime>' when either
+# capture holds more than one runtime. A key that two rows of one capture would share (two classes with one
+# name in different namespaces, or a class with its own [SimpleJob] also run with '--job Short') is
+# replaced, in both captures, by the full name with the namespace plus the job settings. The same rule
+# applies on both sides, so those rows still match each other.
+function ConvertTo-ResultMaps([object[]] $baseRows, [object[]] $candRows, [bool] $withRuntime) {
+    $sides = @(
+        @{ Rows = $baseRows; Folder = $Baseline },
+        @{ Rows = $candRows; Folder = $Candidate })
+
+    $collisions = @{}
+    foreach ($side in $sides) {
+        $seen = @{}
+        foreach ($row in $side.Rows) {
+            $key = if ($withRuntime) { '{0} @ {1}' -f $row.Name, $row.Runtime } else { $row.Name }
+            $row | Add-Member -NotePropertyName FullName -NotePropertyValue $key -Force
+            if ($seen.ContainsKey($key)) { $collisions[$key] = $true } else { $seen[$key] = $true }
+        }
+    }
+
+    $maps = foreach ($side in $sides) {
+        $map = @{}
+        foreach ($row in $side.Rows) {
+            $key = $row.FullName
+            if ($collisions.ContainsKey($key)) {
+                $key = if ($withRuntime) { '{0} @ {1}' -f $row.Qualified, $row.Runtime } else { $row.Qualified }
+                if ($row.Job) { $key = '{0} [{1}]' -f $key, $row.Job }
+                $row.FullName = $key
+            }
+
+            if ($map.ContainsKey($key)) {
+                Write-Warning "Duplicate benchmark key '$key' in $($side.Folder); keeping the last result."
+            }
+            $map[$key] = $row
+        }
+        , $map
+    }
+
+    return , @($maps)
 }
 
 function Format-Num([object] $value, [string] $format = 'N1') {
@@ -151,8 +227,22 @@ function Format-Num([object] $value, [string] $format = 'N1') {
     return ([double]$value).ToString($format, $inv)
 }
 
-$baseMap = Load-Results $Baseline
-$candMap = Load-Results $Candidate
+$baseRows = Load-Results $Baseline
+$candRows = Load-Results $Candidate
+$baseRuntimes = @($baseRows | ForEach-Object { $_.Runtime } | Sort-Object -Unique)
+$candRuntimes = @($candRows | ForEach-Object { $_.Runtime } | Sort-Object -Unique)
+
+# Two single-runtime captures match by name alone, so that one runtime can be compared with another
+# (for example a net10.0 capture against a net11.0 capture). When either capture holds several runtimes,
+# rows match only on the same runtime.
+$matchOnRuntime = ($baseRuntimes.Count -gt 1) -or ($candRuntimes.Count -gt 1)
+if (-not $matchOnRuntime -and ($baseRuntimes -join ',') -ne ($candRuntimes -join ',')) {
+    Write-Warning "The captures ran on different runtimes: baseline $($baseRuntimes -join ', '), candidate $($candRuntimes -join ', '). The comparison includes the runtime difference."
+}
+
+$maps = ConvertTo-ResultMaps $baseRows $candRows $matchOnRuntime
+$baseMap = $maps[0]
+$candMap = $maps[1]
 $threshold = $ThresholdPercent / 100.0
 
 $regressions = [System.Collections.Generic.List[object]]::new()
@@ -237,6 +327,7 @@ $report.Add('# Benchmark comparison')
 $report.Add('')
 $report.Add("- **Baseline:** $Baseline")
 $report.Add("- **Candidate:** $Candidate")
+$report.Add("- **Runtimes:** baseline $($baseRuntimes -join ', '); candidate $($candRuntimes -join ', ')$(if ($matchOnRuntime) { ' (rows match on runtime)' })")
 $report.Add("- **Threshold:** $ThresholdPercent% (plus confidence-interval overlap check)")
 $report.Add("- **Allocation tolerance:** more than $AllocToleranceBytes B and more than $AllocTolerancePercent% of the baseline")
 $report.Add("- Matched: $($regressions.Count + $improvements.Count + $unchanged.Count + $notComparable.Count), regressions: $($regressions.Count), improvements: $($improvements.Count), unchanged: $($unchanged.Count), not comparable: $($notComparable.Count)")
@@ -311,4 +402,14 @@ if ($regressions.Count -gt 0) {
     $regressions | Sort-Object Ratio -Descending | Select-Object -First 10 | ForEach-Object {
         Write-Host ("  {0}  x{1}" -f $_.FullName, $_.Ratio.ToString('N3', $inv))
     }
+}
+
+# Unmatched rows are often a sign that the two captures were run with different filters or runtimes,
+# so they are printed as well as listed in the report.
+foreach ($unmatched in @(@{ Title = 'Only in baseline'; Names = $onlyBase }, @{ Title = 'Only in candidate'; Names = $onlyCand })) {
+    if ($unmatched.Names.Count -eq 0) { continue }
+    Write-Host ''
+    Write-Host "$($unmatched.Title) ($($unmatched.Names.Count)):"
+    $unmatched.Names | Select-Object -First 10 | ForEach-Object { Write-Host "  $_" }
+    if ($unmatched.Names.Count -gt 10) { Write-Host "  ... and $($unmatched.Names.Count - 10) more in the report." }
 }
