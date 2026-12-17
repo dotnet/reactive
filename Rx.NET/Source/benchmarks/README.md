@@ -41,8 +41,9 @@ Every benchmark class follows one of four shapes:
 - **S3 temporal** — time-based operators driven in *virtual time* (`HistoricalScheduler` /
   `PeriodicVirtualScheduler`), so even dense timelines complete in microseconds of wall clock with
   zero timing noise. Operators with a periodic path (`Interval`, `Timer`, `Sample`, `Buffer(time)`,
-  `Window(time)`) use `PeriodicVirtualScheduler`, which implements `ISchedulerPeriodic` so Rx's real
-  periodic fast path is measured rather than the stopwatch-emulated fallback. Every temporal class
+  `Window(time)`) use `PeriodicVirtualScheduler`, a benchmark-owned scheduler that implements
+  `ISchedulerPeriodic`, so the rows measure the operator's `ISchedulerPeriodic` path rather than the
+  stopwatch-emulated fallback. It rejects a period of zero or less. Every temporal class
   inherits a `Source_Baseline` benchmark (the shared virtual-time source on a fresh
   `HistoricalScheduler`, no operator) as its baseline, so the Ratio column reads as operator cost over
   source + scheduler cost at the same N — e.g. 1.3 means the operator adds ~30% on top of driving the

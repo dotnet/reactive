@@ -14,7 +14,9 @@ namespace Benchmarks.System.Reactive.Infrastructure
     /// <remarks>
     /// Uses <see cref="Observable.Generate{TState, TResult}(TState, Func{TState, bool}, Func{TState, TState}, Func{TState, TResult}, Func{TState, TimeSpan}, IScheduler)"/>
     /// rather than the recording <c>TestScheduler.CreateHotObservable</c>, so the source adds only Generate's own
-    /// objects to the measured region (Generate keeps a single self-rescheduling item). The count and the spacing
+    /// objects to the measured region. Generate has one item pending on the scheduler at a time, but each step
+    /// schedules a new item for the next element, so the source allocates about 210 B per element (21,256 B for
+    /// 100 elements, measured on net10.0 with a scheduler that already exists). The count and the spacing
     /// travel in the generator state, so every delegate is static and cached: no closure is allocated per call.
     /// Driven by a virtual scheduler (e.g. <see cref="HistoricalScheduler"/>), <c>Start()</c> drains the whole
     /// timeline synchronously with zero wall-clock waiting.

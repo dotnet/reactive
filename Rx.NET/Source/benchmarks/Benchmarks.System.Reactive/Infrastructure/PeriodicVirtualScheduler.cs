@@ -11,14 +11,27 @@ namespace Benchmarks.System.Reactive.Infrastructure
     /// <summary>
     /// A <see cref="HistoricalScheduler"/> that also implements <see cref="ISchedulerPeriodic"/>, so the
     /// periodic operators (<c>Interval</c>, <c>Timer(dueTime, period)</c>, <c>Sample(TimeSpan)</c>,
-    /// <c>Buffer(TimeSpan)</c>, <c>Window(TimeSpan)</c>) exercise Rx's real <c>SchedulePeriodic</c> fast
-    /// path in virtual time, instead of the stopwatch-emulated fallback they hit on a plain
-    /// <see cref="HistoricalScheduler"/>.
+    /// <c>Buffer(TimeSpan)</c>, <c>Window(TimeSpan)</c>) take the operator's <see cref="ISchedulerPeriodic"/>
+    /// path in virtual time, instead of the stopwatch-emulated fallback they take on a plain
+    /// <see cref="HistoricalScheduler"/>. The scheduler side of that path is this benchmark-owned
+    /// implementation, not an Rx scheduler, so the rows measure the operator's periodic code over a simple
+    /// virtual-time timer.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// <c>Scheduler.AsPeriodic()</c> resolves the service via <c>IServiceProvider.GetService</c>, which
-    /// <c>VirtualTimeSchedulerBase</c> routes through its virtual <c>GetService</c> — implementing the
+    /// <c>VirtualTimeSchedulerBase</c> routes through its virtual <c>GetService</c>. Implementing the
     /// interface alone is never discovered, hence the override below.
+    /// </para>
+    /// <para>
+    /// <see cref="SchedulePeriodic{TState}"/> throws <see cref="ArgumentOutOfRangeException"/> for a period of
+    /// zero or less. That is stricter than Rx, which rejects only a negative period, but in virtual time a
+    /// zero period would make <c>Start()</c> run the action forever without the clock moving.
+    /// </para>
+    /// <para>
+    /// Disposing a periodic timer cancels its one pending item. As with any <see cref="VirtualTimeScheduler{TAbsolute, TRelative}"/>,
+    /// the cancelled item stays in the queue until it reaches the head, where it is discarded without running.
+    /// </para>
     /// </remarks>
     public sealed class PeriodicVirtualScheduler : HistoricalScheduler, ISchedulerPeriodic
     {
