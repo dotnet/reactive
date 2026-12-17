@@ -12,35 +12,35 @@ using Benchmarks.System.Reactive.Async.Infrastructure;
 namespace Benchmarks.System.Reactive.Async.Operators.Binding
 {
     /// <summary>
-    /// A late subscriber to replay subjects that already hold N elements and have completed: each invocation
-    /// subscribes and receives the full replay plus completion. The subjects are filled once in
-    /// <c>[GlobalSetup]</c>; replay does not consume them.
+    /// A late subscriber to a replay subject that already holds N elements and has completed: each invocation
+    /// subscribes and receives the full replay plus completion. The subject is filled once in
+    /// <c>[GlobalSetup]</c>; replay does not consume it.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// A subject with a bounded buffer replays the same number of elements whatever N is, so that row is in
     /// <see cref="LateSubscriberBoundedBenchmarks"/>, which has no N sweep.
+    /// </para>
+    /// <para>
+    /// There is no <c>ConcurrentReplayAsyncSubject</c> row. A late subscription to a completed replay subject runs
+    /// the same code for the sequential and concurrent subjects (only the live fan-out differs), so such a row
+    /// would duplicate this one. The concurrent fan-out to live subscribers is measured in
+    /// <c>Hot/SubjectBenchmarks</c>.
+    /// </para>
     /// </remarks>
     [BenchmarkCategory("Binding")]
     public class LateSubscriberBenchmarks : GatedOperatorBenchmarkBase
     {
         private SequentialReplayAsyncSubject<int> _sequential = default!;
-        private ConcurrentReplayAsyncSubject<int> _concurrent = default!;
 
         [GlobalSetup]
         public void Setup()
         {
             _sequential = new SequentialReplayAsyncSubject<int>();
-            _concurrent = new ConcurrentReplayAsyncSubject<int>();
-            Fill(_sequential).AsTask().GetAwaiter().GetResult();
-            Fill(_concurrent).AsTask().GetAwaiter().GetResult();
+            _sequential.PushAndCompleteAsync(N).AsTask().GetAwaiter().GetResult();
         }
 
         [Benchmark]
         public ValueTask SequentialReplay_LateSubscribe() => _sequential.SubscribeConsumeAsync(Consumer);
-
-        [Benchmark]
-        public ValueTask ConcurrentReplay_LateSubscribe() => _concurrent.SubscribeConsumeAsync(Consumer);
-
-        private ValueTask Fill(IAsyncSubject<int> subject) => subject.PushAndCompleteAsync(N);
     }
 }
