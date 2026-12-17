@@ -13,8 +13,9 @@ using Benchmarks.System.Reactive.Infrastructure;
 namespace Benchmarks.System.Reactive.Operators.Blocking
 {
     /// <summary>
-    /// Blocking: <c>First</c> (returns as soon as the first element arrives) and <c>Last</c> (drains the whole
-    /// sequence). Both block the calling thread; the synchronous source resolves them without real waiting.
+    /// Blocking: <c>First</c> and <c>Last</c>. Both block the calling thread; the synchronous source resolves them
+    /// without real waiting. Both also drain the whole sequence: <c>Range</c> runs to completion inside
+    /// <c>Subscribe</c>, so <c>First</c> has no subscription to dispose until the source has finished.
     /// </summary>
     [BenchmarkCategory("Blocking")]
     public class FirstLastBenchmarks : OperatorBenchmarkBase

@@ -12,18 +12,13 @@ namespace Benchmarks.System.Reactive.Operators.Aggregates
 {
     /// <summary>
     /// S1: the non-blocking <c>*Async</c> element selectors (each returns a single-value observable).
-    /// <c>First*</c> short-circuits on the first element; <c>Last*</c> drains the stream; <c>Single*</c> uses a
-    /// predicate matching exactly one element (so it must scan the whole stream to confirm uniqueness).
+    /// <c>Last*</c> drains the stream; <c>Single*</c> uses a predicate matching exactly one element (so it must scan
+    /// the whole stream to confirm uniqueness). <c>First*</c> stops at the first element, so it is in
+    /// <see cref="EarlyTerminationBenchmarks"/>, which has no N sweep.
     /// </summary>
     [BenchmarkCategory("Aggregates")]
     public class FirstLastSingleAsyncBenchmarks : OperatorBenchmarkBase
     {
-        [Benchmark]
-        public void FirstAsync() => Observable.Range(1, N).FirstAsync().SubscribeConsume(Consumer);
-
-        [Benchmark]
-        public void FirstOrDefaultAsync() => Observable.Range(1, N).FirstOrDefaultAsync().SubscribeConsume(Consumer);
-
         [Benchmark]
         public void LastAsync() => Observable.Range(1, N).LastAsync().SubscribeConsume(Consumer);
 

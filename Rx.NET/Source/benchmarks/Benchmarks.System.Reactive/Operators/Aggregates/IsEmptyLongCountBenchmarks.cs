@@ -10,13 +10,13 @@ using Benchmarks.System.Reactive.Infrastructure;
 
 namespace Benchmarks.System.Reactive.Operators.Aggregates
 {
-    /// <summary>S1: <c>IsEmpty</c> (short-circuits on the first element) and <c>LongCount</c> (drains the stream).</summary>
+    /// <summary>
+    /// S1: <c>LongCount</c>, which drains the stream. <c>IsEmpty</c> stops at the first element, so it is in
+    /// <see cref="EarlyTerminationBenchmarks"/>, which has no N sweep.
+    /// </summary>
     [BenchmarkCategory("Aggregates")]
     public class IsEmptyLongCountBenchmarks : OperatorBenchmarkBase
     {
-        [Benchmark]
-        public void IsEmpty() => Observable.Range(1, N).IsEmpty().SubscribeConsume(Consumer);
-
         [Benchmark]
         public void LongCount() => Observable.Range(1, N).LongCount().SubscribeConsume(Consumer);
     }

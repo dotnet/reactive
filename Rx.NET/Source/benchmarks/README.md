@@ -35,6 +35,9 @@ Every benchmark class follows one of four shapes:
 - **S1 throughput** — cold synchronous pipelines (`Observable.Range`), swept over `N` = 1…1,000,000 elements (`OperatorBenchmarkBase`).
   Classes covering further overloads of an operator whose main overload is already swept in full use
   `OperatorVariantBenchmarkBase`, a reduced sweep of `N` = 1, 1,000 and 1,000,000, to keep run time down.
+  Rows that stop at the first element (`FirstAsync`, `FirstOrDefaultAsync` and `IsEmpty`) are in
+  `EarlyTerminationBenchmarks`, which has no N sweep. The blocking `First` and `FirstOrDefault` keep the sweep: over a
+  cold `Range` they drain the whole source.
   Where an overload needs a pre-typed source (e.g. `IObservable<decimal>` for the typed aggregates),
   `ArraySource<T>` pushes a pre-built array so no conversion runs in the measured region.
 - **S2 hot push** — a pumped `Subject<T>` exercising the per-element `OnNext` dispatch path.
