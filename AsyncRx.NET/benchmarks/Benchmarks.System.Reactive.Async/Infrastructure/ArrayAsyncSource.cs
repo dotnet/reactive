@@ -34,6 +34,8 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 {
                     return SlowAsync(pending, observer, items, i + 1);
                 }
+
+                pending.GetAwaiter().GetResult();
             }
 
             return Pump.TerminateAsync(observer, null);

@@ -14,7 +14,9 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// <summary>
     /// Push loops for hot (S2) and lifecycle (S4) benchmarks. Each <c>OnNextAsync</c> is awaited before the next
     /// one, which is the AsyncRx backpressure contract. The loops stay synchronous while the target completes
-    /// synchronously and fall back to an async path otherwise.
+    /// synchronously and fall back to an async path otherwise. A call that has already completed is still
+    /// consumed with <c>GetResult</c>, as <c>await</c> would do: a <c>ValueTask</c> backed by a pooled source goes back to
+    /// its pool only then.
     /// </summary>
     public static class Pump
     {
@@ -32,6 +34,8 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 {
                     return SlowAsync(pending, target, i + 1, end);
                 }
+
+                pending.GetAwaiter().GetResult();
             }
 
             return default;
@@ -62,7 +66,13 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
         public static ValueTask<IAsyncDisposable> PushThenTerminateAsync(IAsyncObserver<int> observer, int start, int n, Exception? error)
         {
             var pushed = PushAsync(observer, start, n);
-            return pushed.IsCompletedSuccessfully ? TerminateAsync(observer, error) : SlowAsync(pushed, observer, error);
+            if (!pushed.IsCompletedSuccessfully)
+            {
+                return SlowAsync(pushed, observer, error);
+            }
+
+            pushed.GetAwaiter().GetResult();
+            return TerminateAsync(observer, error);
 
             static async ValueTask<IAsyncDisposable> SlowAsync(ValueTask pushed, IAsyncObserver<int> observer, Exception? error)
             {
@@ -79,7 +89,13 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
         public static ValueTask<IAsyncDisposable> TerminateAsync<T>(IAsyncObserver<T> observer, Exception? error)
         {
             var terminal = error is null ? observer.OnCompletedAsync() : observer.OnErrorAsync(error);
-            return terminal.IsCompletedSuccessfully ? new ValueTask<IAsyncDisposable>(AsyncDisposable.Nop) : AwaitAsync(terminal);
+            if (!terminal.IsCompletedSuccessfully)
+            {
+                return AwaitAsync(terminal);
+            }
+
+            terminal.GetAwaiter().GetResult();
+            return new ValueTask<IAsyncDisposable>(AsyncDisposable.Nop);
 
             static async ValueTask<IAsyncDisposable> AwaitAsync(ValueTask terminal)
             {
@@ -102,11 +118,15 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                     return SlowAsync(pending, second, first, second, i, count);
                 }
 
+                pending.GetAwaiter().GetResult();
+
                 pending = second.OnNextAsync(i);
                 if (!pending.IsCompletedSuccessfully)
                 {
                     return SlowAsync(pending, null, first, second, i, count);
                 }
+
+                pending.GetAwaiter().GetResult();
             }
 
             return default;
