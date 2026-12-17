@@ -16,7 +16,9 @@ namespace Benchmarks.System.Reactive.Async.Operators.Single
     /// S1 (gated sweep): count-based <c>Window</c> in its three shapes: tumbling (<c>Window(count)</c>), gapped
     /// (<c>skip &gt; count</c>) and overlapping (<c>skip &lt; count</c>). <c>_Windows</c> consumes only the window
     /// observables; <c>_Flattened</c> subscribes every window through <c>Merge</c>, which takes an
-    /// <c>AsyncGate</c> per element.
+    /// <c>AsyncGate</c> per element. <c>Window_Overlapping_Flattened</c> (<c>Window(16, 8)</c>)
+    /// delivers 2N - 8 elements for N of at least 8, not N, because every element after the first eight lands in
+    /// two windows.
     /// </summary>
     [BenchmarkCategory("Single")]
     public class WindowCountBenchmarks : GatedOperatorBenchmarkBase

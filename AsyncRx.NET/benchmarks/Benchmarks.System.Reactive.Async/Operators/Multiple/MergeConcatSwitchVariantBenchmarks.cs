@@ -17,7 +17,10 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// <see cref="MergeBenchmarks"/>, <see cref="ConcatBenchmarks"/> and <see cref="SwitchBenchmarks"/> do not reach.
     /// <c>Merge_Params</c> merges four cold sources of N (it stands for the binary, <c>IEnumerable</c> and scheduler
     /// forms, which all forward to <c>ToAsyncObservable(scheduler).Merge()</c>). <c>Merge_MaxConcurrent</c> merges
-    /// eight cold sources of N, two at a time. <c>Concat_Observable</c> concatenates four cold sources of N. The
+    /// eight cold sources of N with <c>Merge(2)</c> (8N delivered). <c>Concat_Observable</c> concatenates four cold
+    /// sources of N (4N delivered); it is <c>Merge(1)</c>. Both measure the uncontended path only: each cold inner
+    /// runs to completion inside its <c>SubscribeAsync</c>, so at most one inner is active when the next arrives,
+    /// the concurrency limit is never reached, and no inner is ever queued. The
     /// <c>_Tasks</c> rows flatten an outer of N already-completed tasks (one shared <c>Task.FromResult(42)</c>), so
     /// no task is allocated in the measured region.
     /// </summary>

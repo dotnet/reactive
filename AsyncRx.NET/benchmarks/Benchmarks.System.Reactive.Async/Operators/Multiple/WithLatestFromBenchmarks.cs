@@ -15,6 +15,11 @@ namespace Benchmarks.System.Reactive.Async.Operators.Multiple
     /// S1 (gated sweep): <c>WithLatestFrom</c> where the second source holds one value and the first pushes N
     /// (tuple result, synchronous selector and <c>ValueTask</c> selector). It takes an <c>AsyncGate</c> per element.
     /// </summary>
+    /// <remarks>
+    /// The rows deliver N only because <c>WithLatestFrom</c> subscribes the second source before the first, so the
+    /// cold <c>Return</c> has stored its value before the first source pushes. If that order changed, every element
+    /// would be dropped and the rows would look faster; <c>--verify</c> checks that the cold shape delivers N.
+    /// </remarks>
     [BenchmarkCategory("Multiple")]
     public class WithLatestFromBenchmarks : GatedOperatorBenchmarkBase
     {

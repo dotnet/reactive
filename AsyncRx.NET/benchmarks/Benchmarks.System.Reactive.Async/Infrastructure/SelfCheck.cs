@@ -377,6 +377,8 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
             await RunTimeChecksAsync();
 
+            await RunSequenceChecksAsync();
+
             await RunInfrastructureChecksAsync();
 
             Console.WriteLine(_failures == 0 ? "All checks passed." : $"{_failures} check(s) failed.");
