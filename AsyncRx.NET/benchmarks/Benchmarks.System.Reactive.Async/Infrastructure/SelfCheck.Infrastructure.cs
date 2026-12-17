@@ -102,6 +102,42 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                     static (s, sch, _) => s.Timeout(TimeSpan.FromTicks(PeriodTicks / 2), sch));
                 return null;
             });
+
+            // A second live subscription used to replace the first observer silently, which could hang a hot run.
+            await Check("PushSource rejects a second live subscription and accepts one after disposal", async () =>
+            {
+                var source = new PushSource<int>();
+                var first = await source.SubscribeAsync(new CountingAsyncObserver<int>());
+                try
+                {
+                    await source.SubscribeAsync(new CountingAsyncObserver<int>());
+                    return "a second live subscription was accepted";
+                }
+                catch (InvalidOperationException)
+                {
+                }
+
+                await first.DisposeAsync();
+                var o = new CountingAsyncObserver<int>();
+                await source.SubscribeAsync(o);
+                await source.PushAndCompleteAsync(N);
+                return Expect(o, N, completed: true);
+            });
+
+            await Check("PushSource subscribed twice by one pipeline fails instead of hanging", async () =>
+            {
+                var source = new PushSource<int>();
+                try
+                {
+                    await source.CombineLatest(source, static (a, b) => a + b).RunHotAsync(source, N, new BenchmarkDotNet.Engines.Consumer());
+                    return "the pipeline ran";
+                }
+                catch (Exception ex) when (ex is InvalidOperationException || ex.InnerException is InvalidOperationException)
+                {
+                    // CombineLatest reports the subscribe failure as an error, so it arrives wrapped by the sink.
+                    return null;
+                }
+            });
         }
 
         /// <summary>Forwards to a source and counts the calls to <see cref="SubscribeAsync"/>.</summary>

@@ -13,10 +13,17 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// own subscription handle.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// The library subjects copy their observer list on every <c>OnNextAsync</c> (<c>SimpleAsyncSubject</c>) or
     /// take an <c>AsyncGate</c> (Behavior/Replay). Pushing through this type keeps that cost out of operator
-    /// benchmarks; <c>SubjectBenchmarks</c> measures the subjects themselves. A second subscription replaces the
-    /// first, so use one instance per subscriber.
+    /// benchmarks; <c>SubjectBenchmarks</c> measures the subjects themselves.
+    /// <para>
+    /// It supports one live subscription at a time: <see cref="SubscribeAsync"/> throws while an observer is
+    /// subscribed, and disposing the subscription detaches it so the source can be subscribed again (as
+    /// <c>Repeat</c> and the closing selectors of <c>Buffer</c>/<c>Window</c> do). A pipeline that subscribes one
+    /// instance twice, such as <c>src.CombineLatest(src)</c>, therefore fails at once instead of silently dropping
+    /// its first observer and hanging the run. Use one instance per subscriber.
+    /// </para>
     /// </remarks>
     public sealed class PushSource<T> : IAsyncObservable<T>, IAsyncObserver<T>, IAsyncDisposable
     {
@@ -24,7 +31,19 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
 
         public ValueTask<IAsyncDisposable> SubscribeAsync(IAsyncObserver<T> observer)
         {
-            _observer = observer ?? throw new ArgumentNullException(nameof(observer));
+            if (observer is null)
+            {
+                throw new ArgumentNullException(nameof(observer));
+            }
+
+            if (_observer != null)
+            {
+                throw new InvalidOperationException(
+                    "This PushSource already has a live subscription. It supports one subscriber at a time: use one PushSource per " +
+                    "subscriber, or dispose the current subscription before subscribing again.");
+            }
+
+            _observer = observer;
             return new ValueTask<IAsyncDisposable>(this);
         }
 
