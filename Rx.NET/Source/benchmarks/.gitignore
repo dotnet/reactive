@@ -3,6 +3,8 @@
 baselines/
 traces/
 BenchmarkDotNet.Artifacts/
+# BenchmarkDotNet 0.16 builds its generated project here; an interrupted run leaves it behind.
+.bdn/
 
 # Local planning / guideline docs kept alongside the suite but not committed.
 notes/
