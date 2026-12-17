@@ -5,7 +5,7 @@ performance work (e.g. the .NET 10 modernization spike).
 
 | Folder | Purpose |
 |---|---|
-| `Benchmarks.System.Reactive/` | The BenchmarkDotNet microbenchmark suite (135 operator classes under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the `Observable.*.cs` source files, plus `Experimental` (`ObservableEx`) and `Queryable` (`Qbservable`). |
+| `Benchmarks.System.Reactive/` | The BenchmarkDotNet microbenchmark suite (137 operator classes under `Operators/<Category>/`, shared infrastructure under `Infrastructure/`). Each folder is also the `[BenchmarkCategory]`, mostly mirroring the `Observable.*.cs` source files, plus `Experimental` (`ObservableEx`) and `Queryable` (`Qbservable`). |
 | `Rx.WorkloadHarness/` | A long-running console host for system-level telemetry (`dotnet-counters` / `dotnet-trace` / `dotnet-monitor`) — the steady-state GC/thread-pool view microbenchmarks can't give. |
 | `tools/` | `capture-baseline.ps1` and `compare-results.ps1` — the A/B workflow (see below). |
 | `baselines/`, `traces/` | Local run outputs. **Gitignored** — keep them locally or publish as CI artifacts. |
