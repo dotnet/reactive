@@ -12,8 +12,10 @@ namespace Benchmarks.System.Reactive.Operators.Multiple
 {
     /// <summary>
     /// S1: <c>Zip</c> pairs elements positionally from two sources. (Reimplemented cleanly — the old benchmark
-    /// delegated to a unit test and measured its assertions.) The first source's elements queue until the
-    /// second produces its match, so this also exercises Zip's internal queueing.
+    /// delegated to a unit test and measured its assertions.) The two cold <c>Range</c> sources alternate element
+    /// by element on the current-thread trampoline, so each element is paired as soon as its match arrives and
+    /// Zip's per-source queue never holds more than one element. The row measures the pairing path, not
+    /// queue growth.
     /// </summary>
     [BenchmarkCategory("Multiple")]
     public class ZipBenchmarks : OperatorBenchmarkBase
