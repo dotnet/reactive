@@ -14,10 +14,8 @@ namespace Benchmarks.System.Reactive.Operators.Hot
 {
     /// <summary>
     /// Hot-push (S2) variants of the core transformation operators — driven by pumping a <see cref="Subject{T}"/>
-    /// rather than a cold <c>Observable.Range</c>. This exercises the real push path (per-element <c>OnNext</c>
-    /// dispatch, re-entrancy) without <c>Range</c>'s per-element cost: on the default
-    /// <c>CurrentThreadScheduler</c>, <c>Range</c> reschedules each element through the trampoline queue
-    /// (about 64 B and tens of nanoseconds per element), which dominates a cheap operator.
+    /// rather than subscribing to a cold source. The S1 classes run the same operators over a plain loop, so these rows add
+    /// the subject's own dispatch on every element.
     /// </summary>
     [BenchmarkCategory("Hot")]
     public class HotSourceBenchmarks

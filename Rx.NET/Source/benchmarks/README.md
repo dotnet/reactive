@@ -32,12 +32,22 @@ cross threads either.
 
 Every benchmark class follows one of four shapes:
 
-- **S1 throughput** — cold synchronous pipelines (`Observable.Range`), swept over `N` = 1…1,000,000 elements (`OperatorBenchmarkBase`).
+- **S1 throughput** — synchronous pipelines, swept over `N` = 1…1,000,000 elements (`OperatorBenchmarkBase`). The sources call
+  `OnNext` in a plain loop, so a row measures the operator and not its source. `Observable.Range`, `Repeat`,
+  `Generate` and `ToObservable` schedule every element on the `CurrentThreadScheduler` trampoline (about 100 ns and 64 B each, against
+  about 3 ns for a whole `Select` pipeline), so they appear only in the rows that measure them as sources:
+  `RangeBenchmarks`, `RepeatBenchmarks`, `RepeatInfiniteBenchmarks`, `GenerateBenchmarks`, `ToObservableBenchmarks`
+  and `Merge_Trampoline`.
+  - `BenchmarkSources` holds the cold sources, which run to completion inside `Subscribe`.
+  - `PushSource<T>` is pushed after the subscription is made. Operators that stop early use it, because they can
+    cancel it, and so do operators that combine sources which must be live together (`Zip`, `CombineLatest` and so on),
+    whose sources `Pump.PushInTurn` pushes one element at a time in turn.
+
   Classes covering further overloads of an operator whose main overload is already swept in full use
   `OperatorVariantBenchmarkBase`, a reduced sweep of `N` = 1, 1,000 and 1,000,000, to keep run time down.
   Rows that stop at the first element (`FirstAsync`, `FirstOrDefaultAsync` and `IsEmpty`) are in
   `EarlyTerminationBenchmarks`, which has no N sweep. The blocking `First` and `FirstOrDefault` keep the sweep: over a
-  cold `Range` they drain the whole source.
+  cold source they drain the whole source, which finishes inside `Subscribe`.
   Where an overload needs a pre-typed source (e.g. `IObservable<decimal>` for the typed aggregates),
   `ArraySource<T>` pushes a pre-built array so no conversion runs in the measured region.
 - **S2 hot push** — a pumped `Subject<T>` exercising the per-element `OnNext` dispatch path.
@@ -82,8 +92,8 @@ auto-tuned job with 3 launches, and the other command-line options still apply o
 Reading the per-element columns:
 
 - Small-N rows are dominated by fixed subscription/setup cost, so `ns/N` and `B/N` only converge
-  to the true steady-state per-element cost as N grows (e.g. `Select`: 544 `B/N` at N=1 flattening
-  to a constant 64 `B/N` from N≈1,000 up). Read the large-N rows for per-element cost; read the
+  to the true steady-state per-element cost as N grows (e.g. `Select`: 136 `B/N` at N=1, which is
+  its fixed 136 B per subscription, falling to 0 as N grows). Read the large-N rows for per-element cost; read the
   small-N rows for per-subscription overhead.
 - A `B/N` that stays flat as N grows means the operator allocates *per element* — the primary
   zero-allocation target the columns exist to surface.
