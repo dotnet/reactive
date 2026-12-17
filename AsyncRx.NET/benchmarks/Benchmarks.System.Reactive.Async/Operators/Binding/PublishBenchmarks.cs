@@ -15,8 +15,13 @@ namespace Benchmarks.System.Reactive.Async.Operators.Binding
     /// <summary>
     /// S1 (gated sweep): <c>Publish</c> over a cold source of N with one subscriber. <c>Publish</c> and
     /// <c>Publish(initialValue)</c> subscribe, connect and drain; the selector forms multicast inside the
-    /// selector with no explicit connect. The connectable observable takes an <c>AsyncGate</c>.
+    /// selector with no explicit connect.
     /// </summary>
+    /// <remarks>
+    /// The connectable observable takes an <c>AsyncGate</c> only to connect and disconnect, not per element. Per
+    /// element, the multicast subject takes a <c>Monitor</c> lock and copies its observer array to notify
+    /// outside the lock: about 65 B per element with one subscriber.
+    /// </remarks>
     [BenchmarkCategory("Binding")]
     public class PublishBenchmarks : GatedOperatorBenchmarkBase
     {
