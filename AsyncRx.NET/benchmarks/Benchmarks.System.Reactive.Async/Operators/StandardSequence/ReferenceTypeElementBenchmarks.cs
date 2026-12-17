@@ -44,6 +44,6 @@ namespace Benchmarks.System.Reactive.Async.Operators.StandardSequence
 
         [Benchmark]
         public ValueTask Distinct_String() =>
-            AsyncObservable.Distinct(_strings).SubscribeConsumeAsync(Consumer);
+            _strings.Distinct().SubscribeConsumeAsync(Consumer);
     }
 }

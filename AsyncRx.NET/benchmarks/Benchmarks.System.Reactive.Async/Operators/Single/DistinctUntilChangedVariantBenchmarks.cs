@@ -22,6 +22,6 @@ namespace Benchmarks.System.Reactive.Async.Operators.Single
     {
         [Benchmark]
         public ValueTask DistinctUntilChanged_Key_Comparer() =>
-            AsyncObservable.DistinctUntilChanged(BenchmarkSources.Range(N), static v => v >> 1, EqualityComparer<int>.Default).SubscribeConsumeAsync(Consumer);
+            BenchmarkSources.Range(N).DistinctUntilChanged(static v => v >> 1, EqualityComparer<int>.Default).SubscribeConsumeAsync(Consumer);
     }
 }

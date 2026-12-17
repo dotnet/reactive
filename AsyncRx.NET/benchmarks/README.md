@@ -373,9 +373,9 @@ Design notes (not bugs):
 API quirks that shape the benchmarks (not bugs):
 
 - Some overloads are declared without `this` and are called as static methods
-  (`AsyncObservable.MinBy(source, ...)`). `Distinct`, `DistinctUntilChanged`, the generic `Min` / `Max`
-  and `MinBy` / `MaxBy` are extension methods now; the older rows still use the static call form, which
-  binds the same overloads.
+  (`AsyncObservable.DoWhile(source, ...)`). `Distinct`, `DistinctUntilChanged`, the generic `Min` / `Max`
+  and `MinBy` / `MaxBy` are extension methods, and the rows call them as such. Over `int`, `.Min()` binds
+  the `int`-specific overload, so the generic no-comparer rows name the type argument (`.Min<int>()`).
 - `Cast` and `OfType` have a two-type-argument form (`Cast<object, int>()`), which the rows measure, and
   a `Cast<TResult>()` / `OfType<TResult>()` form over `IAsyncObservable<object>` that forwards to it.
 - `Sum()` over `int`/`int?` is checked, so those rows use small pre-built values.
