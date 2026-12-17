@@ -17,9 +17,18 @@ namespace Benchmarks.System.Reactive.Operators.Lifecycle
     /// it unsubscribed); <c>_Subscribe</c> subscribes and drains a pipeline pre-built in <c>[GlobalSetup]</c>. The
     /// Ratio isolates producer-construction from per-subscription sink allocation + per-element cost.
     /// </summary>
+    /// <remarks>
+    /// <c>_Create</c> does the same constant work at every N, so the class sweeps only two points instead of the
+    /// full throughput range: N = 1, where subscription and construction dominate <c>_Full</c>, and N = 1,000,
+    /// where per-element cost does. The full <c>Select</c> sweep is in <c>SelectBenchmarks</c>. The <c>ns/N</c>
+    /// and <c>B/N</c> columns do not apply to <c>_Create</c>; read its Mean and Allocated columns instead.
+    /// </remarks>
     [BenchmarkCategory("Lifecycle")]
-    public class ConstructionBenchmarks : OperatorBenchmarkBase
+    public class ConstructionBenchmarks : BenchmarkBase
     {
+        [Params(1, 1_000)]
+        public int N;
+
         private IObservable<int> _prebuilt = default!;
 
         [GlobalSetup]
