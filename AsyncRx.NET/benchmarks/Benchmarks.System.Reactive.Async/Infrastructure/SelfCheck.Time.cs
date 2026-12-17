@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 
 using Benchmarks.System.Reactive.Async.Operators.Time;
 
+using Microsoft.Reactive.Testing.Async;
+
 namespace Benchmarks.System.Reactive.Async.Infrastructure
 {
     /// <summary>
@@ -122,6 +124,154 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                     static (s, sch, _) => s.TakeLastBuffer(TimeSpan.FromTicks(PeriodTicks * N / 4), sch));
                 return o.Count == 1 && size == N / 4 && o.Completed ? null : $"list size {size}, {Describe(o)}";
             });
+
+            // The other S3 rows, with the windows, delays and timeouts the benchmarks use.
+            await Check("Virtual time: Buffer(4 periods, shift 2) emits 501 buffers that sum to 2N - 1", () =>
+                TimedBuffers(static (s, sch) => s.Buffer(TimeSpan.FromTicks(PeriodTicks * 4), TimeSpan.FromTicks(PeriodTicks * 2), sch), N / 2 + 1, 2 * N - 1));
+
+            await Check("Virtual time: Buffer(4 periods or 3 elements) emits N/3 + 1 buffers that sum to N", () =>
+                TimedBuffers(static (s, sch) => s.Buffer(TimeSpan.FromTicks(PeriodTicks * 4), 3, sch), N / 3 + 1, N));
+
+            await Check("Virtual time: Window(4 periods, shift 2) flattened delivers 2N - 1", () =>
+                Timed(static (s, sch) => s.Window(TimeSpan.FromTicks(PeriodTicks * 4), TimeSpan.FromTicks(PeriodTicks * 2), sch).Merge(), 2 * N - 1));
+
+            await Check("Virtual time: Window(4 periods or 3 elements) flattened delivers N", () =>
+                Timed(static (s, sch) => s.Window(TimeSpan.FromTicks(PeriodTicks * 4), 3, sch).Merge(), N));
+
+            // The Delay rows end one delay after the last push (at PeriodTicks * N), so the clock shows the delays ran.
+            await Check("Virtual time: Delay(DateTimeOffset) delivers N and ends 3.5 periods after the last push", () =>
+                TimedWithClock(static (s, sch) => s.Delay(sch.Now.AddTicks(PeriodTicks * 3 + PeriodTicks / 2), sch), N, PeriodTicks * N + PeriodTicks * 3 + PeriodTicks / 2));
+
+            await Check("Virtual time: Delay(selector) delivers N and ends 3 periods after the last push", () =>
+                TimedWithClock(static (s, sch) =>
+                {
+                    var delay = AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 3), sch);
+                    return s.Delay(_ => delay);
+                }, N, PeriodTicks * N + PeriodTicks * 3));
+
+            await Check("Virtual time: Delay(subscriptionDelay, selector) delivers N and ends 3 periods after the last push", () =>
+                TimedWithClock(static (s, sch) =>
+                {
+                    var subscriptionDelay = AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks / 2), sch);
+                    var delay = AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 3), sch);
+                    return s.Delay(subscriptionDelay, _ => delay);
+                }, N, PeriodTicks * N + PeriodTicks * 3));
+
+            await Check("Virtual time: DelaySubscription(TimeSpan) delivers N", () =>
+                Timed(static (s, sch) => s.DelaySubscription(TimeSpan.FromTicks(PeriodTicks / 2), sch), N));
+
+            await Check("Virtual time: DelaySubscription(DateTimeOffset) delivers N", () =>
+                Timed(static (s, sch) => s.DelaySubscription(sch.Now.AddTicks(PeriodTicks / 2), sch), N));
+
+            await Check("Virtual time: Timeout(DateTimeOffset) after the last element delivers N", () =>
+                Timed(static (s, sch) => s.Timeout(sch.Now.AddTicks(PeriodTicks * (N + 100)), sch), N));
+
+            // The deadline falls half a period after element N/2 - 1: N/2 elements, then the one-element fallback.
+            await Check("Virtual time: Timeout(DateTimeOffset, other) at mid-timeline delivers N/2 + 1", () =>
+                Timed(static (s, sch) => s.Timeout(sch.Now.AddTicks(VirtualTimeDriver.MidpointTicks(N, PeriodTicks)), BenchmarkSources.Return(-1), sch), N / 2 + 1));
+
+            await Check("Virtual time: Timeout(selector) that never fires delivers N", () =>
+                Timed(static (s, sch) =>
+                {
+                    var timeout = AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 100), sch);
+                    return s.Timeout(_ => timeout);
+                }, N));
+
+            await Check("Virtual time: Timeout(first, selector, other) that never fires delivers N", () =>
+                Timed(static (s, sch) =>
+                {
+                    var timeout = AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks * 100), sch);
+                    return s.Timeout(timeout, _ => timeout, BenchmarkSources.Return(-1));
+                }, N));
+
+            // Fires half a period after subscription, before the first push: only the fallback's element arrives.
+            await Check("Virtual time: Timeout(TimeSpan, other) that fires first delivers the fallback's 1", () =>
+                Timed(static (s, sch) => s.Timeout(TimeSpan.FromTicks(PeriodTicks / 2), BenchmarkSources.Return(-1), sch), 1));
+
+            await Check("Virtual time: Throttle(selector) of half a period delivers N", () =>
+                Timed(static (s, sch) => s.Throttle(_ => AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks / 2), sch)), N));
+
+            await Check("Virtual time: Timestamp delivers N", () => Timed(static (s, sch) => s.Timestamp(sch), N));
+
+            await Check("Virtual time: TimeInterval delivers N", () => Timed(static (s, sch) => s.TimeInterval(sch), N));
+
+            await Check("Virtual time: Timer(due, period).Take(N) delivers N", () =>
+                Sourced(static sch => AsyncObservable.Timer(TimeSpan.FromTicks(PeriodTicks), TimeSpan.FromTicks(PeriodTicks), sch).Take(N), N));
+
+            await Check("Virtual time: Timer(DateTimeOffset, period).Take(N) delivers N", () =>
+                Sourced(static sch => AsyncObservable.Timer(sch.Now.AddTicks(PeriodTicks), TimeSpan.FromTicks(PeriodTicks), sch).Take(N), N));
+
+            await Check("Virtual time: Timer(DateTimeOffset) delivers 1", () =>
+                Sourced(static sch => AsyncObservable.Timer(sch.Now.AddTicks(PeriodTicks), sch), 1));
+
+            await Check("Virtual time: Generate with a relative time selector delivers N", () =>
+                Sourced(static sch => AsyncObservable.Generate(0, static i => i < N, static i => i + 1, static i => i, static _ => TimeSpan.FromTicks(PeriodTicks), sch), N));
+
+            await Check("Virtual time: Generate with ValueTask callbacks and a relative time selector delivers N", () =>
+                Sourced(static sch => AsyncObservable.Generate(
+                    0,
+                    static i => new ValueTask<bool>(i < N),
+                    static i => new ValueTask<int>(i + 1),
+                    static i => new ValueTask<int>(i),
+                    static _ => new ValueTask<TimeSpan>(TimeSpan.FromTicks(PeriodTicks)),
+                    sch), N));
+
+            await Check("Virtual time: Generate with an absolute time selector delivers N", () =>
+                Sourced(static sch =>
+                {
+                    var origin = sch.Now;
+                    return AsyncObservable.Generate(0, static i => i < N, static i => i + 1, static i => i, i => origin.AddTicks(PeriodTicks * (i + 1)), sch);
+                }, N));
+
+            await Check("Virtual time: Generate with ValueTask callbacks and an absolute time selector delivers N", () =>
+                Sourced(static sch =>
+                {
+                    var origin = sch.Now;
+                    return AsyncObservable.Generate(
+                        0,
+                        static i => new ValueTask<bool>(i < N),
+                        static i => new ValueTask<int>(i + 1),
+                        static i => new ValueTask<int>(i),
+                        i => new ValueTask<DateTimeOffset>(origin.AddTicks(PeriodTicks * (i + 1))),
+                        sch);
+                }, N));
+        }
+
+        private static async Task<string?> TimedBuffers(
+            Func<IAsyncObservable<int>, TestAsyncScheduler, IAsyncObservable<IList<int>>> build,
+            long expectedBuffers,
+            long expectedSum)
+        {
+            long total = 0;
+            var o = new CountingAsyncObserver<IList<int>> { OnValue = b => total += b.Count };
+            await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, o, o.Completion, build, static (s, sch, b) => b(s, sch));
+            return o.Count == expectedBuffers && total == expectedSum && o.Completed && o.Error == null
+                ? null
+                : $"expected {expectedBuffers} buffers summing to {expectedSum}, sum {total}, {Describe(o)}";
+        }
+
+        private static async Task<string?> TimedWithClock<TResult>(
+            Func<IAsyncObservable<int>, TestAsyncScheduler, IAsyncObservable<TResult>> build,
+            long expected,
+            long expectedEnd)
+        {
+            TestAsyncScheduler? scheduler = null;
+            var o = new CountingAsyncObserver<TResult>();
+            await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, o, o.Completion, build, (s, sch, b) =>
+            {
+                scheduler = sch;
+                return b(s, sch);
+            });
+            return Expect(o, expected, completed: true) is { } problem
+                ? problem
+                : scheduler!.Clock == expectedEnd ? null : $"timeline ended at tick {scheduler.Clock} (expected {expectedEnd})";
+        }
+
+        private static async Task<string?> Sourced<TResult>(Func<TestAsyncScheduler, IAsyncObservable<TResult>> build, long expected)
+        {
+            var o = new CountingAsyncObserver<TResult>();
+            await VirtualTimeDriver.RunSourceAsync(o, o.Completion, build, static (sch, b) => b(sch));
+            return Expect(o, expected, completed: true);
         }
 
         // Runs one check per regime with the regime's window and expected count; reports every regime that fails.
