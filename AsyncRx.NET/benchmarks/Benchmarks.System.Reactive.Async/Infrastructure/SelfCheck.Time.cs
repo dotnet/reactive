@@ -65,6 +65,62 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 await SampleObservableBenchmarks.RunProtocolAsync(new PushSource<int>(), new PushSource<int>(), N, o, o.Completion);
                 return Expect(o, N / 4, completed: true);
             });
+
+            // The rate/window regimes, with the windows the benchmarks use. Sparse and Dense keep every timer off
+            // the element ticks; Boundary puts each timer on the next push's tick, where the timer runs first.
+            await Check("Virtual time: Buffer(time) per regime emits 2N / N + 1 / 1 buffers that sum to N", () =>
+                PerRegime(2 * N, N + 1, 1, static async (window, expected) =>
+                {
+                    long total = 0;
+                    var o = new CountingAsyncObserver<IList<int>> { OnValue = b => total += b.Count };
+                    await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, o, o.Completion, window,
+                        static (s, sch, w) => s.Buffer(w, sch));
+                    return o.Count == expected && total == N && o.Completed ? null : $"sum {total}, {Describe(o)}";
+                }));
+
+            await Check("Virtual time: Window(time) per regime opens 2N / N + 1 / 1 windows and delivers N", () =>
+                PerRegime(2 * N, N + 1, 1, static async (window, expected) =>
+                {
+                    var windows = 0;
+                    var o = new CountingAsyncObserver<int>();
+                    await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, o, o.Completion, window,
+                        (s, sch, w) => s.Window(w, sch).Select(x => { windows++; return x; }).Merge());
+                    return windows == expected && o.Count == N && o.Completed ? null : $"{windows} windows, {Describe(o)}";
+                }));
+
+            await Check("Virtual time: Sample(time) per regime delivers N / N / 1", () =>
+                PerRegime(N, N, 1, static async (window, expected) =>
+                {
+                    var o = new CountingAsyncObserver<int>();
+                    await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, o, o.Completion, window,
+                        static (s, sch, w) => s.Sample(w, sch));
+                    return Expect(o, expected, completed: true);
+                }));
+
+            await Check("Virtual time: Throttle(time) per regime delivers N / N / 1", () =>
+                PerRegime(N, N, 1, static async (window, expected) =>
+                {
+                    var o = new CountingAsyncObserver<int>();
+                    await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, o, o.Completion, window,
+                        static (s, sch, w) => s.Throttle(w, sch));
+                    return Expect(o, expected, completed: true);
+                }));
+        }
+
+        // Runs one check per regime with the regime's window and expected count; reports every regime that fails.
+        private static async Task<string?> PerRegime(long sparse, long boundary, long dense, Func<TimeSpan, long, Task<string?>> check)
+        {
+            var problems = new List<string>();
+            foreach (var (regime, expected) in new[] { (Regime.Sparse, sparse), (Regime.Boundary, boundary), (Regime.Dense, dense) })
+            {
+                var problem = await check(TimeSpan.FromTicks(RateWindowBenchmarkBase.WindowTicks(regime, N)), expected);
+                if (problem != null)
+                {
+                    problems.Add($"{regime}: expected {expected}, {problem}");
+                }
+            }
+
+            return problems.Count == 0 ? null : string.Join("; ", problems);
         }
 
         private static async Task<string?> BoundaryBuffers(Func<PushSource<int>, PushSource<int>, IAsyncObservable<IList<int>>> build)

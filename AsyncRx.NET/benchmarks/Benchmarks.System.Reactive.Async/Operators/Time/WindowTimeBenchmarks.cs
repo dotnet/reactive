@@ -13,8 +13,13 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
 {
     /// <summary>
     /// S3: <c>Window(timeSpan)</c> in virtual time, with every window flattened through <c>Merge</c>.
-    /// <c>Density</c> sets how many windows open per element (Sparse: about two; Dense: one in total).
+    /// <c>Density</c> sets how many windows open per element (Sparse: two; Boundary: one, plus an empty first
+    /// window; Dense: one in total).
     /// </summary>
+    /// <remarks>
+    /// In Boundary each window timer is due at the tick of the next push. It was scheduled first, so it runs first,
+    /// and each element lands alone in the following window.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class WindowTimeBenchmarks : RateWindowBenchmarkBase
     {

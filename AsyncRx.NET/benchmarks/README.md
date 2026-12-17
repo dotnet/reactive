@@ -59,6 +59,9 @@ Read this before reading any numbers.
   `Source_Baseline` (N pushes one period apart, then completion; no operator) as its baseline, so the
   Ratio column reads as operator cost over the cost of driving the timeline, scheduler included. `Density`
   (Sparse / Boundary / Dense) varies the window against the arrival period for the rate/window operators.
+  Sparse (half a period) and Dense (the whole timeline plus half a period) keep every timer off the element
+  ticks. Boundary (one period) puts each timer on the next push's tick, where the same-tick order below
+  decides the result; for `Throttle` that makes Boundary measure the same path as Sparse.
   `TimeoutBenchmarks.Timeout_Other` and `Timeout_Error` fire before the first push, so `Timeout` handles no
   element. Their per-element columns describe the driver; compare their Mean with `Source_Baseline`.
 - **S4 subscription/lifecycle**: construction vs subscription (`ConstructionBenchmarks`), disposal of a

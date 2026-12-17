@@ -13,9 +13,14 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
 {
     /// <summary>
     /// S3: <c>Sample(interval)</c> in virtual time. The sampling loop is periodic (a <c>scheduler.Delay</c> per tick),
-    /// so <c>Density</c> sets how many ticks fire per element: Sparse ticks twice per element, Dense ticks once
-    /// in total. Sample takes an <c>AsyncGate</c> per element and per tick.
+    /// so <c>Density</c> sets how many ticks fire per element: Sparse ticks twice per element, Boundary once per
+    /// element, and Dense once in total. Sample takes an <c>AsyncGate</c> per element and per tick.
     /// </summary>
+    /// <remarks>
+    /// In Boundary each sampling tick is due at the tick of a push and runs before it (it was scheduled first), so
+    /// every tick samples the previous element. Every element is delivered, the last one at the tick after the
+    /// source completes, which ends the output.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class SampleBenchmarks : RateWindowBenchmarkBase
     {

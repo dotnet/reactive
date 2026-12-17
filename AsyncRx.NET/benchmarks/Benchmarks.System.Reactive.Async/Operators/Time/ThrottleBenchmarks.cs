@@ -14,10 +14,16 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// <summary>
     /// S3 (temporal) flagship benchmark. <c>N</c> elements are pushed <c>PeriodTicks</c> apart on a
     /// <see cref="Microsoft.Reactive.Testing.Async.TestAsyncScheduler"/>, so even a huge <c>Dense</c> window costs no wall-clock waiting.
-    /// The <c>Density</c> knob varies the window-vs-arrival relationship that drives the Throttle hot path (dense
-    /// arrivals mean constant cancel-and-reschedule). Throttle takes an <c>AsyncGate</c> per element and per
-    /// timer callback.
+    /// The <c>Density</c> knob varies the window-vs-arrival relationship that drives the Throttle hot path: in
+    /// Sparse every element's timer fires and the element passes; in Dense every push cancels and reschedules the
+    /// timer, and only the last element passes. Throttle takes an <c>AsyncGate</c> per element and per timer
+    /// callback.
     /// </summary>
+    /// <remarks>
+    /// Boundary measures the same path as Sparse. Each element's timer is due at the tick of the next push, and it
+    /// was scheduled first, so it fires before that push and every element passes. With a fixed arrival period
+    /// Throttle has only these two behaviours: a window one tick longer would make every push cancel, as in Dense.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class ThrottleBenchmarks : RateWindowBenchmarkBase
     {

@@ -44,13 +44,26 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
         public void RateWindowSetup()
         {
             Period = TimeSpan.FromTicks(PeriodTicks);
-            Window = Density switch
-            {
-                Regime.Sparse => TimeSpan.FromTicks(PeriodTicks / 2),   // window = period / 2 (Throttle: every element passes)
-                Regime.Boundary => TimeSpan.FromTicks(PeriodTicks),     // window ≈ period
-                Regime.Dense => TimeSpan.FromTicks(PeriodTicks * N),    // window ≫ period → arrives far faster than the window
-                _ => TimeSpan.FromTicks(PeriodTicks),
-            };
+            Window = TimeSpan.FromTicks(WindowTicks(Density, N));
         }
+
+        /// <summary>
+        /// The window for <paramref name="density"/> and <paramref name="n"/> elements, in ticks; shared with
+        /// <see cref="SelfCheck"/>.
+        /// </summary>
+        /// <remarks>
+        /// Sparse and Dense keep every operator timer off the element ticks, so the result does not depend on how
+        /// the scheduler orders work due at the same tick. Dense ends half a period after the last element (due at
+        /// <c>PeriodTicks * n</c>), so the whole source falls in one window. Boundary is the one regime that puts
+        /// a timer on an element's tick on purpose: the window equals the period, and the same-tick order (work
+        /// runs in the order it was scheduled) decides the outcome.
+        /// </remarks>
+        internal static long WindowTicks(Regime density, int n) => density switch
+        {
+            Regime.Sparse => PeriodTicks / 2,                       // window = period / 2 (Throttle: every element passes)
+            Regime.Boundary => PeriodTicks,                         // window = period → timers land on element ticks
+            Regime.Dense => PeriodTicks * n + PeriodTicks / 2,      // window ≫ period → the whole source in one window
+            _ => PeriodTicks,
+        };
     }
 }
