@@ -31,6 +31,6 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
 
         [Benchmark]
         public ValueTask Timeout_Error() =>
-            RunTimedAsync(0, static (source, scheduler, _) => source.Timeout(TimeSpan.FromTicks(PeriodTicks / 2), scheduler));
+            RunTimedAsync(0, static (source, scheduler, _) => source.Timeout(TimeSpan.FromTicks(PeriodTicks / 2), scheduler), allowErrors: true);
     }
 }

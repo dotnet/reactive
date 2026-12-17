@@ -100,6 +100,10 @@ Failures fail the benchmark instead of hanging it:
   timers), or is still outstanding when the timeline runs out.
 - `Start` also throws if 100,000 items run at one tick without time advancing.
 - The driver throws if the sink never received `OnCompleted` or `OnError`.
+- The driver returns the sink's completion signal, so a pipeline that ends with an error the row does
+  not expect throws `UnexpectedBenchmarkErrorException`, as an S1 row does. A row that measures an
+  error the operator sends passes `allowErrors: true` to `RunTimedAsync`, `RunTimedPairAsync` or
+  `RunSourceAsync` (`Timeout_Error` does).
 
 At the same tick, items run in the order they were scheduled. A push and an operator timer due at the
 same tick therefore run in scheduling order, not "timers first".

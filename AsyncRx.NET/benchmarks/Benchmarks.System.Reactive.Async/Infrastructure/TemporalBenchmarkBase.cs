@@ -50,30 +50,38 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
         /// <summary>
         /// Builds a pipeline over a pushed source, subscribes the consumer, pushes N elements
         /// <see cref="PeriodTicks"/> apart in virtual time, completes the source, and drains until no work remains.
+        /// Throws <see cref="UnexpectedBenchmarkErrorException"/> if the pipeline ends with an error the row does not
+        /// expect.
         /// </summary>
+        /// <param name="state">Passed to <paramref name="build"/>, so the lambda can be <c>static</c>.</param>
+        /// <param name="build">Builds the pipeline over the pushed source and the scheduler.</param>
+        /// <param name="allowErrors">True for a row that measures an error the operator sends (see <see cref="Sinks.For{T}"/>).</param>
         protected ValueTask RunTimedAsync<TState, TResult>(
             TState state,
-            Func<IAsyncObservable<int>, TestAsyncScheduler, TState, IAsyncObservable<TResult>> build)
+            Func<IAsyncObservable<int>, TestAsyncScheduler, TState, IAsyncObservable<TResult>> build,
+            bool allowErrors = false)
         {
-            var sink = Sinks.For<TResult>(Consumer);
+            var sink = Sinks.For<TResult>(Consumer, allowErrors);
             return VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, sink, sink.Completion, state, build);
         }
 
         /// <summary>As <see cref="RunTimedAsync"/> with two pushed sources that receive each value in turn (left, then right).</summary>
         protected ValueTask RunTimedPairAsync<TState, TResult>(
             TState state,
-            Func<IAsyncObservable<int>, IAsyncObservable<int>, TestAsyncScheduler, TState, IAsyncObservable<TResult>> build)
+            Func<IAsyncObservable<int>, IAsyncObservable<int>, TestAsyncScheduler, TState, IAsyncObservable<TResult>> build,
+            bool allowErrors = false)
         {
-            var sink = Sinks.For<TResult>(Consumer);
+            var sink = Sinks.For<TResult>(Consumer, allowErrors);
             return VirtualTimeDriver.RunTimedPairAsync(N, PeriodTicks, sink, sink.Completion, state, build);
         }
 
         /// <summary>For time <i>sources</i> (Timer, Interval, timed Generate): subscribe, then drain until no work remains.</summary>
         protected ValueTask RunSourceAsync<TState, TResult>(
             TState state,
-            Func<TestAsyncScheduler, TState, IAsyncObservable<TResult>> build)
+            Func<TestAsyncScheduler, TState, IAsyncObservable<TResult>> build,
+            bool allowErrors = false)
         {
-            var sink = Sinks.For<TResult>(Consumer);
+            var sink = Sinks.For<TResult>(Consumer, allowErrors);
             return VirtualTimeDriver.RunSourceAsync(sink, sink.Completion, state, build);
         }
     }
@@ -98,8 +106,10 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
     /// </para>
     /// <para>
     /// <c>Start</c> throws if scheduled work fails, escapes to a real thread, or is left outstanding when the
-    /// timeline runs out, and <see cref="Drain"/> throws if the sink never terminated. A stuck pipeline therefore
-    /// fails the benchmark instead of hanging it.
+    /// timeline runs out, and <see cref="Drain"/> throws if the sink never terminated. The drivers then return
+    /// <c>done.WaitAsync()</c>, which is already complete, so a sink that failed its signal on an unexpected error
+    /// (<see cref="CompletionSignal.Fail"/>) makes the benchmark throw. A pipeline that stops or fails therefore
+    /// fails the benchmark instead of hanging it or reporting a short run.
     /// </para>
     /// </remarks>
     public static class VirtualTimeDriver
@@ -127,7 +137,7 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
             Complete(scheduler, build(source, scheduler, state).SubscribeAsync(sink));
             PushChain.Start(scheduler, source, null, n, periodTicks);
             Drain(scheduler, done);
-            return default;
+            return done.WaitAsync();
         }
 
         /// <summary>
@@ -149,7 +159,7 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
             Complete(scheduler, build(left, right, scheduler, state).SubscribeAsync(sink));
             PushChain.Start(scheduler, left, right, n, periodTicks);
             Drain(scheduler, done);
-            return default;
+            return done.WaitAsync();
         }
 
         /// <summary>
@@ -183,7 +193,7 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
             var scheduler = new TestAsyncScheduler();
             Complete(scheduler, build(scheduler, state).SubscribeAsync(sink));
             Drain(scheduler, done);
-            return default;
+            return done.WaitAsync();
         }
 
         // Runs the timeline until no work remains, then requires the sink to have terminated: a pipeline that

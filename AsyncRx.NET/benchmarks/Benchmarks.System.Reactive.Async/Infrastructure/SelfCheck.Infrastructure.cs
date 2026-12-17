@@ -69,6 +69,39 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 await o.Completion.WaitAsync();
                 return Expect(o, N, completed: true);
             });
+
+            // Without this, an S3 pipeline that started to fail part-way would be measured as a fast row.
+            await Check("Virtual time: an unexpected error fails the run, and allowErrors consumes it", async () =>
+            {
+                var consumer = new BenchmarkDotNet.Engines.Consumer();
+                var sink = Sinks.For<int>(consumer);
+                try
+                {
+                    await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, sink, sink.Completion, 0,
+                        static (s, _, _) => s.Select(static int (int v) => v == 3 ? throw new InvalidOperationException("unexpected") : v));
+                    return "RunTimedAsync returned normally after the pipeline failed";
+                }
+                catch (UnexpectedBenchmarkErrorException)
+                {
+                }
+
+                var sourceSink = Sinks.For<long>(consumer);
+                try
+                {
+                    await VirtualTimeDriver.RunSourceAsync(sourceSink, sourceSink.Completion, 0,
+                        static (sch, _) => AsyncObservable.Throw<long>(new InvalidOperationException("unexpected"), sch));
+                    return "RunSourceAsync returned normally after the source failed";
+                }
+                catch (UnexpectedBenchmarkErrorException)
+                {
+                }
+
+                // The shape of TimeoutBenchmarks.Timeout_Error, which opts in.
+                var allowed = Sinks.For<int>(consumer, allowErrors: true);
+                await VirtualTimeDriver.RunTimedAsync(N, PeriodTicks, allowed, allowed.Completion, 0,
+                    static (s, sch, _) => s.Timeout(TimeSpan.FromTicks(PeriodTicks / 2), sch));
+                return null;
+            });
         }
 
         /// <summary>Forwards to a source and counts the calls to <see cref="SubscribeAsync"/>.</summary>
