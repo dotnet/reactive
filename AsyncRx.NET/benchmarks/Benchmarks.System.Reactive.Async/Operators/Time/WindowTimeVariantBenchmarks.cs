@@ -17,6 +17,11 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// (<c>timeSpan</c> 4 periods, <c>timeShift</c> 2 periods) and windows closed by time or count (4 periods or 3
     /// elements).
     /// </summary>
+    /// <remarks>
+    /// In <c>Window_TimeOrCount</c> every third element closes the window early, which cancels the window's pending
+    /// timer, and the library cancels a pending timer by throwing: two <c>TaskCanceledException</c>s per window (668
+    /// at N = 1,000). The row measures this library behaviour as it is.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class WindowTimeVariantBenchmarks : TemporalBenchmarkBase
     {

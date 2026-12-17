@@ -17,6 +17,11 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// a period, so every element passes. Unlike the time-span overload, each element subscribes to a new
     /// observable.
     /// </summary>
+    /// <remarks>
+    /// Each per-element one-shot <c>Timer</c> throws three <c>OperationCanceledException</c>s inside the library when
+    /// it completes (2,997 at N = 1,000), and that is most of the row's cost. The row measures this library behaviour
+    /// as it is; see <c>TimerOneShotBenchmarks</c>.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class ThrottleSelectorBenchmarks : TemporalBenchmarkBase
     {

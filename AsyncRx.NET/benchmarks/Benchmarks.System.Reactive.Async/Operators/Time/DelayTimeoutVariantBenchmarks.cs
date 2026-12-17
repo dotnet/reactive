@@ -32,6 +32,14 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// The duration timers are built once per run, inside the build lambda, on the run's scheduler. The selector
     /// rows capture them, so they allocate one closure per run.
     /// </summary>
+    /// <remarks>
+    /// The selector rows throw exceptions inside the library on every element, and that is most of their cost. Each
+    /// element of the two <c>Timeout</c> selector rows cancels the previous element's timeout timer, which throws two
+    /// <c>TaskCanceledException</c>s (about 2,000 at N = 1,000). Each element of <c>Delay_Selector</c> and
+    /// <c>Delay_SubscriptionDelay_Selector</c> subscribes a one-shot <c>Timer</c>, and each such timer throws three
+    /// <c>OperationCanceledException</c>s when it completes (3,000 at N = 1,000). The rows measure this library
+    /// behaviour as it is.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class DelayTimeoutVariantBenchmarks : TemporalBenchmarkBase
     {

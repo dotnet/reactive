@@ -19,12 +19,20 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// <c>TimeoutException</c>.
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Restarting the timer cancels the previous one, and the library cancels a pending timer by throwing: each
+    /// element of <c>_NeverFires</c> throws two <c>TaskCanceledException</c>s inside the library (2,000 at
+    /// N = 1,000). That is most of the row's cost, which is about ten times
+    /// <see cref="TemporalBenchmarkBase.Source_Baseline"/> at every N. The row measures this library behaviour as it is.
+    /// </para>
+    /// <para>
     /// <c>_Other</c> and <c>_Error</c> fire half a period after subscription, before the first push. The fire ends the
     /// output, and auto-detach then disposes the source subscription, so the N pushes that follow reach no observer
     /// and the operator handles no element at all. Their operator work (one timer, then one switch or one error) is
     /// the same at every N, and the rest of the row is the driver's N steps, so their ns/N and B/N columns describe
     /// the driver, not <c>Timeout</c>, and they track <see cref="TemporalBenchmarkBase.Source_Baseline"/>. Compare
     /// their Mean with the baseline's to see the operator's fixed cost.
+    /// </para>
     /// </remarks>
     [BenchmarkCategory("Time")]
     public class TimeoutBenchmarks : TemporalBenchmarkBase

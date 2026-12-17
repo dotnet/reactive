@@ -127,6 +127,40 @@ context capture, and (for timed work) a `TaskCompletionSource` and a timer entry
 temporal row, `Source_Baseline` included, so compare operator rows against the baseline rather than
 reading their absolute allocations.
 
+### Exceptions on the measured path
+
+The library cancels timers and scheduled work by throwing, and the rows measure that cost as it is: it is
+library behaviour, not a fault in the rows. There are two mechanisms:
+
+- Cancelling a pending timer throws `TaskCanceledException`s: the scheduled work item awaits the scheduler's
+  delay, and cancelling the delay makes the await throw.
+- Scheduled work that completes the sequence throws an `OperationCanceledException`. The completion disposes
+  the subscription (auto-detach), which cancels the token of the work that is still awaiting that call, and
+  the await checks the token after the call returns. One-shot `Timer`, the periodic sources, `ObserveOn` and
+  `SubscribeOn`, and `Range` / `Repeat` on the task pool do this when they complete.
+
+In the virtual-time rows the pump is synchronous, so every one of these exceptions is inside the measured
+region. In `Time`, `Creation`, `Concurrency`, `Hot` and `Lifecycle`, 43 of the 186 cases (one N per class)
+throw at least one exception per invocation. In these rows the count grows with N, and the exceptions are
+most of the cost:
+
+| Rows | Exceptions inside the library |
+|---|---|
+| `Timeout_NeverFires`, `Throttle` Dense, `Timeout_Selector_NeverFires`, `Timeout_FirstTimeout_Selector_Other_NeverFires` | 2 `TaskCanceledException` per element |
+| `Delay_Selector`, `Delay_SubscriptionDelay_Selector`, `Throttle_Selector` | 3 `OperationCanceledException` per element |
+| `Buffer_TimeOrCount`, `Window_TimeOrCount` | 2 `TaskCanceledException` per buffer or window |
+| `DisposeBenchmarks.Throttle_Dispose` | 2 `TaskCanceledException` per push |
+
+`Timeout_NeverFires` and `Throttle` Dense run at about ten times `Source_Baseline` at every N. Most other
+time rows throw a fixed handful per invocation: each one-shot `Timer` throws 3 (`TimerOneShotBenchmarks`),
+and the time windows and periodic sources throw 2 to 6. The task-pool rows throw 1 or 2 on a pool thread.
+
+The counts are not the same on both TFMs. The periodic rows (`Sample` Sparse and Boundary,
+`Interval_Take`, `TimerPeriodic_Take`, `TimerAbsolutePeriodic_Take` and the timed `Generate` rows) throw
+2 `TaskCanceledException`s per invocation on net11.0 and 1 on net10.0. Exception handling also costs
+different amounts on the two runtimes, so a net10.0 against net11.0 delta on these rows mostly tracks
+exception handling, not the operator.
+
 ## Scheduler policy
 
 Many AsyncRx operators default to `TaskPoolAsyncScheduler.Default` (`Range`, `Repeat`, `Generate`,

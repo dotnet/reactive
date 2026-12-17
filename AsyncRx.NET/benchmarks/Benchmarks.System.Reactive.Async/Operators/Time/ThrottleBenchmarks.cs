@@ -20,9 +20,17 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// callback.
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// The library cancels a pending timer by throwing, so in Dense each push throws two
+    /// <c>TaskCanceledException</c>s inside the library (1,998 at N = 1,000). That is most of the Dense cost, which is
+    /// about ten times <see cref="TemporalBenchmarkBase.Source_Baseline"/> against under three times for Sparse.
+    /// Sparse and Boundary throw none. The rows measure this library behaviour as it is.
+    /// </para>
+    /// <para>
     /// Boundary measures the same path as Sparse. Each element's timer is due at the tick of the next push, and it
     /// was scheduled first, so it fires before that push and every element passes. With a fixed arrival period
     /// Throttle has only these two behaviours: a window one tick longer would make every push cancel, as in Dense.
+    /// </para>
     /// </remarks>
     [BenchmarkCategory("Time")]
     public class ThrottleBenchmarks : RateWindowBenchmarkBase

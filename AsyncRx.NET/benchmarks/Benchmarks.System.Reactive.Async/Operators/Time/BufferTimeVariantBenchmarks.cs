@@ -17,6 +17,11 @@ namespace Benchmarks.System.Reactive.Async.Operators.Time
     /// <c>timeShift</c> 2 periods) and buffers closed by time or count (4 periods or 3 elements, whichever comes
     /// first).
     /// </summary>
+    /// <remarks>
+    /// In <c>Buffer_TimeOrCount</c> every third element closes the buffer early, which cancels the buffer's pending
+    /// timer, and the library cancels a pending timer by throwing: two <c>TaskCanceledException</c>s per buffer (668
+    /// at N = 1,000). The row measures this library behaviour as it is.
+    /// </remarks>
     [BenchmarkCategory("Time")]
     public class BufferTimeVariantBenchmarks : TemporalBenchmarkBase
     {
