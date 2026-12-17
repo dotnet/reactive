@@ -10,6 +10,24 @@ performance work (e.g. the .NET 10 modernization spike).
 | `tools/` | `capture-baseline.ps1` and `compare-results.ps1` — the A/B workflow (see below). |
 | `baselines/`, `traces/` | Local run outputs. **Gitignored** — keep them locally or publish as CI artifacts. |
 
+## Categories
+
+Every class is in the category named after its `Operators/` folder. Rows that hand work to another
+thread are also in the `CrossThread` category: `ObserveOnBenchmarks`, `SubscribeOnBenchmarks`,
+`ScalarSchedulerBenchmarks`, `HotPullNextBenchmarks`, and the `Start` and `ToAsync` rows of
+`AsyncFactoryBenchmarks`. Their timings depend on thread-pool and OS scheduling, so they vary more
+from run to run than the single-threaded rows, and they cannot be compared across machines with
+different core counts. `HotPullNextBenchmarks` in particular runs a producer that spins on a second
+core for the whole measurement. Run them on their own with `--anyCategories CrossThread`, and treat a
+difference in them with more suspicion than one elsewhere in an A/B comparison. The BenchmarkDotNet
+command line can select a category but not exclude one, so `--anyCategories` with the other
+categories, or a `--filter` list, is the way to leave them out.
+
+`Concurrency` is a folder, not a marker for this behaviour: `SynchronizationContextBenchmarks` posts
+inline and `SynchronizeBenchmarks` is a single-threaded pipeline, so neither is in `CrossThread`.
+`ComparisonBenchmarks.Timeout` starts a real timer per element but none ever fires, so it does not
+cross threads either.
+
 ## Scenario archetypes
 
 Every benchmark class follows one of four shapes:

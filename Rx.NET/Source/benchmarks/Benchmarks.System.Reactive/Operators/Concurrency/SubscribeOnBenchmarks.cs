@@ -17,7 +17,7 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
     /// execution) onto another scheduler. Blocks until completion via <c>SubscribeBlocking</c>, so every invocation
     /// measures the whole hand-off and the default auto-tuned job applies.
     /// </summary>
-    [BenchmarkCategory("Concurrency")]
+    [BenchmarkCategory("Concurrency", "CrossThread")]
     public class SubscribeOnBenchmarks
     {
         [Params(1_000, 10_000, 100_000)]

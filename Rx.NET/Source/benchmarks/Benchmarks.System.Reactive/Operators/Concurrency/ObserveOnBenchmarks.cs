@@ -17,7 +17,7 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
     /// The benchmark blocks until completion via <c>SubscribeBlocking</c>, so every invocation measures the whole
     /// hand-off and the default auto-tuned job applies. N is capped because each element crosses a thread boundary.
     /// </summary>
-    [BenchmarkCategory("Concurrency")]
+    [BenchmarkCategory("Concurrency", "CrossThread")]
     public class ObserveOnBenchmarks
     {
         [Params(1_000, 10_000, 100_000)]

@@ -27,7 +27,7 @@ namespace Benchmarks.System.Reactive.Operators.Blocking
     /// default, so results are repeatable and launch-to-launch variance is visible.
     /// </remarks>
     [SimpleJob(RunStrategy.Monitoring, launchCount: 3, warmupCount: 5, iterationCount: 20)]
-    [BenchmarkCategory("Blocking")]
+    [BenchmarkCategory("Blocking", "CrossThread")]
     public class HotPullNextBenchmarks
     {
         [Params(1_000, 10_000)]

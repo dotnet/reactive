@@ -131,6 +131,12 @@ namespace Benchmarks.System.Reactive.Operators.Overhead
             Observable.Never<int>().Amb(Observable.Range(1, N))
                 .SubscribeConsume(Consumer);
 
+        /// <summary>
+        /// <c>Timeout</c> on its default scheduler (<c>DefaultScheduler</c>). Every element cancels the pending
+        /// timeout and starts a real runtime timer, so the row includes the platform timer queue. With a one-hour
+        /// due time no timer ever fires, so nothing runs on another thread and the row is not in the
+        /// <c>CrossThread</c> category. <c>TimeoutBenchmarks</c> measures <c>Timeout</c> in virtual time.
+        /// </summary>
         [Benchmark]
         public void Timeout() =>
             Observable.Range(1, N)

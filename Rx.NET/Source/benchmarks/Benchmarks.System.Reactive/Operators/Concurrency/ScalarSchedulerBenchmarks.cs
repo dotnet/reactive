@@ -29,7 +29,7 @@ namespace Benchmarks.System.Reactive.Operators.Concurrency
     /// with each other. <c>NewThread</c> starts a thread for each work item, so expect it to be much slower.
     /// </para>
     /// </remarks>
-    [BenchmarkCategory("Concurrency")]
+    [BenchmarkCategory("Concurrency", "CrossThread")]
     public class ScalarSchedulerBenchmarks
     {
         private readonly Consumer _consumer = new();

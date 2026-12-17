@@ -18,6 +18,11 @@ namespace Benchmarks.System.Reactive.Operators.Async
     /// result is delivered (<c>SubscribeBlocking</c>), so the default auto-tuned job measures it correctly.
     /// (<c>FromAsyncPattern</c> is benchmarked separately in <see cref="FromAsyncPatternBenchmarks"/>.)
     /// </summary>
+    /// <remarks>
+    /// <c>Start</c> and <c>ToAsync</c> run the function on the default scheduler, so each invocation hops to the
+    /// thread pool and back; they are also in the <c>CrossThread</c> category. <c>FromAsync</c> and
+    /// <c>StartAsync</c> are given already-completed tasks and finish on the calling thread.
+    /// </remarks>
     [BenchmarkCategory("Async")]
     public class AsyncFactoryBenchmarks
     {
@@ -27,12 +32,14 @@ namespace Benchmarks.System.Reactive.Operators.Async
         public void FromAsync() => Observable.FromAsync(static () => Task.FromResult(1)).SubscribeBlocking(_consumer);
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public void Start() => Observable.Start(static () => 1).SubscribeBlocking(_consumer);
 
         [Benchmark]
         public void StartAsync() => Observable.StartAsync(static () => Task.FromResult(1)).SubscribeBlocking(_consumer);
 
         [Benchmark]
+        [BenchmarkCategory("CrossThread")]
         public void ToAsync() => Observable.ToAsync(static () => 1)().SubscribeBlocking(_consumer);
     }
 }
