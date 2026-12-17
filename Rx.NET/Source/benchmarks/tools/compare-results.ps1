@@ -353,7 +353,9 @@ foreach ($name in ($baseMap.Keys | Where-Object { $candMap.ContainsKey($_) })) {
 
     if (-not $hasInterval) { $noInterval++ }
 
-    if ([math]::Abs($ratio - 1) -le $threshold -or $ciOverlap) {
+    # The small allowance keeps a change of exactly the threshold unchanged: 102 / 100 - 1 is slightly more than
+    # 0.02 in floating point.
+    if ([math]::Abs($ratio - 1) -le ($threshold + 1e-9) -or $ciOverlap) {
         $unchanged.Add($row)
     }
     elseif ($ratio -gt 1) {
