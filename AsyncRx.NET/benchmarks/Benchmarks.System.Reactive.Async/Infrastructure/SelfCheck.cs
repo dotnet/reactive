@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Sources;
 
 using Microsoft.Reactive.Testing.Async;
 
@@ -68,6 +69,21 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                 await a.OnCompletedAsync();
                 await b.OnCompletedAsync();
                 return Expect(o, N, completed: true);
+            });
+
+            // A pooled source goes back to its pool only when its result is read, so a push loop that skips the read on a
+            // completed call breaks any observer that pools its ValueTasks.
+            await Check("The push loops read the result of every completed ValueTask once", async () =>
+            {
+                var o = new ResultTrackingObserver();
+                await o.PushAsync(N);
+                await Pump.PushPairsAsync(o, o, N);
+                await Pump.PushThenTerminateAsync(o, 0, N, null);
+                await Pump.PushThenTerminateAsync(o, 0, N, FaultingSource.BenchmarkError);
+                await new ArrayAsyncSource<int>(new int[N]).SubscribeAsync(o);
+                return o.Calls == 6 * N + 3 && o.ResultsRead == o.Calls
+                    ? null
+                    : $"calls={o.Calls} (expected {6 * N + 3}), results read={o.ResultsRead}";
             });
 
             // Observers that complete asynchronously take Pump's slow paths; the interleaved order must survive them.
@@ -444,6 +460,33 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
             public void Raise(int value) => Value?.Invoke(value);
 
             public void RaisePlain() => Plain?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Returns ValueTasks that are already complete but backed by an IValueTaskSource, and counts the results read.
+        private sealed class ResultTrackingObserver : IAsyncObserver<int>, IValueTaskSource
+        {
+            public int Calls { get; private set; }
+
+            public int ResultsRead { get; private set; }
+
+            public ValueTask OnNextAsync(int value) => Completed();
+
+            public ValueTask OnErrorAsync(Exception error) => Completed();
+
+            public ValueTask OnCompletedAsync() => Completed();
+
+            private ValueTask Completed()
+            {
+                Calls++;
+                return new ValueTask(this, 0);
+            }
+
+            void IValueTaskSource.GetResult(short token) => ResultsRead++;
+
+            ValueTaskSourceStatus IValueTaskSource.GetStatus(short token) => ValueTaskSourceStatus.Succeeded;
+
+            void IValueTaskSource.OnCompleted(Action<object?> continuation, object? state, short token, ValueTaskSourceOnCompletedFlags flags) =>
+                continuation(state);
         }
 
         // Records each value after yielding, so every OnNextAsync completes asynchronously.
