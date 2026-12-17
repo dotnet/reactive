@@ -5,6 +5,9 @@
 using System;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 using BenchmarkDotNet.Running;
 
@@ -16,7 +19,17 @@ namespace Benchmarks.System.Reactive
     {
         private static int Main(string[] args)
         {
-            Console.WriteLine("Effective Rx-version: " + typeof(Observable).Assembly.GetName().Version);
+            // Which System.Reactive build this host loaded, as a sanity check on a capture: the version (with the
+            // commit, from the informational version) and the target framework that build was compiled for. On
+            // net11.0 this shows the net10.0 build, because that is System.Reactive's highest TFM. BenchmarkDotNet
+            // runs each benchmark in a child process built for the selected runtime, so with --runtimes the
+            // benchmarks themselves may load a different build from the one reported here.
+            var rx = typeof(Observable).Assembly;
+            Console.WriteLine(
+                "System.Reactive " +
+                (rx.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? rx.GetName().Version.ToString()) +
+                ", built for " + (rx.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName ?? "an unknown framework") +
+                ", host running on " + RuntimeInformation.FrameworkDescription);
 
             // Auto-discover every public, non-abstract class with [Benchmark] methods in this assembly.
             // Profiling / runtime selection is driven by CLI args (e.g. --filter, -f/--runtimes,
