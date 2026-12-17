@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 
 using BenchmarkDotNet.Attributes;
@@ -80,13 +81,31 @@ namespace Benchmarks.System.Reactive.Async.Infrastructure
                     }
                 }
 
-                await InvokeAllAsync<GlobalSetupAttribute>(type, instance).ConfigureAwait(false);
-                for (var i = 0; i < Invocations; i++)
+                ExceptionDispatchInfo? failure = null;
+                try
                 {
-                    await AwaitResultAsync(method.Invoke(instance, null)).ConfigureAwait(false);
+                    await InvokeAllAsync<GlobalSetupAttribute>(type, instance).ConfigureAwait(false);
+                    for (var i = 0; i < Invocations; i++)
+                    {
+                        await AwaitResultAsync(method.Invoke(instance, null)).ConfigureAwait(false);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failure = ExceptionDispatchInfo.Capture(ex);
                 }
 
-                await InvokeAllAsync<GlobalCleanupAttribute>(type, instance).ConfigureAwait(false);
+                // Clean up after a failure too. The first exception is the one to report, so one that the cleanup
+                // throws is dropped when the benchmark has already failed.
+                try
+                {
+                    await InvokeAllAsync<GlobalCleanupAttribute>(type, instance).ConfigureAwait(false);
+                }
+                catch (Exception) when (failure != null)
+                {
+                }
+
+                failure?.Throw();
             });
 
             try
