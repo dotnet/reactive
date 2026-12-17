@@ -136,4 +136,12 @@ public sealed partial class AsyncRxTarget
 
     Realized<Seq<T>> ISeqVisitor.ReturnFromSubscribeCore<T>(ReturnFromSubscribeCoreSeq<T> seq) =>
         Realized.Of<Seq<T>>(new AsyncRxReturningSubscribeCoreObservable<T>(seq.Value));
+
+    Realized<Seq<T>> ISeqVisitor.ForwardFromSubscribeCore<T>(ForwardFromSubscribeCoreSeq<T> seq) =>
+        _bridge.Run<Seq<T>>(ForwardFromSubscribeCoreImpl<T>, seq.Source);
+
+    [AdaptsLibraryCall]
+    private static IAsyncObservable<T> ForwardFromSubscribeCoreImpl<T>(
+        IAsyncObservable<T> source) =>
+        new AsyncRxForwardingSubscribeCoreObservable<T>(source);
 }
