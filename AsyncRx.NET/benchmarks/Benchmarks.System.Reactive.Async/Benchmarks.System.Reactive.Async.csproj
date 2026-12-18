@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <Optimize>true</Optimize>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <!-- Benchmarks are not public API; Directory.build.props turns documentation generation on for everything. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);IDE1006;CS1998</NoWarn>
+
+    <!--
+      The suite always measures the current in-repo AsyncRx sources (the project reference below). Before/after
+      comparisons are cross-run: see tools/capture-baseline.ps1 and tools/compare-results.ps1.
+    -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
+  </ItemGroup>
+
+  <!--
+    EtwProfiler + hardware counters, which only work on Windows. The EventPipe / Disassembly / Threading diagnosers
+    ship in the core BenchmarkDotNet package. No code here refers to this package's types: BenchmarkDotNet loads it by
+    name, when it is present, to offer the ETW profiler switch. A build on another OS leaves it out, and only that
+    switch is unavailable.
+  -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.16.0-preview.2" />
+  </ItemGroup>
+
+  <!--
+    System.Reactive.Async targets net11.0, netstandard2.0 and netstandard2.1. net11.0 resolves to its net11.0
+    build (the one to measure); net10.0 resolves to its netstandard2.1 build, kept as a reference point.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\System.Reactive.Async\System.Reactive.Async.csproj" />
+    <!-- TestAsyncScheduler drives the temporal (S3) benchmarks in virtual time. -->
+    <ProjectReference Include="..\..\Microsoft.Reactive.Testing.Async\Microsoft.Reactive.Testing.Async.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,55 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT License.
+// See the LICENSE file in the project root for more information.
+
+using System;
+using System.Reactive.Linq;
+
+using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Engines;
+
+using Benchmarks.System.Reactive.Infrastructure;
+
+namespace Benchmarks.System.Reactive.Operators.Multiple
+{
+    /// <summary>
+    /// Combining-category exemplar (S1): <c>Merge</c> across a varying number of cold sources. Total emitted
+    /// work is held ~constant: each source emits <c>1,000,000 / Sources</c> elements.
+    /// </summary>
+    /// <remarks>
+    /// The two rows differ only in the source. The <c>Merge</c> sources each push all their elements inside
+    /// <c>Subscribe</c>, one source after another, so the row shows <c>Merge</c>'s own cost. The <c>Merge_Trampoline</c>
+    /// sources are <c>Observable.Range</c>s on the default <c>CurrentThreadScheduler</c>: each step reschedules itself, so
+    /// all the sources stay live and interleave, and the trampoline queue, a binary heap, holds about one item per source.
+    /// Every element then costs O(log k) queue work, which dominates the row when there are many sources.
+    /// </remarks>
+    [BenchmarkCategory("Multiple")]
+    public class MergeBenchmarks
+    {
+        [Params(2, 10, 100, 1000)]
+        public int Sources;
+
+        private readonly Consumer _consumer = new();
+        private IObservable<int>[] _sources = default!;
+        private IObservable<int>[] _trampolineSources = default!;
+
+        [GlobalSetup]
+        public void Setup()
+        {
+            var per = 1_000_000 / Sources;
+            _sources = new IObservable<int>[Sources];
+            _trampolineSources = new IObservable<int>[Sources];
+            for (var i = 0; i < Sources; i++)
+            {
+                _sources[i] = BenchmarkSources.Range(i * per, per);
+                _trampolineSources[i] = Observable.Range(i * per, per);
+            }
+        }
+
+        [Benchmark]
+        public void Merge() => Observable.Merge(_sources).SubscribeConsume(_consumer);
+
+        [Benchmark]
+        public void Merge_Trampoline() => Observable.Merge(_trampolineSources).SubscribeConsume(_consumer);
+    }
+}

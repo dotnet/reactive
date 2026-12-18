@@ -1,18 +1,22 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net472</TargetFramework>
+    <TargetFrameworks>net472;net10.0;net11.0</TargetFrameworks>
     <Optimize>true</Optimize>
     <IsPackable>false</IsPackable>
-    <Configurations>Current Sources;Rx.net 3.1.1;Rx.net 4.0</Configurations>
+
+    <!--
+      The benchmark suite always measures the current in-repo sources. The old per-config
+      cross-version comparison (Rx 3.1.1 / 4.0) has been dropped; before/after comparisons are
+      cross-run instead — see tools/capture-baseline.ps1 and tools/compare-results.ps1.
+    -->
   </PropertyGroup>
 
   <!--
-    Test projects are not designed for public consumption so the analysis rules mostly produce
+    Benchmarks are not designed for public consumption, so the analysis rules mostly produce
     false positives.
     -->
-
   <PropertyGroup>
     <AnalysisLevelNaming>11.0-none</AnalysisLevelNaming>
     <AnalysisLevelPerformance>11.0-none</AnalysisLevelPerformance>
@@ -23,41 +27,38 @@
     <GlobalAnalyzerConfigFiles Remove="$(MSBuildThisFileDirectory)..\..\analyzers.globalconfig" />
   </ItemGroup>
 
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rx.net 3.1.1|AnyCPU'">
-    <DefineConstants>$(DefineConstants);RX3_1_1</DefineConstants>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rx.net 4.0|AnyCPU'">
-    <DefineConstants>$(DefineConstants);RX4_0</DefineConstants>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Current Sources|AnyCPU'">
-    <DefineConstants>$(DefineConstants);CURRENT</DefineConstants>
-  </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
-    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(Configuration)|$(Platform)'=='Rx.net 3.1.1|AnyCPU'">
-    <PackageReference Include="System.Reactive" Version="3.1.1" />
+  <!--
+    EtwProfiler + hardware counters, which only work on Windows. The EventPipe / Disassembly / Threading
+    diagnosers ship in the core BenchmarkDotNet package. Together they enable the opt-in profiler and
+    disasm CLI switches used by the profiling / telemetry feedback loop. No code here refers to this
+    package's types: BenchmarkDotNet loads it by name, when it is present, to offer the ETW profiler
+    switch. A build on another OS leaves it out, and only that switch is unavailable.
+  -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.16.0-preview.2" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(Configuration)|$(Platform)'=='Rx.net 4.0|AnyCPU'">
-    <PackageReference Include="System.Reactive" Version="4.0.0" />
+  <!--
+    On net472, BenchmarkDotNet 0.16.0-preview.2 brings in System.Text.Json 10.0.11, which has
+    known high-severity advisories (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). Pin a patched
+    version. Not needed on net10.0/net11.0, which use the framework's own copy.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
+  <!--
+    Reference the product projects directly (not via the test project), so the benchmark graph no
+    longer drags in MSTest / xUnit / the whole test assembly. The TFMs match the product's: net472 resolves
+    to System.Reactive's net472 build, and net10.0/net11.0 both resolve to its net10.0 build (the product's
+    highest TFM), so a net10 vs net11 run differs only in the runtime.
+  -->
   <ItemGroup>
-    <ProjectReference Include="..\..\tests\Tests.System.Reactive\Tests.System.Reactive.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="WindowsBase" />
+    <ProjectReference Include="..\..\src\System.Reactive\System.Reactive.csproj" />
   </ItemGroup>
 
 </Project>
