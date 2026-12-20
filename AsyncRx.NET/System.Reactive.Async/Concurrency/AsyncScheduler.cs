@@ -310,6 +310,8 @@ namespace System.Reactive.Concurrency
                 {
                     var t = _scheduler.ExecuteAsync((awaiter: this, continuation), static (s, ct) =>
                     {
+                        s.awaiter.IsCompleted = true;
+
                         try
                         {
                             s.continuation();
@@ -317,10 +319,6 @@ namespace System.Reactive.Concurrency
                         catch (Exception ex)
                         {
                             s.awaiter._error = ExceptionDispatchInfo.Capture(ex);
-                        }
-                        finally
-                        {
-                            s.awaiter.IsCompleted = true;
                         }
 
                         return default;
