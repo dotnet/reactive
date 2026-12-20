@@ -57,7 +57,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEventPattern(addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(addHandler, removeHandler) : s_impl.FromEventPattern(addHandler, removeHandler);
         }
 
         /// <summary>
@@ -103,7 +103,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern(addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(addHandler, removeHandler, scheduler) : s_impl.FromEventPattern(addHandler, removeHandler, scheduler);
         }
 
         #endregion
@@ -153,7 +153,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEventPattern<TDelegate, TEventArgs>(addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TDelegate, TEventArgs>(addHandler, removeHandler) : s_impl.FromEventPattern<TDelegate, TEventArgs>(addHandler, removeHandler);
         }
 
         /// <summary>
@@ -201,7 +201,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern<TDelegate, TEventArgs>(addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TDelegate, TEventArgs>(addHandler, removeHandler, scheduler) : s_impl.FromEventPattern<TDelegate, TEventArgs>(addHandler, removeHandler, scheduler);
         }
 
         /// <summary>
@@ -253,7 +253,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEventPattern(conversion, addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(conversion, addHandler, removeHandler) : s_impl.FromEventPattern(conversion, addHandler, removeHandler);
         }
 
         /// <summary>
@@ -307,7 +307,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern(conversion, addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(conversion, addHandler, removeHandler, scheduler) : s_impl.FromEventPattern(conversion, addHandler, removeHandler, scheduler);
         }
 
         /// <summary>
@@ -354,7 +354,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEventPattern<TDelegate, TSender, TEventArgs>(addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TDelegate, TSender, TEventArgs>(addHandler, removeHandler) : s_impl.FromEventPattern<TDelegate, TSender, TEventArgs>(addHandler, removeHandler);
         }
 
         /// <summary>
@@ -403,7 +403,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern<TDelegate, TSender, TEventArgs>(addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TDelegate, TSender, TEventArgs>(addHandler, removeHandler, scheduler) : s_impl.FromEventPattern<TDelegate, TSender, TEventArgs>(addHandler, removeHandler, scheduler);
         }
 
         #endregion
@@ -451,7 +451,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEventPattern(addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(addHandler, removeHandler) : s_impl.FromEventPattern(addHandler, removeHandler);
         }
 
         /// <summary>
@@ -497,7 +497,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern(addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(addHandler, removeHandler, scheduler) : s_impl.FromEventPattern(addHandler, removeHandler, scheduler);
         }
 
         #endregion
@@ -554,7 +554,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(eventName));
             }
 
-            return s_impl.FromEventPattern(target, eventName);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(target, eventName) : s_impl.FromEventPattern(target, eventName);
         }
 
         /// <summary>
@@ -605,7 +605,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern(target, eventName, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(target, eventName, scheduler) : s_impl.FromEventPattern(target, eventName, scheduler);
         }
 
         /// <summary>
@@ -655,7 +655,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(eventName));
             }
 
-            return s_impl.FromEventPattern<TEventArgs>(target, eventName);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TEventArgs>(target, eventName) : s_impl.FromEventPattern<TEventArgs>(target, eventName);
         }
 
         /// <summary>
@@ -707,7 +707,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern<TEventArgs>(target, eventName, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TEventArgs>(target, eventName, scheduler) : s_impl.FromEventPattern<TEventArgs>(target, eventName, scheduler);
         }
 
         /// <summary>
@@ -758,7 +758,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(eventName));
             }
 
-            return s_impl.FromEventPattern<TSender, TEventArgs>(target, eventName);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TSender, TEventArgs>(target, eventName) : s_impl.FromEventPattern<TSender, TEventArgs>(target, eventName);
         }
 
         /// <summary>
@@ -811,7 +811,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern<TSender, TEventArgs>(target, eventName, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TSender, TEventArgs>(target, eventName, scheduler) : s_impl.FromEventPattern<TSender, TEventArgs>(target, eventName, scheduler);
         }
 
         #endregion
@@ -864,7 +864,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(eventName));
             }
 
-            return s_impl.FromEventPattern(type, eventName);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(type, eventName) : s_impl.FromEventPattern(type, eventName);
         }
 
         /// <summary>
@@ -915,7 +915,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern(type, eventName, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern(type, eventName, scheduler) : s_impl.FromEventPattern(type, eventName, scheduler);
         }
 
         /// <summary>
@@ -965,7 +965,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(eventName));
             }
 
-            return s_impl.FromEventPattern<TEventArgs>(type, eventName);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TEventArgs>(type, eventName) : s_impl.FromEventPattern<TEventArgs>(type, eventName);
         }
 
         /// <summary>
@@ -1017,7 +1017,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern<TEventArgs>(type, eventName, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TEventArgs>(type, eventName, scheduler) : s_impl.FromEventPattern<TEventArgs>(type, eventName, scheduler);
         }
 
         /// <summary>
@@ -1068,7 +1068,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(eventName));
             }
 
-            return s_impl.FromEventPattern<TSender, TEventArgs>(type, eventName);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TSender, TEventArgs>(type, eventName) : s_impl.FromEventPattern<TSender, TEventArgs>(type, eventName);
         }
 
         /// <summary>
@@ -1121,7 +1121,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEventPattern<TSender, TEventArgs>(type, eventName, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEventPattern<TSender, TEventArgs>(type, eventName, scheduler) : s_impl.FromEventPattern<TSender, TEventArgs>(type, eventName, scheduler);
         }
 
         #endregion
@@ -1182,7 +1182,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEvent(conversion, addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent(conversion, addHandler, removeHandler) : s_impl.FromEvent(conversion, addHandler, removeHandler);
         }
 
         /// <summary>
@@ -1235,7 +1235,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEvent(conversion, addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent(conversion, addHandler, removeHandler, scheduler) : s_impl.FromEvent(conversion, addHandler, removeHandler, scheduler);
         }
 
         /// <summary>
@@ -1280,7 +1280,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEvent<TDelegate, TEventArgs>(addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent<TDelegate, TEventArgs>(addHandler, removeHandler) : s_impl.FromEvent<TDelegate, TEventArgs>(addHandler, removeHandler);
         }
 
         /// <summary>
@@ -1327,7 +1327,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEvent<TDelegate, TEventArgs>(addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent<TDelegate, TEventArgs>(addHandler, removeHandler, scheduler) : s_impl.FromEvent<TDelegate, TEventArgs>(addHandler, removeHandler, scheduler);
         }
 
         #endregion
@@ -1375,7 +1375,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEvent(addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent(addHandler, removeHandler) : s_impl.FromEvent(addHandler, removeHandler);
         }
 
         /// <summary>
@@ -1421,7 +1421,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEvent(addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent(addHandler, removeHandler, scheduler) : s_impl.FromEvent(addHandler, removeHandler, scheduler);
         }
 
         #endregion
@@ -1468,7 +1468,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(removeHandler));
             }
 
-            return s_impl.FromEvent(addHandler, removeHandler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent(addHandler, removeHandler) : s_impl.FromEvent(addHandler, removeHandler);
         }
 
         /// <summary>
@@ -1513,7 +1513,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromEvent(addHandler, removeHandler, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.FromEvent(addHandler, removeHandler, scheduler) : s_impl.FromEvent(addHandler, removeHandler, scheduler);
         }
 
         #endregion

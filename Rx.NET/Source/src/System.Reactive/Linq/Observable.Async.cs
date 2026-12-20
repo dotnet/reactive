@@ -36,7 +36,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -62,7 +62,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -89,7 +89,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -117,7 +117,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -146,7 +146,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -176,7 +176,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -207,7 +207,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -239,7 +239,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -272,7 +272,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -306,7 +306,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -341,7 +341,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -377,7 +377,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -414,7 +414,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -452,7 +452,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -491,7 +491,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         #endregion
@@ -519,7 +519,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -544,7 +544,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -570,7 +570,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -597,7 +597,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -625,7 +625,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -654,7 +654,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -684,7 +684,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -715,7 +715,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -747,7 +747,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -780,7 +780,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -814,7 +814,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -849,7 +849,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -885,7 +885,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -922,7 +922,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         /// <summary>
@@ -960,7 +960,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(end));
             }
 
-            return s_impl.FromAsyncPattern(begin, end);
+            return UseDefaultImpl ? s_defaultImpl.FromAsyncPattern(begin, end) : s_impl.FromAsyncPattern(begin, end);
         }
 
         #endregion
@@ -991,7 +991,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.Start(function);
+            return UseDefaultImpl ? s_defaultImpl.Start(function) : s_impl.Start(function);
         }
 
         /// <summary>
@@ -1020,7 +1020,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Start(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Start(function, scheduler) : s_impl.Start(function, scheduler);
         }
 
         /// <summary>
@@ -1043,7 +1043,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(functionAsync));
             }
 
-            return s_impl.StartAsync(functionAsync);
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(functionAsync) : s_impl.StartAsync(functionAsync);
         }
 
         /// <summary>
@@ -1072,7 +1072,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.StartAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.StartAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1101,7 +1101,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.StartAsync(functionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(functionAsync, options.ToValue()) : s_impl.StartAsync(functionAsync, options.ToValue());
         }
 
         /// <summary>
@@ -1132,7 +1132,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(functionAsync));
             }
 
-            return s_impl.StartAsync(functionAsync);
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(functionAsync) : s_impl.StartAsync(functionAsync);
         }
 
         /// <summary>
@@ -1169,7 +1169,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-           return s_impl.StartAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+           return UseDefaultImpl ? s_defaultImpl.StartAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.StartAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1205,7 +1205,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.StartAsync(functionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(functionAsync, options.ToValue()) : s_impl.StartAsync(functionAsync, options.ToValue());
         }
 
         #endregion
@@ -1231,7 +1231,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.Start(action);
+            return UseDefaultImpl ? s_defaultImpl.Start(action) : s_impl.Start(action);
         }
 
         /// <summary>
@@ -1259,7 +1259,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Start(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Start(action, scheduler) : s_impl.Start(action, scheduler);
         }
 
         /// <summary>
@@ -1281,7 +1281,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(actionAsync));
             }
 
-            return s_impl.StartAsync(actionAsync);
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(actionAsync) : s_impl.StartAsync(actionAsync);
         }
 
         /// <summary>
@@ -1309,7 +1309,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.StartAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.StartAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1337,7 +1337,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.StartAsync(actionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(actionAsync, options.ToValue()) : s_impl.StartAsync(actionAsync, options.ToValue());
         }
 
         /// <summary>
@@ -1367,7 +1367,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(actionAsync));
             }
 
-            return s_impl.StartAsync(actionAsync);
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(actionAsync) : s_impl.StartAsync(actionAsync);
         }
 
         /// <summary>
@@ -1403,7 +1403,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.StartAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.StartAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1439,7 +1439,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.StartAsync(actionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.StartAsync(actionAsync, options.ToValue()) : s_impl.StartAsync(actionAsync, options.ToValue());
         }
 
         #endregion
@@ -1465,7 +1465,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(functionAsync));
             }
 
-            return s_impl.FromAsync(functionAsync);
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(functionAsync) : s_impl.FromAsync(functionAsync);
         }
 
         /// <summary>
@@ -1488,7 +1488,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.FromAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1511,7 +1511,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.FromAsync(functionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(functionAsync, options.ToValue()) : s_impl.FromAsync(functionAsync, options.ToValue());
         }
 
         /// <summary>
@@ -1530,7 +1530,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(functionAsync));
             }
 
-            return s_impl.FromAsync(functionAsync);
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(functionAsync) : s_impl.FromAsync(functionAsync);
         }
 
         /// <summary>
@@ -1555,7 +1555,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.FromAsync(functionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1580,7 +1580,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.FromAsync(functionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(functionAsync, options.ToValue()) : s_impl.FromAsync(functionAsync, options.ToValue());
         }
 
         #endregion
@@ -1600,7 +1600,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(actionAsync));
             }
 
-            return s_impl.FromAsync(actionAsync);
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(actionAsync) : s_impl.FromAsync(actionAsync);
         }
 
         /// <summary>
@@ -1622,7 +1622,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.FromAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1644,7 +1644,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.FromAsync(actionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(actionAsync, options.ToValue()) : s_impl.FromAsync(actionAsync, options.ToValue());
         }
 
         /// <summary>
@@ -1662,7 +1662,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(actionAsync));
             }
 
-            return s_impl.FromAsync(actionAsync);
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(actionAsync) : s_impl.FromAsync(actionAsync);
         }
 
         /// <summary>
@@ -1686,7 +1686,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.FromAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false)) : s_impl.FromAsync(actionAsync, new TaskObservationOptions.Value(scheduler, ignoreExceptionsAfterUnsubscribe: false));
         }
 
         /// <summary>
@@ -1710,7 +1710,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(options));
             }
 
-            return s_impl.FromAsync(actionAsync, options.ToValue());
+            return UseDefaultImpl ? s_defaultImpl.FromAsync(actionAsync, options.ToValue()) : s_impl.FromAsync(actionAsync, options.ToValue());
         }
 
         #endregion
@@ -1737,7 +1737,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -1760,7 +1760,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -1778,7 +1778,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -1802,7 +1802,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -1821,7 +1821,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -1846,7 +1846,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -1866,7 +1866,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -1892,7 +1892,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -1913,7 +1913,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -1940,7 +1940,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -1962,7 +1962,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -1990,7 +1990,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2013,7 +2013,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2042,7 +2042,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2066,7 +2066,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2096,7 +2096,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2121,7 +2121,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2152,7 +2152,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2178,7 +2178,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2210,7 +2210,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2237,7 +2237,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2270,7 +2270,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2298,7 +2298,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2332,7 +2332,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2361,7 +2361,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2396,7 +2396,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2426,7 +2426,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2462,7 +2462,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2493,7 +2493,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2530,7 +2530,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2562,7 +2562,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2600,7 +2600,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         /// <summary>
@@ -2633,7 +2633,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(function));
             }
 
-            return s_impl.ToAsync(function);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function) : s_impl.ToAsync(function);
         }
 
         /// <summary>
@@ -2672,7 +2672,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(function, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(function, scheduler) : s_impl.ToAsync(function, scheduler);
         }
 
         #endregion
@@ -2692,7 +2692,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -2714,7 +2714,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -2731,7 +2731,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -2754,7 +2754,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -2772,7 +2772,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -2796,7 +2796,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -2815,7 +2815,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -2840,7 +2840,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -2860,7 +2860,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -2886,7 +2886,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -2907,7 +2907,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -2934,7 +2934,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -2956,7 +2956,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -2984,7 +2984,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3007,7 +3007,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3036,7 +3036,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3060,7 +3060,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3090,7 +3090,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3115,7 +3115,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3146,7 +3146,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3172,7 +3172,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3204,7 +3204,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3231,7 +3231,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3264,7 +3264,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3292,7 +3292,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3326,7 +3326,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3355,7 +3355,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3390,7 +3390,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3420,7 +3420,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3456,7 +3456,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3487,7 +3487,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3524,7 +3524,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         /// <summary>
@@ -3556,7 +3556,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(action));
             }
 
-            return s_impl.ToAsync(action);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action) : s_impl.ToAsync(action);
         }
 
         /// <summary>
@@ -3594,7 +3594,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToAsync(action, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToAsync(action, scheduler) : s_impl.ToAsync(action, scheduler);
         }
 
         #endregion

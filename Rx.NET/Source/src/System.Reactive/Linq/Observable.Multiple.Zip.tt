@@ -69,7 +69,7 @@ for (int j = 0; j < i; j++)
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.Zip(<#=sources#>, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.Zip(<#=sources#>, resultSelector) : s_impl.Zip(<#=sources#>, resultSelector);
         }
 
 <#
@@ -125,7 +125,7 @@ for (int j = 0; j < i; j++)
 }
 #>
 
-            return s_impl.Zip(<#=sources#>);
+            return UseDefaultImpl ? s_defaultImpl.Zip(<#=sources#>) : s_impl.Zip(<#=sources#>);
         }
 
 <#

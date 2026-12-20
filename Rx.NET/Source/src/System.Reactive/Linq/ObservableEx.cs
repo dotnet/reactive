@@ -14,10 +14,18 @@ namespace System.Reactive.Linq
     public static partial class ObservableEx
 #pragma warning restore CA1711
     {
+        private static readonly QueryLanguageEx s_defaultImpl = new();
+
 #pragma warning disable IDE1006 // Naming Styles: 3rd party code is known to reflect for this specific field name
 #pragma warning disable IDE0044 // Make readonly: since 3rd party code reflects for this, we shouldn't pretend it won't change
-        private static IQueryLanguageEx s_impl = QueryServices.GetQueryImpl<IQueryLanguageEx>(new QueryLanguageEx());
+        private static IQueryLanguageEx s_impl = QueryServices.GetQueryImpl<IQueryLanguageEx>(s_defaultImpl);
 #pragma warning restore IDE1006, IDE0044 // Naming Styles, Make readonly
+
+        private static bool UseDefaultImpl =>
+#if NET
+            !System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported ||
+#endif
+            ReferenceEquals(s_impl, s_defaultImpl);
 
         #region Create
 
@@ -36,7 +44,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(iteratorMethod));
             }
 
-            return s_impl.Create(iteratorMethod);
+            return UseDefaultImpl ? s_defaultImpl.Create(iteratorMethod) : s_impl.Create(iteratorMethod);
         }
 
         /// <summary>
@@ -53,7 +61,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(iteratorMethod));
             }
 
-            return s_impl.Create(iteratorMethod);
+            return UseDefaultImpl ? s_defaultImpl.Create(iteratorMethod) : s_impl.Create(iteratorMethod);
         }
 
         #endregion
@@ -87,7 +95,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Expand(source, selector, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Expand(source, selector, scheduler) : s_impl.Expand(source, selector, scheduler);
         }
 
         /// <summary>
@@ -111,7 +119,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.Expand(source, selector);
+            return UseDefaultImpl ? s_defaultImpl.Expand(source, selector) : s_impl.Expand(source, selector);
         }
 
         #endregion
@@ -147,7 +155,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.ForkJoin(first, second, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.ForkJoin(first, second, resultSelector) : s_impl.ForkJoin(first, second, resultSelector);
         }
 
         /// <summary>
@@ -165,7 +173,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.ForkJoin(sources);
+            return UseDefaultImpl ? s_defaultImpl.ForkJoin(sources) : s_impl.ForkJoin(sources);
         }
 
         /// <summary>
@@ -183,7 +191,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.ForkJoin(sources);
+            return UseDefaultImpl ? s_defaultImpl.ForkJoin(sources) : s_impl.ForkJoin(sources);
         }
 
         #endregion
@@ -213,7 +221,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.Let(source, selector);
+            return UseDefaultImpl ? s_defaultImpl.Let(source, selector) : s_impl.Let(source, selector);
         }
 
         #endregion
@@ -241,7 +249,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ManySelect(source, selector, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ManySelect(source, selector, scheduler) : s_impl.ManySelect(source, selector, scheduler);
         }
 
         /// <summary>
@@ -260,7 +268,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.ManySelect(source, selector);
+            return UseDefaultImpl ? s_defaultImpl.ManySelect(source, selector) : s_impl.ManySelect(source, selector);
         }
 
         #endregion
@@ -282,7 +290,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.ToListObservable(source);
+            return UseDefaultImpl ? s_defaultImpl.ToListObservable(source) : s_impl.ToListObservable(source);
         }
 
         #endregion

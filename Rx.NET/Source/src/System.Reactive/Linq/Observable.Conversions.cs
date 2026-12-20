@@ -31,7 +31,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(observer));
             }
 
-            return s_impl.Subscribe(source, observer);
+            return UseDefaultImpl ? s_defaultImpl.Subscribe(source, observer) : s_impl.Subscribe(source, observer);
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Subscribe(source, observer, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Subscribe(source, observer, scheduler) : s_impl.Subscribe(source, observer, scheduler);
         }
 
         #endregion
@@ -81,7 +81,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.ToEnumerable(source);
+            return UseDefaultImpl ? s_defaultImpl.ToEnumerable(source) : s_impl.ToEnumerable(source);
         }
 
         #endregion
@@ -101,7 +101,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.ToEvent(source);
+            return UseDefaultImpl ? s_defaultImpl.ToEvent(source) : s_impl.ToEvent(source);
         }
 
         /// <summary>
@@ -118,7 +118,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.ToEvent(source);
+            return UseDefaultImpl ? s_defaultImpl.ToEvent(source) : s_impl.ToEvent(source);
         }
 
         #endregion
@@ -139,7 +139,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.ToEventPattern(source);
+            return UseDefaultImpl ? s_defaultImpl.ToEventPattern(source) : s_impl.ToEventPattern(source);
         }
 
         #endregion
@@ -160,7 +160,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.ToObservable(source);
+            return UseDefaultImpl ? s_defaultImpl.ToObservable(source) : s_impl.ToObservable(source);
         }
 
         /// <summary>
@@ -183,7 +183,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.ToObservable(source, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.ToObservable(source, scheduler) : s_impl.ToObservable(source, scheduler);
         }
 
         #endregion

@@ -24,7 +24,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.GetAwaiter(source);
+            return UseDefaultImpl ? s_defaultImpl.GetAwaiter(source) : s_impl.GetAwaiter(source);
         }
 
         /// <summary>
@@ -42,7 +42,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.GetAwaiter(source);
+            return UseDefaultImpl ? s_defaultImpl.GetAwaiter(source) : s_impl.GetAwaiter(source);
         }
 
         /// <summary>
@@ -61,7 +61,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.RunAsync(source, cancellationToken);
+            return UseDefaultImpl ? s_defaultImpl.RunAsync(source, cancellationToken) : s_impl.RunAsync(source, cancellationToken);
         }
 
         /// <summary>
@@ -80,7 +80,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.RunAsync(source, cancellationToken);
+            return UseDefaultImpl ? s_defaultImpl.RunAsync(source, cancellationToken) : s_impl.RunAsync(source, cancellationToken);
         }
     }
 }

@@ -31,7 +31,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribe));
             }
 
-            return s_impl.Create(subscribe);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribe) : s_impl.Create(subscribe);
         }
 
         /// <summary>
@@ -53,7 +53,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribe));
             }
 
-            return s_impl.Create(subscribe);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribe) : s_impl.Create(subscribe);
         }
 
         #endregion
@@ -77,7 +77,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribeAsync));
             }
 
-            return s_impl.Create(subscribeAsync);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribeAsync) : s_impl.Create(subscribeAsync);
         }
 
         /// <summary>
@@ -95,7 +95,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribeAsync));
             }
 
-            return s_impl.Create(subscribeAsync);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribeAsync) : s_impl.Create(subscribeAsync);
         }
 
         /// <summary>
@@ -115,7 +115,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribeAsync));
             }
 
-            return s_impl.Create(subscribeAsync);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribeAsync) : s_impl.Create(subscribeAsync);
         }
 
         /// <summary>
@@ -133,7 +133,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribeAsync));
             }
 
-            return s_impl.Create(subscribeAsync);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribeAsync) : s_impl.Create(subscribeAsync);
         }
 
         /// <summary>
@@ -153,7 +153,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribeAsync));
             }
 
-            return s_impl.Create(subscribeAsync);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribeAsync) : s_impl.Create(subscribeAsync);
         }
 
         /// <summary>
@@ -171,7 +171,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subscribeAsync));
             }
 
-            return s_impl.Create(subscribeAsync);
+            return UseDefaultImpl ? s_defaultImpl.Create(subscribeAsync) : s_impl.Create(subscribeAsync);
         }
 
         #endregion
@@ -192,7 +192,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(observableFactory));
             }
 
-            return s_impl.Defer(observableFactory);
+            return UseDefaultImpl ? s_defaultImpl.Defer(observableFactory) : s_impl.Defer(observableFactory);
         }
 
         #endregion
@@ -232,7 +232,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(observableFactoryAsync));
             }
 
-            return s_impl.Defer(observableFactoryAsync, ignoreExceptionsAfterUnsubscribe);
+            return UseDefaultImpl ? s_defaultImpl.Defer(observableFactoryAsync, ignoreExceptionsAfterUnsubscribe) : s_impl.Defer(observableFactoryAsync, ignoreExceptionsAfterUnsubscribe);
         }
 
         /// <summary>
@@ -272,7 +272,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(observableFactoryAsync));
             }
 
-            return s_impl.Defer(observableFactoryAsync, ignoreExceptionsAfterUnsubscribe);
+            return UseDefaultImpl ? s_defaultImpl.Defer(observableFactoryAsync, ignoreExceptionsAfterUnsubscribe) : s_impl.Defer(observableFactoryAsync, ignoreExceptionsAfterUnsubscribe);
         }
 
         #endregion
@@ -286,7 +286,7 @@ namespace System.Reactive.Linq
         /// <returns>An observable sequence with no elements.</returns>
         public static IObservable<TResult> Empty<TResult>()
         {
-            return s_impl.Empty<TResult>();
+            return UseDefaultImpl ? s_defaultImpl.Empty<TResult>() : s_impl.Empty<TResult>();
         }
 
         /// <summary>
@@ -299,7 +299,7 @@ namespace System.Reactive.Linq
         public static IObservable<TResult> Empty<TResult>(TResult witness)
 #pragma warning restore IDE0060
         {
-            return s_impl.Empty<TResult>(); // Pure inference - no specialized target method.
+            return UseDefaultImpl ? s_defaultImpl.Empty<TResult>() : s_impl.Empty<TResult>(); // Pure inference - no specialized target method.
         }
 
         /// <summary>
@@ -316,7 +316,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Empty<TResult>(scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Empty<TResult>(scheduler) : s_impl.Empty<TResult>(scheduler);
         }
 
         /// <summary>
@@ -336,7 +336,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Empty<TResult>(scheduler); // Pure inference - no specialized target method.
+            return UseDefaultImpl ? s_defaultImpl.Empty<TResult>(scheduler) : s_impl.Empty<TResult>(scheduler); // Pure inference - no specialized target method.
         }
 
         #endregion
@@ -371,7 +371,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.Generate(initialState, condition, iterate, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.Generate(initialState, condition, iterate, resultSelector) : s_impl.Generate(initialState, condition, iterate, resultSelector);
         }
 
         /// <summary>
@@ -408,7 +408,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Generate(initialState, condition, iterate, resultSelector, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Generate(initialState, condition, iterate, resultSelector, scheduler) : s_impl.Generate(initialState, condition, iterate, resultSelector, scheduler);
         }
 
         #endregion
@@ -422,7 +422,7 @@ namespace System.Reactive.Linq
         /// <returns>An observable sequence whose observers will never get called.</returns>
         public static IObservable<TResult> Never<TResult>()
         {
-            return s_impl.Never<TResult>();
+            return UseDefaultImpl ? s_defaultImpl.Never<TResult>() : s_impl.Never<TResult>();
         }
 
         /// <summary>
@@ -435,7 +435,7 @@ namespace System.Reactive.Linq
         public static IObservable<TResult> Never<TResult>(TResult witness)
 #pragma warning restore IDE0060
         {
-            return s_impl.Never<TResult>(); // Pure inference - no specialized target method.
+            return UseDefaultImpl ? s_defaultImpl.Never<TResult>() : s_impl.Never<TResult>(); // Pure inference - no specialized target method.
         }
 
         #endregion
@@ -457,7 +457,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(count));
             }
 
-            return s_impl.Range(start, count);
+            return UseDefaultImpl ? s_defaultImpl.Range(start, count) : s_impl.Range(start, count);
         }
 
         /// <summary>
@@ -482,7 +482,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Range(start, count, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Range(start, count, scheduler) : s_impl.Range(start, count, scheduler);
         }
 
         #endregion
@@ -497,7 +497,7 @@ namespace System.Reactive.Linq
         /// <returns>An observable sequence that repeats the given element infinitely.</returns>
         public static IObservable<TResult> Repeat<TResult>(TResult value)
         {
-            return s_impl.Repeat(value);
+            return UseDefaultImpl ? s_defaultImpl.Repeat(value) : s_impl.Repeat(value);
         }
 
         /// <summary>
@@ -515,7 +515,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Repeat(value, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Repeat(value, scheduler) : s_impl.Repeat(value, scheduler);
         }
 
         /// <summary>
@@ -533,7 +533,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(repeatCount));
             }
 
-            return s_impl.Repeat(value, repeatCount);
+            return UseDefaultImpl ? s_defaultImpl.Repeat(value, repeatCount) : s_impl.Repeat(value, repeatCount);
         }
 
         /// <summary>
@@ -558,7 +558,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Repeat(value, repeatCount, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Repeat(value, repeatCount, scheduler) : s_impl.Repeat(value, repeatCount, scheduler);
         }
 
         #endregion
@@ -573,7 +573,7 @@ namespace System.Reactive.Linq
         /// <returns>An observable sequence containing the single specified element.</returns>
         public static IObservable<TResult> Return<TResult>(TResult value)
         {
-            return s_impl.Return(value);
+            return UseDefaultImpl ? s_defaultImpl.Return(value) : s_impl.Return(value);
         }
 
         /// <summary>
@@ -591,7 +591,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Return(value, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Return(value, scheduler) : s_impl.Return(value, scheduler);
         }
 
         #endregion
@@ -612,7 +612,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(exception));
             }
 
-            return s_impl.Throw<TResult>(exception);
+            return UseDefaultImpl ? s_defaultImpl.Throw<TResult>(exception) : s_impl.Throw<TResult>(exception);
         }
 
         /// <summary>
@@ -632,7 +632,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(exception));
             }
 
-            return s_impl.Throw<TResult>(exception); // Pure inference - no specialized target method.
+            return UseDefaultImpl ? s_defaultImpl.Throw<TResult>(exception) : s_impl.Throw<TResult>(exception); // Pure inference - no specialized target method.
         }
 
         /// <summary>
@@ -655,7 +655,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Throw<TResult>(exception, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Throw<TResult>(exception, scheduler) : s_impl.Throw<TResult>(exception, scheduler);
         }
 
         /// <summary>
@@ -681,7 +681,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Throw<TResult>(exception, scheduler); // Pure inference - no specialized target method.
+            return UseDefaultImpl ? s_defaultImpl.Throw<TResult>(exception, scheduler) : s_impl.Throw<TResult>(exception, scheduler); // Pure inference - no specialized target method.
         }
 
         #endregion
@@ -709,7 +709,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(observableFactory));
             }
 
-            return s_impl.Using(resourceFactory, observableFactory);
+            return UseDefaultImpl ? s_defaultImpl.Using(resourceFactory, observableFactory) : s_impl.Using(resourceFactory, observableFactory);
         }
 
         #endregion
@@ -740,7 +740,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(observableFactoryAsync));
             }
 
-            return s_impl.Using(resourceFactoryAsync, observableFactoryAsync);
+            return UseDefaultImpl ? s_defaultImpl.Using(resourceFactoryAsync, observableFactoryAsync) : s_impl.Using(resourceFactoryAsync, observableFactoryAsync);
         }
 
         #endregion
