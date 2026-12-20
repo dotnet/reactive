@@ -70,7 +70,7 @@ for (int j = 0; j < i; j++)
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(<#=sources#>, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(<#=sources#>, resultSelector) : s_impl.CombineLatest(<#=sources#>, resultSelector);
         }
 
 <#
@@ -126,7 +126,7 @@ for (int j = 0; j < i; j++)
 }
 #>
 
-            return s_impl.CombineLatest(<#=sources#>);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(<#=sources#>) : s_impl.CombineLatest(<#=sources#>);
         }
 
 <#

@@ -44,7 +44,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, resultSelector) : s_impl.CombineLatest(source1, source2, source3, resultSelector);
         }
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, resultSelector);
         }
 
         /// <summary>
@@ -143,7 +143,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, resultSelector);
         }
 
         /// <summary>
@@ -203,7 +203,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, resultSelector);
         }
 
         /// <summary>
@@ -270,7 +270,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, resultSelector);
         }
 
         /// <summary>
@@ -344,7 +344,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, resultSelector);
         }
 
         /// <summary>
@@ -425,7 +425,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, resultSelector);
         }
 
         /// <summary>
@@ -513,7 +513,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, resultSelector);
         }
 
         /// <summary>
@@ -608,7 +608,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, resultSelector);
         }
 
         /// <summary>
@@ -710,7 +710,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, resultSelector);
         }
 
         /// <summary>
@@ -819,7 +819,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, resultSelector);
         }
 
         /// <summary>
@@ -935,7 +935,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, resultSelector);
         }
 
         /// <summary>
@@ -1058,7 +1058,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, source15, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, source15, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, source15, resultSelector);
         }
 
         /// <summary>
@@ -1188,7 +1188,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, source15, source16, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, source15, source16, resultSelector) : s_impl.CombineLatest(source1, source2, source3, source4, source5, source6, source7, source8, source9, source10, source11, source12, source13, source14, source15, source16, resultSelector);
         }
 
     }
@@ -1213,7 +1213,7 @@ namespace System.Reactive.Linq
             if (second == null)
                 throw new ArgumentNullException(nameof(second));
 
-            return s_impl.CombineLatest(first, second);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second) : s_impl.CombineLatest(first, second);
         }
 
         /// <summary>
@@ -1236,7 +1236,7 @@ namespace System.Reactive.Linq
             if (third == null)
                 throw new ArgumentNullException(nameof(third));
 
-            return s_impl.CombineLatest(first, second, third);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third) : s_impl.CombineLatest(first, second, third);
         }
 
         /// <summary>
@@ -1263,7 +1263,7 @@ namespace System.Reactive.Linq
             if (fourth == null)
                 throw new ArgumentNullException(nameof(fourth));
 
-            return s_impl.CombineLatest(first, second, third, fourth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth) : s_impl.CombineLatest(first, second, third, fourth);
         }
 
         /// <summary>
@@ -1294,7 +1294,7 @@ namespace System.Reactive.Linq
             if (fifth == null)
                 throw new ArgumentNullException(nameof(fifth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth) : s_impl.CombineLatest(first, second, third, fourth, fifth);
         }
 
         /// <summary>
@@ -1329,7 +1329,7 @@ namespace System.Reactive.Linq
             if (sixth == null)
                 throw new ArgumentNullException(nameof(sixth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth);
         }
 
         /// <summary>
@@ -1368,7 +1368,7 @@ namespace System.Reactive.Linq
             if (seventh == null)
                 throw new ArgumentNullException(nameof(seventh));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh);
         }
 
         /// <summary>
@@ -1411,7 +1411,7 @@ namespace System.Reactive.Linq
             if (eighth == null)
                 throw new ArgumentNullException(nameof(eighth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth);
         }
 
         /// <summary>
@@ -1458,7 +1458,7 @@ namespace System.Reactive.Linq
             if (ninth == null)
                 throw new ArgumentNullException(nameof(ninth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth);
         }
 
         /// <summary>
@@ -1509,7 +1509,7 @@ namespace System.Reactive.Linq
             if (tenth == null)
                 throw new ArgumentNullException(nameof(tenth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth);
         }
 
         /// <summary>
@@ -1564,7 +1564,7 @@ namespace System.Reactive.Linq
             if (eleventh == null)
                 throw new ArgumentNullException(nameof(eleventh));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh);
         }
 
         /// <summary>
@@ -1623,7 +1623,7 @@ namespace System.Reactive.Linq
             if (twelfth == null)
                 throw new ArgumentNullException(nameof(twelfth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth);
         }
 
         /// <summary>
@@ -1686,7 +1686,7 @@ namespace System.Reactive.Linq
             if (thirteenth == null)
                 throw new ArgumentNullException(nameof(thirteenth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth);
         }
 
         /// <summary>
@@ -1753,7 +1753,7 @@ namespace System.Reactive.Linq
             if (fourteenth == null)
                 throw new ArgumentNullException(nameof(fourteenth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth);
         }
 
         /// <summary>
@@ -1824,7 +1824,7 @@ namespace System.Reactive.Linq
             if (fifteenth == null)
                 throw new ArgumentNullException(nameof(fifteenth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth);
         }
 
         /// <summary>
@@ -1899,7 +1899,7 @@ namespace System.Reactive.Linq
             if (sixteenth == null)
                 throw new ArgumentNullException(nameof(sixteenth));
 
-            return s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth, sixteenth);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth, sixteenth) : s_impl.CombineLatest(first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth, sixteenth);
         }
 
     }

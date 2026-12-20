@@ -34,7 +34,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(second));
             }
 
-            return s_impl.Amb(first, second);
+            return UseDefaultImpl ? s_defaultImpl.Amb(first, second) : s_impl.Amb(first, second);
         }
 
         /// <summary>
@@ -52,7 +52,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Amb(sources);
+            return UseDefaultImpl ? s_defaultImpl.Amb(sources) : s_impl.Amb(sources);
         }
 
         /// <summary>
@@ -70,7 +70,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Amb(sources);
+            return UseDefaultImpl ? s_defaultImpl.Amb(sources) : s_impl.Amb(sources);
         }
 
         #endregion
@@ -98,7 +98,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(bufferClosingSelector));
             }
 
-            return s_impl.Buffer(source, bufferClosingSelector);
+            return UseDefaultImpl ? s_defaultImpl.Buffer(source, bufferClosingSelector) : s_impl.Buffer(source, bufferClosingSelector);
         }
 
         /// <summary>
@@ -129,7 +129,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(bufferClosingSelector));
             }
 
-            return s_impl.Buffer(source, bufferOpenings, bufferClosingSelector);
+            return UseDefaultImpl ? s_defaultImpl.Buffer(source, bufferOpenings, bufferClosingSelector) : s_impl.Buffer(source, bufferOpenings, bufferClosingSelector);
         }
 
         /// <summary>
@@ -153,7 +153,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(bufferBoundaries));
             }
 
-            return s_impl.Buffer(source, bufferBoundaries);
+            return UseDefaultImpl ? s_defaultImpl.Buffer(source, bufferBoundaries) : s_impl.Buffer(source, bufferBoundaries);
         }
 
         #endregion
@@ -181,7 +181,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(handler));
             }
 
-            return s_impl.Catch(source, handler);
+            return UseDefaultImpl ? s_defaultImpl.Catch(source, handler) : s_impl.Catch(source, handler);
         }
 
         /// <summary>
@@ -204,7 +204,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(second));
             }
 
-            return s_impl.Catch(first, second);
+            return UseDefaultImpl ? s_defaultImpl.Catch(first, second) : s_impl.Catch(first, second);
         }
 
         /// <summary>
@@ -221,7 +221,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Catch(sources);
+            return UseDefaultImpl ? s_defaultImpl.Catch(sources) : s_impl.Catch(sources);
         }
 
         /// <summary>
@@ -238,7 +238,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Catch(sources);
+            return UseDefaultImpl ? s_defaultImpl.Catch(sources) : s_impl.Catch(sources);
         }
 
         #endregion
@@ -274,7 +274,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(first, second, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(first, second, resultSelector) : s_impl.CombineLatest(first, second, resultSelector);
         }
 
         /// <summary>
@@ -299,7 +299,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.CombineLatest(sources, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(sources, resultSelector) : s_impl.CombineLatest(sources, resultSelector);
         }
 
         /// <summary>
@@ -317,7 +317,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.CombineLatest(sources);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(sources) : s_impl.CombineLatest(sources);
         }
 
         /// <summary>
@@ -335,7 +335,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.CombineLatest(sources);
+            return UseDefaultImpl ? s_defaultImpl.CombineLatest(sources) : s_impl.CombineLatest(sources);
         }
 
         #endregion
@@ -362,7 +362,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(second));
             }
 
-            return s_impl.Concat(first, second);
+            return UseDefaultImpl ? s_defaultImpl.Concat(first, second) : s_impl.Concat(first, second);
         }
 
         /// <summary>
@@ -379,7 +379,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Concat(sources);
+            return UseDefaultImpl ? s_defaultImpl.Concat(sources) : s_impl.Concat(sources);
         }
 
         /// <summary>
@@ -396,7 +396,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Concat(sources);
+            return UseDefaultImpl ? s_defaultImpl.Concat(sources) : s_impl.Concat(sources);
         }
 
         /// <summary>
@@ -413,7 +413,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Concat(sources);
+            return UseDefaultImpl ? s_defaultImpl.Concat(sources) : s_impl.Concat(sources);
         }
 
         /// <summary>
@@ -431,7 +431,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Concat(sources);
+            return UseDefaultImpl ? s_defaultImpl.Concat(sources) : s_impl.Concat(sources);
         }
 
         #endregion
@@ -452,7 +452,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Merge(sources);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources) : s_impl.Merge(sources);
         }
 
         /// <summary>
@@ -470,7 +470,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Merge(sources);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources) : s_impl.Merge(sources);
         }
 
         /// <summary>
@@ -494,7 +494,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(maxConcurrent));
             }
 
-            return s_impl.Merge(sources, maxConcurrent);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources, maxConcurrent) : s_impl.Merge(sources, maxConcurrent);
         }
 
         /// <summary>
@@ -518,7 +518,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(maxConcurrent));
             }
 
-            return s_impl.Merge(sources, maxConcurrent);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources, maxConcurrent) : s_impl.Merge(sources, maxConcurrent);
         }
 
         /// <summary>
@@ -548,7 +548,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Merge(sources, maxConcurrent, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources, maxConcurrent, scheduler) : s_impl.Merge(sources, maxConcurrent, scheduler);
         }
 
         /// <summary>
@@ -571,7 +571,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(second));
             }
 
-            return s_impl.Merge(first, second);
+            return UseDefaultImpl ? s_defaultImpl.Merge(first, second) : s_impl.Merge(first, second);
         }
 
         /// <summary>
@@ -600,7 +600,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Merge(first, second, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Merge(first, second, scheduler) : s_impl.Merge(first, second, scheduler);
         }
 
         /// <summary>
@@ -617,7 +617,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Merge(sources);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources) : s_impl.Merge(sources);
         }
 
         /// <summary>
@@ -640,7 +640,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Merge(scheduler, sources);
+            return UseDefaultImpl ? s_defaultImpl.Merge(scheduler, sources) : s_impl.Merge(scheduler, sources);
         }
 
         /// <summary>
@@ -657,7 +657,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Merge(sources);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources) : s_impl.Merge(sources);
         }
 
         /// <summary>
@@ -680,7 +680,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Merge(sources, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Merge(sources, scheduler) : s_impl.Merge(sources, scheduler);
         }
 
         #endregion
@@ -707,7 +707,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(second));
             }
 
-            return s_impl.OnErrorResumeNext(first, second);
+            return UseDefaultImpl ? s_defaultImpl.OnErrorResumeNext(first, second) : s_impl.OnErrorResumeNext(first, second);
         }
 
         /// <summary>
@@ -724,7 +724,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.OnErrorResumeNext(sources);
+            return UseDefaultImpl ? s_defaultImpl.OnErrorResumeNext(sources) : s_impl.OnErrorResumeNext(sources);
         }
 
         /// <summary>
@@ -741,7 +741,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.OnErrorResumeNext(sources);
+            return UseDefaultImpl ? s_defaultImpl.OnErrorResumeNext(sources) : s_impl.OnErrorResumeNext(sources);
         }
 
         #endregion
@@ -771,7 +771,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(other));
             }
 
-            return s_impl.SkipUntil(source, other);
+            return UseDefaultImpl ? s_defaultImpl.SkipUntil(source, other) : s_impl.SkipUntil(source, other);
         }
 
         #endregion
@@ -795,7 +795,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Switch(sources);
+            return UseDefaultImpl ? s_defaultImpl.Switch(sources) : s_impl.Switch(sources);
         }
 
         /// <summary>
@@ -815,7 +815,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Switch(sources);
+            return UseDefaultImpl ? s_defaultImpl.Switch(sources) : s_impl.Switch(sources);
         }
 
         #endregion
@@ -843,7 +843,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(other));
             }
 
-            return s_impl.TakeUntil(source, other);
+            return UseDefaultImpl ? s_defaultImpl.TakeUntil(source, other) : s_impl.TakeUntil(source, other);
         }
 
         /// <summary>
@@ -877,7 +877,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(stopPredicate));
             }
 
-            return s_impl.TakeUntil(source, stopPredicate);
+            return UseDefaultImpl ? s_defaultImpl.TakeUntil(source, stopPredicate) : s_impl.TakeUntil(source, stopPredicate);
         }
 
         /// <summary>
@@ -896,7 +896,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.TakeUntil(source, cancellationToken);
+            return UseDefaultImpl ? s_defaultImpl.TakeUntil(source, cancellationToken) : s_impl.TakeUntil(source, cancellationToken);
         }
 
         #endregion
@@ -924,7 +924,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(windowClosingSelector));
             }
 
-            return s_impl.Window(source, windowClosingSelector);
+            return UseDefaultImpl ? s_defaultImpl.Window(source, windowClosingSelector) : s_impl.Window(source, windowClosingSelector);
         }
 
         /// <summary>
@@ -955,7 +955,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(windowClosingSelector));
             }
 
-            return s_impl.Window(source, windowOpenings, windowClosingSelector);
+            return UseDefaultImpl ? s_defaultImpl.Window(source, windowOpenings, windowClosingSelector) : s_impl.Window(source, windowOpenings, windowClosingSelector);
         }
 
         /// <summary>
@@ -979,7 +979,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(windowBoundaries));
             }
 
-            return s_impl.Window(source, windowBoundaries);
+            return UseDefaultImpl ? s_defaultImpl.Window(source, windowBoundaries) : s_impl.Window(source, windowBoundaries);
         }
 
         #endregion
@@ -1016,7 +1016,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.WithLatestFrom(first, second, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.WithLatestFrom(first, second, resultSelector) : s_impl.WithLatestFrom(first, second, resultSelector);
         }
 
         #endregion
@@ -1051,7 +1051,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.Zip(first, second, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.Zip(first, second, resultSelector) : s_impl.Zip(first, second, resultSelector);
         }
 
         /// <summary>
@@ -1075,7 +1075,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.Zip(sources, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.Zip(sources, resultSelector) : s_impl.Zip(sources, resultSelector);
         }
 
         /// <summary>
@@ -1092,7 +1092,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Zip(sources);
+            return UseDefaultImpl ? s_defaultImpl.Zip(sources) : s_impl.Zip(sources);
         }
 
         /// <summary>
@@ -1109,7 +1109,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(sources));
             }
 
-            return s_impl.Zip(sources);
+            return UseDefaultImpl ? s_defaultImpl.Zip(sources) : s_impl.Zip(sources);
         }
 
         /// <summary>
@@ -1140,7 +1140,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(resultSelector));
             }
 
-            return s_impl.Zip(first, second, resultSelector);
+            return UseDefaultImpl ? s_defaultImpl.Zip(first, second, resultSelector) : s_impl.Zip(first, second, resultSelector);
         }
 
         #endregion
@@ -1171,7 +1171,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(second));
             }
 
-            return s_impl.WithLatestFrom(first, second);
+            return UseDefaultImpl ? s_defaultImpl.WithLatestFrom(first, second) : s_impl.WithLatestFrom(first, second);
         }
 
         /// <summary>
@@ -1195,7 +1195,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(second));
             }
 
-            return s_impl.Zip(first, second);
+            return UseDefaultImpl ? s_defaultImpl.Zip(first, second) : s_impl.Zip(first, second);
         }
     }
 }

@@ -34,7 +34,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(subject));
             }
 
-            return s_impl.Multicast(source, subject);
+            return UseDefaultImpl ? s_defaultImpl.Multicast(source, subject) : s_impl.Multicast(source, subject);
         }
 
         /// <summary>
@@ -67,7 +67,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.Multicast(source, subjectSelector, selector);
+            return UseDefaultImpl ? s_defaultImpl.Multicast(source, subjectSelector, selector) : s_impl.Multicast(source, subjectSelector, selector);
         }
 
         #endregion
@@ -91,7 +91,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.Publish(source);
+            return UseDefaultImpl ? s_defaultImpl.Publish(source) : s_impl.Publish(source);
         }
 
         /// <summary>
@@ -117,7 +117,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.Publish(source, selector);
+            return UseDefaultImpl ? s_defaultImpl.Publish(source, selector) : s_impl.Publish(source, selector);
         }
 
         /// <summary>
@@ -138,7 +138,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.Publish(source, initialValue);
+            return UseDefaultImpl ? s_defaultImpl.Publish(source, initialValue) : s_impl.Publish(source, initialValue);
         }
 
         /// <summary>
@@ -165,7 +165,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.Publish(source, selector, initialValue);
+            return UseDefaultImpl ? s_defaultImpl.Publish(source, selector, initialValue) : s_impl.Publish(source, selector, initialValue);
         }
 
         #endregion
@@ -189,7 +189,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.PublishLast(source);
+            return UseDefaultImpl ? s_defaultImpl.PublishLast(source) : s_impl.PublishLast(source);
         }
 
         /// <summary>
@@ -215,7 +215,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.PublishLast(source, selector);
+            return UseDefaultImpl ? s_defaultImpl.PublishLast(source, selector) : s_impl.PublishLast(source, selector);
         }
 
         #endregion
@@ -236,7 +236,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.RefCount(source);
+            return UseDefaultImpl ? s_defaultImpl.RefCount(source) : s_impl.RefCount(source);
         }
 
         /// <summary>
@@ -259,7 +259,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentException("Delay cannot be less than zero", nameof(disconnectDelay));
             }
 
-            return s_impl.RefCount(source, disconnectDelay);
+            return UseDefaultImpl ? s_defaultImpl.RefCount(source, disconnectDelay) : s_impl.RefCount(source, disconnectDelay);
         }
 
         /// <summary>
@@ -288,7 +288,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentException("Delay cannot be less than zero", nameof(disconnectDelay));
             }
 
-            return s_impl.RefCount(source, disconnectDelay, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.RefCount(source, disconnectDelay, scheduler) : s_impl.RefCount(source, disconnectDelay, scheduler);
         }
 
         /// <summary>
@@ -311,7 +311,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(minObservers));
             }
 
-            return s_impl.RefCount(source, minObservers);
+            return UseDefaultImpl ? s_defaultImpl.RefCount(source, minObservers) : s_impl.RefCount(source, minObservers);
         }
 
         /// <summary>
@@ -340,7 +340,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(minObservers));
             }
 
-            return s_impl.RefCount(source, minObservers, disconnectDelay);
+            return UseDefaultImpl ? s_defaultImpl.RefCount(source, minObservers, disconnectDelay) : s_impl.RefCount(source, minObservers, disconnectDelay);
         }
 
         /// <summary>
@@ -376,7 +376,7 @@ namespace System.Reactive.Linq
             }
 
 
-            return s_impl.RefCount(source, minObservers, disconnectDelay, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.RefCount(source, minObservers, disconnectDelay, scheduler) : s_impl.RefCount(source, minObservers, disconnectDelay, scheduler);
         }
 
         #endregion
@@ -400,7 +400,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.AutoConnect(source, minObservers, onConnect);
+            return UseDefaultImpl ? s_defaultImpl.AutoConnect(source, minObservers, onConnect) : s_impl.AutoConnect(source, minObservers, onConnect);
         }
 
         #endregion
@@ -424,7 +424,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(source));
             }
 
-            return s_impl.Replay(source);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source) : s_impl.Replay(source);
         }
 
         /// <summary>
@@ -450,7 +450,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, scheduler) : s_impl.Replay(source, scheduler);
         }
 
         /// <summary>
@@ -476,7 +476,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(selector));
             }
 
-            return s_impl.Replay(source, selector);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector) : s_impl.Replay(source, selector);
         }
 
         /// <summary>
@@ -508,7 +508,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, selector, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector, scheduler) : s_impl.Replay(source, selector, scheduler);
         }
 
         /// <summary>
@@ -535,7 +535,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(window));
             }
 
-            return s_impl.Replay(source, window);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, window) : s_impl.Replay(source, window);
         }
 
         /// <summary>
@@ -568,7 +568,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(window));
             }
 
-            return s_impl.Replay(source, selector, window);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector, window) : s_impl.Replay(source, selector, window);
         }
 
         /// <summary>
@@ -601,7 +601,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, window, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, window, scheduler) : s_impl.Replay(source, window, scheduler);
         }
 
         /// <summary>
@@ -640,7 +640,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, selector, window, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector, window, scheduler) : s_impl.Replay(source, selector, window, scheduler);
         }
 
         /// <summary>
@@ -673,7 +673,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, bufferSize, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, bufferSize, scheduler) : s_impl.Replay(source, bufferSize, scheduler);
         }
 
         /// <summary>
@@ -712,7 +712,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, selector, bufferSize, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector, bufferSize, scheduler) : s_impl.Replay(source, selector, bufferSize, scheduler);
         }
 
         /// <summary>
@@ -739,7 +739,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(bufferSize));
             }
 
-            return s_impl.Replay(source, bufferSize);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, bufferSize) : s_impl.Replay(source, bufferSize);
         }
 
         /// <summary>
@@ -772,7 +772,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(bufferSize));
             }
 
-            return s_impl.Replay(source, selector, bufferSize);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector, bufferSize) : s_impl.Replay(source, selector, bufferSize);
         }
 
         /// <summary>
@@ -806,7 +806,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(window));
             }
 
-            return s_impl.Replay(source, bufferSize, window);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, bufferSize, window) : s_impl.Replay(source, bufferSize, window);
         }
 
         /// <summary>
@@ -846,7 +846,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentOutOfRangeException(nameof(window));
             }
 
-            return s_impl.Replay(source, selector, bufferSize, window);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector, bufferSize, window) : s_impl.Replay(source, selector, bufferSize, window);
         }
 
         /// <summary>
@@ -886,7 +886,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, bufferSize, window, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, bufferSize, window, scheduler) : s_impl.Replay(source, bufferSize, window, scheduler);
         }
 
         /// <summary>
@@ -932,7 +932,7 @@ namespace System.Reactive.Linq
                 throw new ArgumentNullException(nameof(scheduler));
             }
 
-            return s_impl.Replay(source, selector, bufferSize, window, scheduler);
+            return UseDefaultImpl ? s_defaultImpl.Replay(source, selector, bufferSize, window, scheduler) : s_impl.Replay(source, selector, bufferSize, window, scheduler);
         }
 
         #endregion
