@@ -54,15 +54,24 @@ namespace System.Reactive.Linq
             if (observer == null)
                 throw new ArgumentNullException(nameof(observer));
 
+            var found = false;
+
             return Create<TSource>(
                 async x =>
                 {
+                    if (found)
+                        return;
+
+                    found = true;
                     await observer.OnNextAsync(x).ConfigureAwait(false);
                     await observer.OnCompletedAsync().ConfigureAwait(false);
                 },
                 observer.OnErrorAsync,
                 async () =>
                 {
+                    if (found)
+                        return;
+
                     // Thrown and caught, as in Rx.NET, so that the error carries a stack trace
                     // that names the operator.
                     try

@@ -34,6 +34,9 @@ namespace System.Reactive.Linq
             return Create<TSource>(
                 async x =>
                 {
+                    if (index < 0)
+                        return;
+
                     if (index-- == 0)
                     {
                         await observer.OnNextAsync(x).ConfigureAwait(false);
@@ -43,6 +46,9 @@ namespace System.Reactive.Linq
                 observer.OnErrorAsync,
                 async () =>
                 {
+                    if (index < 0)
+                        return;
+
                     try
                     {
                         throw new ArgumentOutOfRangeException("The element at the specified index was not found.");
