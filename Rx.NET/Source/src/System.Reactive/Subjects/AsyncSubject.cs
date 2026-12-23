@@ -109,6 +109,8 @@ namespace System.Reactive.Subjects
                             observer.Observer?.OnCompleted();
                         }
                     }
+
+                    break;
                 }
             }
         }
@@ -150,6 +152,8 @@ namespace System.Reactive.Subjects
                     {
                         observer.Observer?.OnError(error);
                     }
+
+                    break;
                 }
             }
 
