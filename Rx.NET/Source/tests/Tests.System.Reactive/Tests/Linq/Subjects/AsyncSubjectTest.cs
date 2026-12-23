@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information. 
 
 using System;
+using System.Collections.Generic;
 using System.Reactive.Concurrency;
 using System.Reactive.Subjects;
 using System.Threading;
@@ -543,6 +544,63 @@ namespace ReactiveTests.Tests
 
             s.OnError(new Exception());
             Assert.False(s.HasObservers);
+        }
+
+        [TestMethod]
+        public void OnCompleted_ObserverDisposesSubject_WithValue()
+        {
+            var s = new AsyncSubject<int>();
+            var firstValues = new List<int>();
+            var secondValues = new List<int>();
+            var secondCompleted = 0;
+
+            s.Subscribe(firstValues.Add, s.Dispose);
+            s.Subscribe(secondValues.Add, () => secondCompleted++);
+
+            s.OnNext(42);
+            s.OnCompleted();
+
+            Assert.True(s.IsDisposed);
+            firstValues.AssertEqual(42);
+            secondValues.AssertEqual(42);
+            Assert.Equal(1, secondCompleted);
+
+            // Only calls made after disposal should be rejected.
+            ReactiveAssert.Throws<ObjectDisposedException>(() => s.OnCompleted());
+        }
+
+        [TestMethod]
+        public void OnCompleted_ObserverDisposesSubject_NoValue()
+        {
+            var s = new AsyncSubject<int>();
+            var secondCompleted = 0;
+
+            s.Subscribe(_ => { }, s.Dispose);
+            s.Subscribe(_ => { }, () => secondCompleted++);
+
+            s.OnCompleted();
+
+            Assert.True(s.IsDisposed);
+            Assert.Equal(1, secondCompleted);
+        }
+
+        [TestMethod]
+        public void OnError_ObserverDisposesSubject()
+        {
+            var s = new AsyncSubject<int>();
+            var ex = new Exception();
+            var secondErrors = new List<Exception>();
+
+            s.Subscribe(_ => { }, _ => s.Dispose());
+            s.Subscribe(_ => { }, secondErrors.Add);
+
+            s.OnError(ex);
+
+            Assert.True(s.IsDisposed);
+            secondErrors.AssertEqual(ex);
+
+            // Only calls made after disposal should be rejected.
+            ReactiveAssert.Throws<ObjectDisposedException>(() => s.OnError(ex));
         }
     }
 }
