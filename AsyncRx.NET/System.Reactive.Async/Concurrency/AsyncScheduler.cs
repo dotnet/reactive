@@ -130,13 +130,25 @@ namespace System.Reactive.Concurrency
                 }
                 else
                 {
-                    tcs.SetResult(true);
+                    tcs.TrySetResult(true);
                 }
 
                 return default;
             });
 
-            using (token.Register(static task => { _ = ((IAsyncDisposable)task).DisposeAsync(); }, task))
+            using (token.Register(static s =>
+            {
+                var (task, tcs, token) = ((IAsyncDisposable, TaskCompletionSource<bool>, CancellationToken))s;
+
+                try
+                {
+                    _ = task.DisposeAsync();
+                }
+                finally
+                {
+                    tcs.TrySetCanceled(token);
+                }
+            }, (task, tcs, token)))
             {
                 await tcs.Task;
             }
@@ -157,13 +169,25 @@ namespace System.Reactive.Concurrency
                 }
                 else
                 {
-                    tcs.SetResult(true);
+                    tcs.TrySetResult(true);
                 }
 
                 return default;
             });
 
-            using (token.Register(static task => { _ = ((IAsyncDisposable)task).DisposeAsync(); }, task))
+            using (token.Register(static s =>
+            {
+                var (task, tcs, token) = ((IAsyncDisposable, TaskCompletionSource<bool>, CancellationToken))s;
+
+                try
+                {
+                    _ = task.DisposeAsync();
+                }
+                finally
+                {
+                    tcs.TrySetCanceled(token);
+                }
+            }, (task, tcs, token)))
             {
                 await tcs.Task;
             }
