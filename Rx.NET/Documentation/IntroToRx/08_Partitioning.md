@@ -294,11 +294,12 @@ IObservable<IList<IAisMessageType1to3>> shipStatusChanges =
     perShipObservables.SelectMany(shipMessages => shipMessages
         .OfType<IAisMessageType1to3>()
         .DistinctUntilChanged(m => m.NavigationStatus)
-        .Buffer(2, 1));
+        .Buffer(2, 1)
+        .Where(pair => pair.Count == 2));
 
 IDisposable sub = shipStatusChanges.Subscribe(m => Console.WriteLine(
     $"Ship {((IAisMessage)m[0]).Mmsi} changed status from" +
-    $" {m[1].NavigationStatus} to {m[1].NavigationStatus}" +
+    $" {m[0].NavigationStatus} to {m[1].NavigationStatus}" +
     $" at {DateTimeOffset.UtcNow}"));
 ```
 
@@ -313,7 +314,7 @@ Ship 257798800 changed status from UnderwayUsingEngine to Moored at 30/06/2023
  13:38:39 +00:00
 ```
 
-This change enabled us to remove the `Skip`. The earlier example had that because we can't tell whether the first message we receive from any particular ship after startup represents a change. But since we're telling `Buffer` we want pairs of messages, it won't give us anything for any single ship until it has seen messages with two different statuses.
+We no longer need `Skip`. The first message from a ship gives us its initial status, and we need the next distinct status before we can report a change. Each pair contains the previous status at index 0 and the new one at index 1. When a ship's sequence completes, `Buffer(2, 1)` can also emit a final buffer containing just one message. The `Where` operator discards that incomplete pair.
 
 You can also ask for a sliding window defined by time instead of counts using this overload:
 
