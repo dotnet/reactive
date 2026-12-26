@@ -26,6 +26,20 @@ public abstract class AsyncRxReplaySubjectTests(ExecutionShape shape) : ReplaySu
     protected override IRxTarget Target { get; } = new AsyncRxTarget(shape);
 
     [TestMethod]
+    public async Task MaxValueWindow_ReplaysAllValuesToLateSubscriber()
+    {
+        var subject = new SequentialReplayAsyncSubject<int>(TimeSpan.MaxValue);
+        await subject.OnNextAsync(1);
+        await subject.OnNextAsync(2);
+        await subject.OnCompletedAsync();
+
+        var values = new List<int>();
+        await using var subscription = await subject.SubscribeAsync(values.Add);
+
+        CollectionAssert.AreEqual(new[] { 1, 2 }, values);
+    }
+
+    [TestMethod]
     public async Task Subscribe_ArgumentChecking()
     {
         var scheduler = ImmediateAsyncScheduler.Instance;
