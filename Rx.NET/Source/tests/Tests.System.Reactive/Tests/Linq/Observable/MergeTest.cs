@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Concurrency;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Threading;
@@ -1708,6 +1709,51 @@ namespace ReactiveTests.Tests
             ys4.Subscriptions.AssertEqual(
                 Subscribe(460, 490)
             );
+        }
+
+        [TestMethod]
+        public void MergeConcat_InnerEmitsOnOtherThreadDuringSubscribe()
+        {
+            var inner = EmitOnOtherThreadDuringSubscribe(42);
+
+            var result = Observable.Return(inner).Merge(1).ToList().Wait();
+
+            result.AssertEqual(42);
+        }
+
+        [TestMethod]
+        public void MergeConcat_QueuedInnerEmitsOnOtherThreadDuringSubscribe()
+        {
+            var first = new Subject<int>();
+            var queued = EmitOnOtherThreadDuringSubscribe(42);
+            var result = new List<int>();
+            Exception error = null;
+            var completed = false;
+
+            new[] { first, queued }.ToObservable().Merge(1).Subscribe(result.Add, ex => error = ex, () => completed = true);
+
+            first.OnNext(1);
+            first.OnCompleted();
+
+            Assert.Null(error);
+            Assert.True(completed);
+            result.AssertEqual(1, 42);
+        }
+
+        private static IObservable<int> EmitOnOtherThreadDuringSubscribe(int value)
+        {
+            return Observable.Create<int>(observer =>
+            {
+                var emission = Task.Run(() => observer.OnNext(value));
+
+                if (!emission.Wait(TimeSpan.FromSeconds(5)))
+                {
+                    throw new TimeoutException("The value could not be delivered while Subscribe was running.");
+                }
+
+                observer.OnCompleted();
+                return Disposable.Empty;
+            });
         }
 
         [TestMethod]

@@ -41,22 +41,17 @@ namespace System.Reactive.Linq.ObservableImpl
                 }
 
                 private volatile bool _isStopped;
+                private bool _isSubscribing;
                 private int _activeCount;
 
                 public override void OnNext(IObservable<TSource> value)
                 {
                     lock (_gate)
                     {
-                        if (_activeCount < _maxConcurrent)
-                        {
-                            _activeCount++;
-                            Subscribe(value);
-                        }
-                        else
-                        {
-                            _q.Enqueue(value);
-                        }
+                        _q.Enqueue(value);
                     }
+
+                    SubscribeToQueued();
                 }
 
                 public override void OnError(Exception error)
@@ -72,7 +67,7 @@ namespace System.Reactive.Linq.ObservableImpl
                     lock (_gate)
                     {
                         _isStopped = true;
-                        if (_activeCount == 0)
+                        if (_activeCount == 0 && _q.Count == 0)
                         {
                             ForwardOnCompleted();
                         }
@@ -90,6 +85,39 @@ namespace System.Reactive.Linq.ObservableImpl
                     if (disposing)
                     {
                         _group.Dispose();
+                    }
+                }
+
+                // Subscribes in order, one at a time, and outside the gate because an inner source may hold its own lock when it emits.
+                private void SubscribeToQueued()
+                {
+                    lock (_gate)
+                    {
+                        if (_isSubscribing)
+                        {
+                            return;
+                        }
+
+                        _isSubscribing = true;
+                    }
+
+                    while (true)
+                    {
+                        IObservable<TSource> next;
+
+                        lock (_gate)
+                        {
+                            if (_activeCount >= _maxConcurrent || _q.Count == 0)
+                            {
+                                _isSubscribing = false;
+                                return;
+                            }
+
+                            _activeCount++;
+                            next = _q.Dequeue();
+                        }
+
+                        Subscribe(next);
                     }
                 }
 
@@ -130,20 +158,14 @@ namespace System.Reactive.Linq.ObservableImpl
                         _parent._group.Remove(this);
                         lock (_parent._gate)
                         {
-                            if (_parent._q.Count > 0)
+                            _parent._activeCount--;
+                            if (_parent._isStopped && _parent._activeCount == 0 && _parent._q.Count == 0)
                             {
-                                var s = _parent._q.Dequeue();
-                                _parent.Subscribe(s);
-                            }
-                            else
-                            {
-                                _parent._activeCount--;
-                                if (_parent._isStopped && _parent._activeCount == 0)
-                                {
-                                    _parent.ForwardOnCompleted();
-                                }
+                                _parent.ForwardOnCompleted();
                             }
                         }
+
+                        _parent.SubscribeToQueued();
                     }
                 }
             }
