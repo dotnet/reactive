@@ -466,9 +466,9 @@ namespace System.Reactive.Subjects
                     _values.Dequeue();
                 }
 
-                var threshold = _scheduler.Now - _window;
+                var now = _scheduler.Now;
 
-                while (_values.Count > 0 && _values.Peek().Timestamp < threshold)
+                while (_values.Count > 0 && now - _values.Peek().Timestamp > _window)
                 {
                     _values.Dequeue();
                 }
