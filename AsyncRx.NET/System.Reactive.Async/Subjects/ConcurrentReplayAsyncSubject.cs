@@ -29,22 +29,22 @@ namespace System.Reactive.Subjects
         }
 
         public ConcurrentReplayAsyncSubject(TimeSpan window)
-            : base(false, window)
+            : base(true, window)
         {
         }
 
         public ConcurrentReplayAsyncSubject(TimeSpan window, IAsyncScheduler scheduler)
-            : base(false, window, scheduler)
+            : base(true, window, scheduler)
         {
         }
 
         public ConcurrentReplayAsyncSubject(int bufferSize, TimeSpan window)
-            : base(false, bufferSize, window)
+            : base(true, bufferSize, window)
         {
         }
 
         public ConcurrentReplayAsyncSubject(int bufferSize, TimeSpan window, IAsyncScheduler scheduler)
-            : base(false, bufferSize, window, scheduler)
+            : base(true, bufferSize, window, scheduler)
         {
         }
     }
