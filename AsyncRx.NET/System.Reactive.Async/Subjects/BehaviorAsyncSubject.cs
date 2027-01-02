@@ -12,7 +12,13 @@ namespace System.Reactive.Subjects
     public abstract class BehaviorAsyncSubject<T> : IAsyncSubject<T>
     {
         private readonly AsyncGate _gate = new();
+
+        // Every change to this list, and every copy of it, is made under a monitor lock on it.
+        // Unsubscribing takes only that lock and not the gate: the gate is held while a new
+        // observer receives the current value, and is not re-entrant, so an observer that
+        // disposes another subscription at that point would wait for itself.
         private readonly List<IAsyncObserver<T>> _observers = new();
+
         private T _value;
         private bool _done;
         private Exception _error;
@@ -67,8 +73,11 @@ namespace System.Reactive.Subjects
 
                 _done = true;
 
-                observers = _observers.ToArray();
-                _observers.Clear();
+                lock (_observers)
+                {
+                    observers = _observers.ToArray();
+                    _observers.Clear();
+                }
             }
 
             await OnCompletedAsyncCore(observers).ConfigureAwait(false);
@@ -92,8 +101,11 @@ namespace System.Reactive.Subjects
 
                 _error = error;
 
-                observers = _observers.ToArray();
-                _observers.Clear();
+                lock (_observers)
+                {
+                    observers = _observers.ToArray();
+                    _observers.Clear();
+                }
             }
 
             await OnErrorAsyncCore(observers, error).ConfigureAwait(false);
@@ -114,7 +126,10 @@ namespace System.Reactive.Subjects
 
                 _value = value;
 
-                observers = _observers.ToArray();
+                lock (_observers)
+                {
+                    observers = _observers.ToArray();
+                }
             }
 
             await OnNextAsyncCore(observers, value).ConfigureAwait(false);
@@ -137,7 +152,10 @@ namespace System.Reactive.Subjects
 
                 if (!done && error == null)
                 {
-                    _observers.Add(observer);
+                    lock (_observers)
+                    {
+                        _observers.Add(observer);
+                    }
 
                     await observer.OnNextAsync(_value).ConfigureAwait(false);
                 }
@@ -158,7 +176,7 @@ namespace System.Reactive.Subjects
 
             return AsyncDisposable.Create(() =>
             {
-                lock (_gate)
+                lock (_observers)
                 {
                     var i = _observers.LastIndexOf(observer);
 
